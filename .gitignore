@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.expo/
+.env
+.env.*
+!.env.example
+.dev.vars
+*.log
+.DS_Store
+
+# Local agent tooling
+.claude/
+.impeccable/
