@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up · Tola</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="phone">
+  <main class="auth">
+    <div class="auth-card">
+      <a class="brand" href="dashboard.html">Tola</a>
+      <div class="card">
+        <h1>Create your account</h1>
+        <p class="muted">For cloud backup, and later sync and sharing. Your gold stays on this phone until you turn one on.</p>
+
+        <form class="form" action="dashboard.html">
+          <div class="field">
+            <label for="name">Your name</label>
+            <input id="name" name="name" autocomplete="name" value="Asha">
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" value="asha@example.com">
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="new-password" aria-describedby="password-hint">
+            <span class="hint" id="password-hint">At least 10 characters.</span>
+          </div>
+          <button class="btn btn-primary" type="submit">Create account</button>
+        </form>
+      </div>
+      <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+    </div>
+  </main>
+</body>
+</html>

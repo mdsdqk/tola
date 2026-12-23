@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome · Tola</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="phone">
+
+  <main class="container stack">
+    <div class="jewel" style="padding: 0 40px"><picture><source srcset="jewels/empty-dark.svg" media="(prefers-color-scheme: dark)"><img src="jewels/empty-light.svg" width="490" height="500" alt=""></picture></div>
+    <div>
+      <h1 class="brand" style="font-size: 44px">Tola</h1>
+      <p class="muted">Keep track of your family's gold. It stays on this phone unless you choose otherwise.</p>
+    </div>
+    <form class="card form" action="dashboard.html">
+      <div class="field">
+        <label for="name">Your name</label>
+        <input id="name" name="name" autocomplete="name" value="Asha">
+      </div>
+      <button class="btn btn-primary" type="submit">Start</button>
+    </form>
+    <p><a href="restore.html">Restore from a backup</a></p>
+  </main>
+</body>
+</html>

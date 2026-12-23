@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>States · Tola</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .demo { display: grid; gap: 8px; }
+    .demo > h2 { font-family: var(--font); font-size: 14px; color: var(--text-muted); font-weight: 600; }
+  </style>
+</head>
+<body class="phone">
+  <main class="container stack">
+    <div class="page-head">
+      <div>
+        <h1>States</h1>
+        <p class="muted">Markup for non-happy-path states. Linked only from the hidden blocks in the screen specs.</p>
+      </div>
+    </div>
+
+    <section class="demo">
+      <h2>Dashboard: no rate recorded. The rings follow weight.</h2>
+      <div class="jewel">
+        <picture><source srcset="jewels/household-by-weight-dark.svg" media="(prefers-color-scheme: dark)"><img src="jewels/household-by-weight-light.svg" width="490" height="500" alt=""></picture>
+        <div class="jewel-text"><span>Net holdings</span><strong class="figure">n/a</strong><span>17.155 g pure gold</span></div>
+      </div>
+      <dl class="pair">
+        <div><dt>Buyback value</dt><dd>n/a</dd></div>
+        <div><dt>24K rate</dt><dd>Not set</dd></div>
+      </dl>
+      <div class="alert" role="status">Enter today's rate to see values. <a href="rate.html">Gold rate</a></div>
+    </section>
+
+    <section class="demo">
+      <h2>Dashboard: old rate (over 72 hours)</h2>
+      <dl class="pair">
+        <div><dt>Buyback value</dt><dd>₹1,83,049.55</dd></div>
+        <div><dt>24K rate, 4 days ago</dt><dd>₹10,000.00/g</dd></div>
+      </dl>
+      <div class="alert" role="status">Values use a rate from 4 days ago. <a href="rate.html">Update</a></div>
+    </section>
+
+    <section class="demo">
+      <h2>Dashboard: no holdings</h2>
+      <div class="jewel">
+        <picture><source srcset="jewels/empty-dark.svg" media="(prefers-color-scheme: dark)"><img src="jewels/empty-light.svg" width="490" height="500" alt=""></picture>
+        <div class="jewel-text"><strong style="font: 400 30px var(--font-display)">No holdings yet</strong></div>
+      </div>
+      <a class="btn btn-primary" href="holding-form.html">Add holding</a>
+    </section>
+
+    <section class="demo">
+      <h2>Total of ₹1 crore or more: no paise</h2>
+      <strong class="figure crore">₹1,24,80,350</strong>
+    </section>
+
+    <section class="demo">
+      <h2>Form-level error</h2>
+      <div class="alert error" role="alert">Email or password is wrong.</div>
+    </section>
+
+    <section class="demo">
+      <h2>Field error</h2>
+      <div class="field">
+        <label for="demo-net">Net gold weight</label>
+        <div class="input-suffix"><input id="demo-net" value="20.000" aria-invalid="true" aria-describedby="demo-net-error"><span>g</span></div>
+        <span class="field-error" id="demo-net-error">Must be at most the gross weight</span>
+      </div>
+    </section>
+
+    <section class="demo">
+      <h2>Loss</h2>
+      <ul class="rows"><li><span>Unrealised gain</span><span class="num negative">−₹1,000.00</span></li></ul>
+    </section>
+
+    <section class="demo">
+      <h2>Holdings: nothing matches</h2>
+      <div class="empty">
+        <h3>No holdings match</h3>
+        <button class="btn" type="button">Clear filters</button>
+      </div>
+    </section>
+
+    <section class="demo">
+      <h2>Sold badge</h2>
+      <div><span class="badge sold">Sold</span></div>
+    </section>
+
+    <section class="demo">
+      <h2>Busy button</h2>
+      <div><button class="btn btn-primary" type="button" disabled aria-busy="true">Saving…</button></div>
+    </section>
+
+    <section class="demo">
+      <h2>No recent backup</h2>
+      <div class="alert" role="status">Your gold is only recorded on this phone. <a href="backup.html">Back it up</a></div>
+    </section>
+
+    <section class="demo">
+      <h2>Offline rate refresh</h2>
+      <div class="alert" role="status">Couldn't get a new rate. Using the one from 1 Dec.</div>
+    </section>
+
+    <section class="demo">
+      <h2>Sync: a change was rejected</h2>
+      <div class="alert error" role="alert">Your change to Ring couldn't be saved. It was deleted on another phone.</div>
+    </section>
+  </main>
+</body>
+</html>

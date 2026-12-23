@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add holding · Tola</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="phone with-save-bar">
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs><symbol id="e-jewellery" viewBox="0 0 64 64"><circle cx="52.6" cy="15.4" r="1.7"/><circle cx="51.8" cy="19.7" r="1.7"/><circle cx="50.5" cy="23.8" r="1.7"/><circle cx="48.7" cy="27.5" r="1.7"/><circle cx="46.6" cy="30.9" r="1.7"/><circle cx="44.1" cy="33.7" r="1.7"/><circle cx="41.3" cy="36.0" r="2.3"/><circle cx="38.3" cy="37.6" r="2.3"/><circle cx="35.2" cy="38.7" r="2.3"/><circle cx="28.8" cy="38.7" r="2.3"/><circle cx="25.7" cy="37.6" r="2.3"/><circle cx="22.7" cy="36.0" r="2.3"/><circle cx="19.9" cy="33.7" r="1.7"/><circle cx="17.4" cy="30.9" r="1.7"/><circle cx="15.3" cy="27.5" r="1.7"/><circle cx="13.5" cy="23.8" r="1.7"/><circle cx="12.2" cy="19.7" r="1.7"/><circle cx="11.4" cy="15.4" r="1.7"/><path d="M32 41.500v3M32 44.500l5 6-5 8-5-8ZM27 50.500h10"/></symbol><symbol id="e-coin" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="20"/><path d="M57.0 32.0L54.5 32.0M56.8 35.3L54.3 34.9M56.1 38.5L53.7 37.8M55.1 41.6L52.8 40.6M53.7 44.5L51.5 43.3M51.8 47.2L49.9 45.7M49.7 49.7L47.9 47.9M47.2 51.8L45.7 49.9M44.5 53.7L43.3 51.5M41.6 55.1L40.6 52.8M38.5 56.1L37.8 53.7M35.3 56.8L34.9 54.3M32.0 57.0L32.0 54.5M28.7 56.8L29.1 54.3M25.5 56.1L26.2 53.7M22.4 55.1L23.4 52.8M19.5 53.7L20.8 51.5M16.8 51.8L18.3 49.9M14.3 49.7L16.1 47.9M12.2 47.2L14.1 45.7M10.3 44.5L12.5 43.3M8.9 41.6L11.2 40.6M7.9 38.5L10.3 37.8M7.2 35.3L9.7 34.9M7.0 32.0L9.5 32.0M7.2 28.7L9.7 29.1M7.9 25.5L10.3 26.2M8.9 22.4L11.2 23.4M10.3 19.5L12.5 20.8M12.2 16.8L14.1 18.3M14.3 14.3L16.1 16.1M16.8 12.2L18.3 14.1M19.5 10.3L20.7 12.5M22.4 8.9L23.4 11.2M25.5 7.9L26.2 10.3M28.7 7.2L29.1 9.7M32.0 7.0L32.0 9.5M35.3 7.2L34.9 9.7M38.5 7.9L37.8 10.3M41.6 8.9L40.6 11.2M44.5 10.3L43.3 12.5M47.2 12.2L45.7 14.1M49.7 14.3L47.9 16.1M51.8 16.8L49.9 18.3M53.7 19.5L51.5 20.7M55.1 22.4L52.8 23.4M56.1 25.5L53.7 26.2M56.8 28.7L54.3 29.1"/><path d="M32 31c-4-5-4-9 0-14 4 5 4 9 0 14Z" transform="rotate(0 32 32)"/><path d="M32 31c-4-5-4-9 0-14 4 5 4 9 0 14Z" transform="rotate(45 32 32)"/><path d="M32 31c-4-5-4-9 0-14 4 5 4 9 0 14Z" transform="rotate(90 32 32)"/><path d="M32 31c-4-5-4-9 0-14 4 5 4 9 0 14Z" transform="rotate(135 32 32)"/><path d="M32 31c-4-5-4-9 0-14 4 5 4 9 0 14Z" transform="rotate(180 32 32)"/><path d="M32 31c-4-5-4-9 0-14 4 5 4 9 0 14Z" transform="rotate(225 32 32)"/><path d="M32 31c-4-5-4-9 0-14 4 5 4 9 0 14Z" transform="rotate(270 32 32)"/><path d="M32 31c-4-5-4-9 0-14 4 5 4 9 0 14Z" transform="rotate(315 32 32)"/></symbol><symbol id="e-bar" viewBox="0 0 64 64"><path d="M20 21h27l10 23H7ZM20 21l4 6h19l4-6M24 27l-6 13h31l-6-13M18 40 7 44M49 40l8 4M29 33.500h9"/></symbol><symbol id="e-digital" viewBox="0 0 64 64"><rect x="17" y="6" width="30" height="52" rx="5"/><path d="M28 10.500h8"/><circle cx="32" cy="31" r="9.500"/><circle cx="32" cy="31" r="6.500"/><path d="M26 49h12"/></symbol><symbol id="e-sgb" viewBox="0 0 64 64"><path d="M8 12h48v33H49M39 45H8V12"/><path d="M12 16h40v25h-3M39 41H12V16"/><path d="M19 23h26M19 28h26M19 33h14"/><circle cx="44" cy="42" r="6.500"/><circle cx="44" cy="42" r="3.500"/><path d="M40 47.500V58l4-3 4 3V47.500"/></symbol><symbol id="e-manual" viewBox="0 0 64 64"><path d="M9 54h46M14 54V38h8v16M28 54V28h8v26M42 54V16h8v38"/><path d="M12 28 26 17l8 2L48 8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h4l1.500-2.500h5L16 8h4v11H4Z"/><circle cx="12" cy="13" r="3.300"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol></defs></svg>
+  <header class="topbar" style="border-bottom: 1px solid var(--frame)">
+    <div class="topbar-inner" style="align-items: center">
+      <a href="holdings.html">Cancel</a>
+      <h1 style="font-size: 25px">Add holding</h1>
+      <span class="muted">3 added</span>
+    </div>
+  </header>
+
+  <form action="holding.html">
+    <main class="container form">
+      <fieldset class="field">
+        <legend>Kind</legend>
+        <div class="kind-grid">
+          <label><input type="radio" name="kind" value="jewellery" checked><span><svg class="icon emblem" aria-hidden="true"><use href="#e-jewellery"/></svg>Jewellery</span></label>
+          <label><input type="radio" name="kind" value="coin"><span><svg class="icon emblem" aria-hidden="true"><use href="#e-coin"/></svg>Coin</span></label>
+          <label><input type="radio" name="kind" value="bar"><span><svg class="icon emblem" aria-hidden="true"><use href="#e-bar"/></svg>Bar</span></label>
+          <label><input type="radio" name="kind" value="digital"><span><svg class="icon emblem" aria-hidden="true"><use href="#e-digital"/></svg>Digital gold</span></label>
+          <label><input type="radio" name="kind" value="sgb"><span><svg class="icon emblem" aria-hidden="true"><use href="#e-sgb"/></svg>SGB</span></label>
+          <label><input type="radio" name="kind" value="manual"><span><svg class="icon emblem" aria-hidden="true"><use href="#e-manual"/></svg>Other</span></label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="name">Name</label>
+        <input id="name" name="name" value="Wedding necklace">
+      </div>
+
+      <fieldset class="field">
+        <legend>Owner</legend>
+        <div class="chips">
+          <label><input type="radio" name="memberId" value="asha" checked><span><i class="dot m1"></i>Asha</span></label>
+          <label><input type="radio" name="memberId" value="ravi"><span><i class="dot m2"></i>Ravi</span></label>
+          <button type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add member</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Purity</legend>
+        <div class="segmented">
+          <label><input type="radio" name="fineness" value="999"><span>24K<small>999</small></span></label>
+          <label><input type="radio" name="fineness" value="916" checked><span>22K<small>916</small></span></label>
+          <label><input type="radio" name="fineness" value="750"><span>18K<small>750</small></span></label>
+          <label><input type="radio" name="fineness" value="585"><span>14K<small>585</small></span></label>
+          <button class="btn btn-ghost" type="button" aria-label="More purities">More</button>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="net">Net gold weight</label>
+        <div class="input-suffix large"><input id="net" name="netWeight" inputmode="decimal" value="10.000" aria-describedby="net-hint"><span>g</span></div>
+        <span class="hint" id="net-hint">Excludes stones. Shown as "Net wt" on bills.</span>
+      </div>
+
+      <fieldset class="field">
+        <legend>Acquisition</legend>
+        <div class="segmented">
+          <label><input type="radio" name="acquisition" value="purchase" checked><span>Purchase</span></label>
+          <label><input type="radio" name="acquisition" value="gift"><span>Gift</span></label>
+          <label><input type="radio" name="acquisition" value="inheritance"><span>Inheritance</span></label>
+        </div>
+      </fieldset>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+        <div class="field">
+            <label for="price">Total price</label>
+            <div class="input-prefix"><span>₹</span><input id="price" name="purchasePrice" inputmode="decimal" value="85,000"></div>
+          </div>
+        <div class="field">
+          <label for="acquired-on">Date</label>
+          <input id="acquired-on" name="acquiredOn" type="date" value="2019-04-14">
+        </div>
+      </div>
+
+      <details class="more">
+        <summary><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg><span>Bill details<span class="muted">Photo, making charges, GST, HUID, seller</span></span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary>
+        <div class="form">
+          <label class="dropzone">
+            <strong>Add a bill</strong>
+            <span>JPEG, PNG, WebP or PDF, up to 5 MB</span>
+            <input class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+          </label>
+          <div class="field">
+            <label for="gross">Gross weight</label>
+            <div class="input-suffix"><input id="gross" name="grossWeight" inputmode="decimal" value="10.500"><span>g</span></div>
+          </div>
+          <div class="field">
+            <label for="huid">HUID</label>
+            <input id="huid" name="huid" maxlength="6" autocapitalize="characters" value="AB12CD">
+            <span class="hint">Six characters on the hallmark and the bill.</span>
+          </div>
+          <div class="field">
+            <label for="making">Making charges</label>
+            <div class="input-prefix"><span>₹</span><input id="making" name="makingCharges" inputmode="decimal" value="9,000"></div>
+          </div>
+          <div class="field">
+            <label for="gst">GST</label>
+            <div class="input-prefix"><span>₹</span><input id="gst" name="gst" inputmode="decimal" value="2,550"></div>
+          </div>
+          <div class="field">
+            <label for="seller">Seller</label>
+            <input id="seller" name="seller" value="Local jeweller">
+          </div>
+          <div class="field">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes"></textarea>
+          </div>
+        </div>
+      </details>
+    </main>
+
+    <footer class="save-bar">
+      <div class="worth">
+        <picture><source srcset="jewels/necklace-dark.svg" media="(prefers-color-scheme: dark)"><img src="jewels/necklace-light.svg" width="58" height="58" alt=""></picture>
+        <span>Market value<br><span class="muted">Buyback ₹82,522.52</span></span>
+        <strong class="figure">₹91,691<small>.69</small></strong>
+      </div>
+      <div class="actions">
+        <button class="btn" type="submit">Save</button>
+        <button class="btn btn-primary" type="submit">Save and add another</button>
+      </div>
+    </footer>
+  </form>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Members · Tola</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="phone">
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5.500v-5.500h-5V20H4Z"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M4 5h5v5H4ZM4 14h5v5H4ZM12.500 7.500H20M12.500 16.500H20"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M15.500 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500c2.300.7 3.500 2.500 3.500 5.500"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></symbol></defs></svg>
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <h1>Members</h1>
+        <p class="muted">Everyone whose gold you track.</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <ul class="list">
+        <li>
+          <span><i class="dot m1"></i><strong>Asha</strong> <span class="badge">You</span><br><span class="muted">3 holdings</span></span>
+          <div class="actions">
+            <button class="btn btn-ghost" type="button">Rename</button>
+          </div>
+        </li>
+        <li>
+          <span><i class="dot m2"></i><strong>Ravi</strong> <span class="badge">Spouse</span><br><span class="muted">1 holding</span></span>
+          <div class="actions">
+            <button class="btn btn-ghost" type="button">Edit</button>
+            <button class="btn btn-ghost btn-danger" type="button">Remove</button>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card" style="margin-top: 24px">
+      <h2>Add a member</h2>
+      <form class="form">
+        <div class="form-row">
+          <div class="field">
+            <label for="member-name">Name</label>
+            <input id="member-name" name="name" placeholder="Meera">
+          </div>
+          <div class="field">
+            <label for="relation">Relation</label>
+            <select id="relation" name="relation">
+              <option value="spouse">Spouse</option>
+              <option value="child" selected>Child</option>
+              <option value="parent">Parent</option>
+              <option value="sibling">Sibling</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">Add member</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Main">
+    <a href="dashboard.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Dashboard</a>
+    <a href="holdings.html"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Holdings</a>
+    <a class="active" aria-current="page" href="members.html"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg>Members</a>
+    <a href="settings.html"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg>Settings</a>
+  </nav>
+</body>
+</html>

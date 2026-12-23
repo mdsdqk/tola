@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · Tola</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="phone">
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5.500v-5.500h-5V20H4Z"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M4 5h5v5H4ZM4 14h5v5H4ZM12.500 7.500H20M12.500 16.500H20"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M15.500 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500c2.300.7 3.500 2.500 3.500 5.500"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></symbol></defs></svg>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="brand">Tola</h1>
+        <span class="muted">4 holdings across 2 members</span>
+      </div>
+      <a class="btn" href="holding-form.html"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add holding</a>
+    </div>
+  </header>
+
+  <main class="container stack">
+    <section aria-label="Totals">
+      <div class="jewel">
+        <picture><source srcset="jewels/household-dark.svg" media="(prefers-color-scheme: dark)"><img src="jewels/household-light.svg" width="490" height="500" alt=""></picture>
+        <div class="jewel-text"><span>Net holdings</span><strong class="figure">₹1,96,721<small>.72</small></strong><span>17.155 g pure gold</span></div>
+      </div>
+      <dl class="pair">
+        <div><dt>Buyback value</dt><dd>₹1,83,049.55</dd></div>
+        <div><dt>24K rate, 2 Dec</dt><dd>₹10,000.00/g</dd></div>
+      </dl>
+    </section>
+
+    <section class="section">
+      <h2>Breakdown</h2>
+      <ul class="rows">
+        <li><span>Gold value</span><span class="num">₹1,71,721.72</span></li>
+        <li><span>Manual holdings</span><span class="num">₹25,000.00</span></li>
+        <li><span>Deductions</span><span class="num">−₹13,672.17</span></li>
+        <li class="total"><span>Buyback value</span><span class="num">₹1,83,049.55</span></li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>Members</h2>
+      <div class="member-bar" aria-hidden="true"><i class="m1" style="width: 74.6%"></i><i class="m2" style="flex: 1"></i></div>
+      <a class="member-row" href="holdings.html?member=asha"><span><i class="dot m1"></i>Asha <span class="muted">3 holdings</span></span><span class="num">₹1,46,721.72</span></a>
+      <a class="member-row" href="holdings.html?member=ravi"><span><i class="dot m2"></i>Ravi <span class="muted">1 holding</span></span><span class="num">₹50,000.00</span></a>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Allocation</h2>
+        <div class="segmented" role="radiogroup" aria-label="Allocation by">
+          <label><input type="radio" name="by" value="purity" checked><span>Purity</span></label>
+          <label><input type="radio" name="by" value="kind"><span>Kind</span></label>
+        </div>
+      </div>
+      <dl class="allocation">
+        <div><dt>24K</dt><dd class="muted">5.000 g</dd><dd>₹50,000.00</dd></div>
+        <div><dt>22K</dt><dd class="muted">10.000 g</dd><dd>₹91,691.69</dd></div>
+        <div><dt>18K</dt><dd class="muted">4.000 g</dd><dd>₹30,030.03</dd></div>
+      </dl>
+      <dl class="allocation kinds">
+        <div><dt>Jewellery</dt><dd class="muted">12.160 g pure</dd><dd>₹1,21,721.72</dd></div>
+        <div><dt>Coins</dt><dd class="muted">4.995 g pure</dd><dd>₹50,000.00</dd></div>
+        <div><dt>Manual</dt><dd class="muted">1 holding</dd><dd>₹25,000.00</dd></div>
+      </dl>
+    </section>
+
+    <section class="section">
+      <h2>Performance</h2>
+      <ul class="rows">
+        <li><span>Cost</span><span class="num">₹1,53,000.00</span></li>
+        <li><span>Unrealised gain<br><span class="muted">Excludes 1 holding without a cost</span></span><span class="num positive">+₹13,691.69</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Main">
+    <a class="active" aria-current="page" href="dashboard.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Dashboard</a>
+    <a href="holdings.html"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Holdings</a>
+    <a href="members.html"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg>Members</a>
+    <a href="settings.html"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg>Settings</a>
+  </nav>
+</body>
+</html>
