@@ -20,25 +20,21 @@
     </div>
 
     <section class="demo">
-      <h2>Dashboard: no rate recorded. The rings follow weight.</h2>
+      <h2>Dashboard: opened offline before any rate arrived. The rings follow weight.</h2>
       <div class="jewel">
         <picture><source srcset="jewels/household-by-weight-dark.svg" media="(prefers-color-scheme: dark)"><img src="jewels/household-by-weight-light.svg" width="490" height="500" alt=""></picture>
-        <div class="jewel-text"><span>Net holdings</span><strong class="figure">n/a</strong><span>17.155 g pure gold</span></div>
+        <div class="jewel-text"><span>Pure gold</span><strong class="figure">17.155 g</strong><span>Value not available yet</span></div>
       </div>
-      <dl class="pair">
-        <div><dt>Buyback value</dt><dd>n/a</dd></div>
-        <div><dt>24K rate</dt><dd>Not set</dd></div>
-      </dl>
-      <div class="alert" role="status">Enter today's rate to see values. <a href="rate.html">Gold rate</a></div>
+      <div class="rate-row notice" role="status"><span><span class="muted">24K rate</span>Not available offline</span><button class="btn btn-primary" type="button">Try again</button></div>
     </section>
 
     <section class="demo">
       <h2>Dashboard: old rate (over 72 hours)</h2>
       <dl class="pair">
-        <div><dt>Buyback value</dt><dd>₹1,83,049.55</dd></div>
-        <div><dt>24K rate, 4 days ago</dt><dd>₹10,000.00/g</dd></div>
+        <div><dt>Buyback value</dt><dd>₹1,83,050</dd></div>
+        <div><dt>Unrealised gain</dt><dd class="positive">+₹13,692</dd></div>
       </dl>
-      <div class="alert" role="status">Values use a rate from 4 days ago. <a href="rate.html">Update</a></div>
+      <div class="rate-row notice" role="status" style="margin-top: -8px"><span><span class="muted">24K rate, 4 days old</span>₹10,000 per gram</span><button class="btn btn-primary" type="button">Try again</button></div>
     </section>
 
     <section class="demo">
@@ -51,7 +47,7 @@
     </section>
 
     <section class="demo">
-      <h2>Total of ₹1 crore or more: no paise</h2>
+      <h2>Total of ₹1 crore or more: smaller type</h2>
       <strong class="figure crore">₹1,24,80,350</strong>
     </section>
 
@@ -71,7 +67,16 @@
 
     <section class="demo">
       <h2>Loss</h2>
-      <ul class="rows"><li><span>Unrealised gain</span><span class="num negative">−₹1,000.00</span></li></ul>
+      <ul class="rows"><li><span>Unrealised gain</span><span class="num negative">−₹1,000</span></li></ul>
+    </section>
+
+    <section class="demo">
+      <h2>Add holding: the save bar while the keyboard is open</h2>
+      <div class="save-bar typing" style="position: static; margin-inline: -16px">
+        <picture><source srcset="jewels/necklace-dark.svg" media="(prefers-color-scheme: dark)"><img src="jewels/necklace-light.svg" width="44" height="44" alt=""></picture>
+        <span><span class="muted">Market value</span><strong class="figure">₹91,692</strong></span>
+        <button class="btn btn-primary" type="button">Next</button>
+      </div>
     </section>
 
     <section class="demo">
@@ -94,12 +99,13 @@
 
     <section class="demo">
       <h2>No recent backup</h2>
-      <div class="alert" role="status">Your gold is only recorded on this phone. <a href="backup.html">Back it up</a></div>
+      <div class="rate-row notice" role="status"><span><span class="muted">Last backup, 20 Nov</span>3 changes since then</span><a class="btn btn-primary" href="backup.html">Back up</a></div>
+      <div class="rate-row notice" role="status"><span><span class="muted">No backup yet</span>Your gold is only on this phone</span><a class="btn btn-primary" href="backup.html">Back up</a></div>
     </section>
 
     <section class="demo">
-      <h2>Offline rate refresh</h2>
-      <div class="alert" role="status">Couldn't get a new rate. Using the one from 1 Dec.</div>
+      <h2>Pulled down to refresh, and it failed</h2>
+      <div class="alert" role="status">Couldn't get today's rate. Using the one from 1 Dec.</div>
     </section>
 
     <section class="demo">

@@ -7,11 +7,14 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="phone">
-  <svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5.500v-5.500h-5V20H4Z"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M4 5h5v5H4ZM4 14h5v5H4ZM12.500 7.500H20M12.500 16.500H20"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M15.500 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500c2.300.7 3.500 2.500 3.500 5.500"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></symbol></defs></svg>
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5.500v-5.500h-5V20H4Z"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M4 5h5v5H4ZM4 14h5v5H4ZM12.500 7.500H20M12.500 16.500H20"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol></defs></svg>
   <main class="container">
     <div class="page-head">
-      <h1 style="font-size: 42px">Holdings</h1>
-      <span class="muted">4 holdings</span>
+      <div>
+        <h1 style="font-size: 36px">Holdings</h1>
+        <span class="muted">4 holdings, ₹1,96,722</span>
+      </div>
+      <a class="btn" href="holding-form.html"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Add holding</a>
     </div>
 
     <form class="search" role="search">
@@ -24,43 +27,30 @@
     </form>
 
     <a class="holding-row" href="holding.html">
-      <picture><source srcset="jewels/etf-dark.svg" media="(prefers-color-scheme: dark)"><img src="jewels/etf-light.svg" width="108" height="108" alt=""></picture>
-      <span>
-        <span class="line"><strong>Gold ETF</strong></span>
-        <span class="muted">Asha · Manual</span>
-        <span class="line"><span class="figure">₹25,000<small>.00</small></span><span class="num positive">+₹5,000.00</span></span>
-      </span>
+      <picture><source srcset="jewels/etf-dark.svg" media="(prefers-color-scheme: dark)"><img src="jewels/etf-light.svg" width="60" height="60" alt=""></picture>
+      <span><strong>Gold ETF</strong><span class="muted">Asha · Manual</span></span>
+      <span><span class="figure">₹25,000</span><span class="num positive">+₹5,000</span></span>
     </a>
     <a class="holding-row" href="holding.html">
-      <picture><source srcset="jewels/ring-dark.svg" media="(prefers-color-scheme: dark)"><img src="jewels/ring-light.svg" width="108" height="108" alt=""></picture>
-      <span>
-        <span class="line"><strong>Gift ring</strong><span>18K</span></span>
-        <span class="muted">Asha · 4.000 g · Gift</span>
-        <span class="line"><span class="figure">₹30,030<small>.03</small></span><span class="num muted">No cost</span></span>
-      </span>
+      <picture><source srcset="jewels/ring-dark.svg" media="(prefers-color-scheme: dark)"><img src="jewels/ring-light.svg" width="60" height="60" alt=""></picture>
+      <span><strong>Gift ring</strong><span class="muted">Asha · 18K · 4.000 g · Gift</span></span>
+      <span><span class="figure">₹30,030</span><span class="num muted">No cost</span></span>
     </a>
     <a class="holding-row" href="holding.html">
-      <picture><source srcset="jewels/coin-dark.svg" media="(prefers-color-scheme: dark)"><img src="jewels/coin-light.svg" width="108" height="108" alt=""></picture>
-      <span>
-        <span class="line"><strong>Bank coin</strong><span>24K</span></span>
-        <span class="muted">Ravi · 5.000 g · Coin</span>
-        <span class="line"><span class="figure">₹50,000<small>.00</small></span><span class="num positive">+₹2,000.00</span></span>
-      </span>
+      <picture><source srcset="jewels/coin-dark.svg" media="(prefers-color-scheme: dark)"><img src="jewels/coin-light.svg" width="60" height="60" alt=""></picture>
+      <span><strong>Bank coin</strong><span class="muted">Ravi · 24K · 5.000 g</span></span>
+      <span><span class="figure">₹50,000</span><span class="num positive">+₹2,000</span></span>
     </a>
     <a class="holding-row" href="holding.html">
-      <picture><source srcset="jewels/necklace-dark.svg" media="(prefers-color-scheme: dark)"><img src="jewels/necklace-light.svg" width="108" height="108" alt=""></picture>
-      <span>
-        <span class="line"><strong>Wedding necklace</strong><span>22K</span></span>
-        <span class="muted">Asha · 10.000 g · 1 bill</span>
-        <span class="line"><span class="figure">₹91,691<small>.69</small></span><span class="num positive">+₹6,691.69</span></span>
-      </span>
+      <picture><source srcset="jewels/necklace-dark.svg" media="(prefers-color-scheme: dark)"><img src="jewels/necklace-light.svg" width="60" height="60" alt=""></picture>
+      <span><strong>Wedding necklace</strong><span class="muted">Asha · 22K · 10.000 g · 1 bill</span></span>
+      <span><span class="figure">₹91,692</span><span class="num positive">+₹6,692</span></span>
     </a>
   </main>
 
   <nav class="tabbar" aria-label="Main">
     <a href="dashboard.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Dashboard</a>
     <a class="active" aria-current="page" href="holdings.html"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Holdings</a>
-    <a href="members.html"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg>Members</a>
     <a href="settings.html"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg>Settings</a>
   </nav>
 </body>

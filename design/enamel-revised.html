@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Enamel · Tola</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair:opsz,wght@5..1200,300..700&family=Ysabeau+Office:wght@400;500;600;700&display=block">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#cfd1d4;color:#1c1f24;font-family:system-ui,sans-serif}
+.intro{padding:28px 32px 0;max-width:820px}.intro h1{margin:0 0 6px;font-size:28px}.intro p{margin:0 0 8px;font-size:16px;line-height:1.5}.intro a{color:#1c3f9c}
+.board{display:flex;gap:40px;padding:24px 32px 24px;align-items:flex-start;width:max-content}
+.set{padding:12px 32px 0;margin:0;font-size:20px}
+figure{margin:0;flex:none;width:390px;position:relative}
+figcaption{padding:14px 6px;font-size:15px;line-height:1.45;color:#33383f}figcaption b{display:block;font-size:16px;color:#1c1f24}
+.fold{position:absolute;top:760px;left:-14px;right:-14px;height:0;border-top:2px solid #b3261e;z-index:2;clip-path:polygon(0 -2px,12px -2px,12px 4px,0 4px,0 4px,406px 4px,406px -2px,418px -2px,418px 4px,0 4px)}
+
+.phone{position:relative;width:390px;min-height:844px;border-radius:36px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 32px rgb(0 0 0/.18);background:var(--bg);color:var(--ink);font:400 17px/1.35 "Ysabeau Office",sans-serif;font-variant-numeric:lining-nums tabular-nums;caret-color:var(--sel)}
+.phone.screen{height:844px}.phone.screen.small{width:360px;height:640px;min-height:0;border-radius:24px}.small .status{height:28px}.small .kinds span{font-size:14px}.small .kp{height:224px;padding-bottom:22px}
+.phone a{text-decoration:none;color:inherit;cursor:pointer}.phone main{flex:1}.phone b,.phone strong{font-weight:500}.phone small{font-size:15px;color:var(--mut)}
+.phone h1,.phone h2,.brand,.fig{font-family:var(--disp);font-weight:400;margin:0;line-height:1.2}
+.phone button,.phone input{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0}
+.phone ::selection{background:var(--sel);color:var(--bg)}
+.phone :focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.light{--bg:#fbfbfa;--panel:#fff;--ink:#1d2a2c;--mut:#536062;--line:#dcdfde;--wire:#957e4b;--frame:#c9ad79;--act:#2a4f53;--on:#fff;--soft:#e4eeec;--onsoft:#1f3e41;--sel:#2a4f53;--pos:#2c6b48;--neg:#9c3328;--warn:#f7efdc;--warnink:#6b4e12;--key:#fff;--kbd:#dfe3e2}
+.dark{--bg:#0c0c0d;--panel:#141415;--ink:#f4efe4;--mut:#aaa598;--line:#2b292d;--wire:#857349;--frame:#5a4d34;--act:#efe5cf;--on:#1a1712;--soft:#26211a;--onsoft:#f0d9a2;--sel:#d3b77c;--pos:#a9cfae;--neg:#f09a8a;--warn:#26211a;--warnink:#f0d9a2;--key:#2c2b2e;--kbd:#19181a}
+.enamel{--disp:Playfair,Georgia,serif}
+.bangles{--disp:"Libre Caslon Display",Georgia,serif}.bangles .light{--bg:#f9f9f6;--act:#23403e;--sel:#23403e;--soft:#e6ede9;--onsoft:#1b3432}
+
+.status{height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:6px 26px 0;font:600 15px system-ui}
+.sys{display:flex;gap:4px;align-items:end}.sys i{width:4px;height:8px;background:currentColor}.sys i+i{height:11px}.sys b{width:22px;height:11px;border:1.5px solid;border-radius:3px;background:linear-gradient(currentColor 0 0) left/70% 100% no-repeat}
+.em,.ic{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;flex:none}.ic{stroke-width:1.5}
+.top{display:flex;justify-content:space-between;align-items:flex-start;padding:6px 16px 0;flex:none}.brand{font-size:29px;display:block}.mut{color:var(--mut);font-size:15px}.top .mut{display:block;margin-top:-2px}
+.add{min-height:48px;display:flex;align-items:center;gap:6px;padding:0 14px 0 10px;border:1px solid var(--act);border-radius:10px;font-weight:500;color:var(--act)!important;background:var(--panel)}.dark .add{border-color:var(--wire);color:var(--ink)!important}
+.phone section{padding:22px 16px 0}.phone section.hero,.phone section.one{padding:0;position:relative}.phone section.facts{padding-top:0}
+.art{display:block;overflow:visible}
+
+.enamel .hero{display:grid;place-items:center;height:346px}.enamel .hero .art{margin-top:-2px}.centre{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;color:var(--ink)}.centre span{color:var(--mut)}.centre .fig{font-size:43px;line-height:1.16}.centre .crore{font-size:36px}.dark .centre{color:#1d1913}.dark .centre span{color:#453e31}
+.pair{display:grid;grid-template-columns:1fr 1fr;margin:0;border-block:1px solid var(--frame)}.pair div{padding:9px 0 8px}.pair div+div{padding-left:16px;border-left:1px solid var(--frame)}.pair dt{font-size:15px;color:var(--mut)}.pair dd{margin:0;font-size:21px;line-height:1.25}
+.pos{color:var(--pos)!important}
+.rate{display:flex;justify-content:space-between;align-items:center;min-height:57px;border-bottom:1px solid var(--frame)}.rate small{display:block}.rate b{min-height:40px;display:grid;place-items:center;padding:0 14px;border-radius:10px;background:var(--soft);color:var(--onsoft)}.rate.old{background:var(--warn);color:var(--warnink);margin:0 -16px;padding:0 16px}.rate.old small{color:inherit}.rate.old b{background:var(--act);color:var(--on)}
+
+.phone h2{font-size:25px}.sh{display:flex;justify-content:space-between;align-items:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--wire);border-radius:10px;background:var(--panel)}.seg.sm{border-color:var(--line)}
+.seg .pick{display:block}.seg>:not(.pick),.seg .pick>span{min-height:48px;display:grid;place-content:center;text-align:center;line-height:1.15;border-radius:9px;cursor:pointer}.seg.sm>:not(.pick){min-height:48px;padding:0 11px;font-size:16px}.seg small{font-size:14px}
+.seg .on,.pick input:checked+span,.pk.on{background:var(--soft);color:var(--onsoft);box-shadow:inset 0 0 0 1.5px var(--sel);font-weight:500}.seg .on small,.pick input:checked+span small{color:inherit}
+.bar{display:flex;gap:2px;height:7px;margin:10px 0 2px}
+.ar{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;min-height:48px;border-bottom:1px solid var(--line)}.ar:last-child{border:0}.ar>i{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 1px rgb(0 0 0/.18)}.ar .ic{width:17px;height:17px;color:var(--mut);margin:0 -4px 0 -4px}
+.rows{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--frame)}.rows.gap{margin-top:14px;border-top:0}.rows li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}.rows small{display:block}.rows b{white-space:nowrap}.rows .sum{border-bottom-color:var(--frame);font-weight:600;font-size:18px}.rows .sum b{font-weight:600}.phone main>section:last-child{padding-bottom:28px}
+.phone u{text-underline-offset:3px;text-decoration-thickness:1px;color:var(--act)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);height:84px;flex:none;padding:6px 12px 24px;border-top:1px solid var(--line);background:var(--panel);color:var(--mut);font-size:14px}.tabs a{display:grid;justify-items:center;align-content:center;gap:2px}.tabs .on{color:var(--act);font-weight:600}
+
+.lh{padding-top:12px}.lh h1{font-size:36px;line-height:1.1}.top.lh .mut{margin-top:2px}
+.srch{display:flex;gap:8px;padding:14px 16px 6px}.srch span{height:48px;display:flex;align-items:center;gap:8px;padding:0 14px;border:1px solid var(--wire);border-radius:10px;background:var(--panel)}.srch span:first-child{flex:1;color:var(--mut)}
+.list{padding:0 16px}.row{display:grid;grid-template-columns:60px 1fr auto;gap:14px;align-items:center;min-height:80px;border-bottom:1px solid var(--line)}.row b,.row small{display:block}.row .tx{min-width:0}.row b{font-size:18px;line-height:1.3}.row small{line-height:1.3}.row .am{text-align:right}.row .fig{font-size:23px;display:block}
+.jw{position:relative;display:grid;place-items:center;flex:none}.jw>.art{position:absolute;inset:0}.jw .em{position:relative;color:#1d2a2c}.dark .jw .em{color:#2a231a}
+
+.nav{align-items:center}.nav a{min-height:48px;display:flex;align-items:center;gap:2px}.nav a:first-child{margin-left:-6px}
+.one{text-align:center;display:grid;justify-items:center;padding-bottom:16px!important}.one h1{font-size:33px;margin-top:20px}.one p{margin:0;font-size:16px}.one .fig{font-size:54px;line-height:1.2}
+.bill{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;min-height:62px;border-bottom:1px solid var(--line)}.bill small{display:block}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}.acts a{min-height:50px;display:grid;place-items:center;border:1px solid var(--act);border-radius:10px;font-weight:500;color:var(--act)!important}.dark .acts a{border-color:var(--wire);color:var(--ink)!important}.phone .acts .del{border-color:transparent!important;color:var(--neg)!important}
+
+.fh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:52px;padding:0 16px;border-bottom:1px solid var(--frame)}.fh h1{font-size:23px}.fh a{min-height:48px;display:flex;align-items:center}.fh .mut{text-align:right;margin:0}
+.f{padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:15px;align-content:start;flex:1;min-height:0;overflow:hidden}.fl{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;font-weight:600;font-size:16px}.fl small{font-weight:400;font-size:15px}
+.pick{position:relative;font-weight:400}.pick input,.pick input:focus{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}.pick input:focus-visible+span{outline:2px solid var(--sel);outline-offset:2px}
+.kinds{display:grid;grid-template-columns:1.18fr repeat(5,1fr);gap:4px}.kinds span{min-height:66px;display:grid;justify-items:center;align-content:center;gap:3px;border-radius:10px;font-size:15px}
+.in{min-height:50px;display:flex;align-items:center;gap:6px;padding:0 13px;border:1px solid var(--wire);border-radius:10px;background:var(--panel);font-weight:400;font-size:17px}.in input{flex:1;min-width:0;width:100%;outline:0!important;height:48px}.in em{font-style:normal;color:var(--mut)}.in.big{min-height:62px;font-family:var(--disp);font-size:34px;border:2px solid var(--sel)}.in.big input{height:58px}
+.fl .seg,.fl .chips{font-weight:400;font-size:17px}.seg.five{grid-template-columns:repeat(5,1fr)}
+.chips{display:flex;gap:8px;white-space:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}.chips .pick>span,.pk{min-height:48px;display:flex;align-items:center;gap:7px;padding:0 13px 0 9px;border:1px solid var(--wire);border-radius:10px;background:var(--panel)}.chips i{width:12px;height:12px;border-radius:50%;margin-left:4px}.chips .on{border-color:transparent}.chips .pick input:checked+span{border-color:transparent}.chips .ic{width:18px;height:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.opt{font-style:normal;font-weight:400;font-size:15px;color:var(--mut);margin-left:4px}
+.more{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:17px}.more small{display:block}
+.bar1{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;min-height:64px;padding:6px 16px;border-top:1px solid var(--frame);background:var(--bg)}.bar1 small{display:block;line-height:1.1}.bar1 .fig{font-size:25px;line-height:1.15}
+.pri{background:var(--act)!important;color:var(--on)!important;border-radius:10px;min-height:48px;display:grid;place-items:center;padding:0 22px;font-weight:600}.light .pri{box-shadow:inset 0 0 0 3px var(--act),inset 0 0 0 4px #b99c63}
+.save{padding:12px 16px 22px;border-top:1px solid var(--frame);background:var(--bg);margin-top:auto}.save p{margin:9px 0 0;font-size:15px;color:var(--mut);text-align:center}.worth{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-bottom:12px}.worth small{display:block}.worth .fig{font-size:32px}.btns{display:grid;grid-template-columns:1fr 2fr;gap:8px}.btns a{min-height:52px;display:grid;place-items:center;border:1px solid var(--act);border-radius:10px;font-weight:600;padding:0 8px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:7px 7px 34px;background:var(--kbd);height:252px;flex:none}.kp span{display:grid;place-items:center;border-radius:6px;background:var(--key);font:400 24px system-ui;box-shadow:0 1px 0 rgb(0 0 0/.22)}.kp .x{background:none;box-shadow:none}
+
+.under{position:absolute;inset:0;background:var(--bg);overflow:hidden;filter:brightness(.5) saturate(.8)}.dark .under{filter:brightness(.4)}
+.phone .ar.still{cursor:default}
+.rate>.ic{color:var(--mut);margin-right:-4px}
+.sheet{position:absolute;inset:auto 0 0;background:var(--bg);border-radius:20px 20px 0 0;padding:10px 16px 26px;display:grid;gap:10px}.grab{width:38px;height:5px;border-radius:9px;background:var(--line);justify-self:center}.phone .sheet h1{font-size:25px}.now{display:grid}.now a{min-height:48px;display:flex;align-items:center;padding-left:16px}.now .fig{font-size:46px;line-height:1.15}.sheet p{margin:0}.sheet h2{margin-top:8px}.sheet .rows{margin:0}.sheet .rows li{padding:9px 0}
+.kt{width:100%;border-collapse:collapse;border-top:1px solid var(--frame);margin-top:4px}.kt th,.kt td{text-align:right;font-weight:400;padding:9px 0;border-bottom:1px solid var(--line)}.kt td{font-weight:500}.kt th:first-child{text-align:left}.kt thead th{font-size:15px;color:var(--mut);padding:7px 0}
+
+.bangles .lead{padding:16px 16px 0;position:relative}.lead span{color:var(--mut);font-size:17px}.bangles .lead .fig{display:block;font-size:69px;line-height:1;letter-spacing:-.02em;margin:0 0 4px -2px;white-space:nowrap}.cap{margin:0;color:var(--mut)}.cap b{color:var(--ink)}
+.bangles .hero .art{margin:16px 0 -14px}.bg{cursor:pointer;transition:transform .4s cubic-bezier(.16,1,.3,1)}.bg.on{transform:translateX(16px)}
+.bangles .one .art{margin-top:2px}.bangles .one h1{margin-top:2px;font-size:36px}.bangles .one .fig{font-size:64px;line-height:1.1;letter-spacing:-.015em}
+.bangles .list{padding:0}.bangles .list h3{display:flex;justify-content:space-between;margin:0;padding:14px 16px 7px;font:400 21px var(--disp);border-bottom:1px solid var(--frame)}.bangles .list h3 span+span{font:500 17px "Ysabeau Office"}.bangles .row{grid-template-columns:104px 1fr auto;gap:12px;padding-right:16px;min-height:86px}.bangles .row .art{overflow:hidden}.bangles .row .fig{font-size:26px;line-height:1.15}.bangles .worth .fig{font-size:36px}.bangles .bar1 .fig{font-size:28px}.bangles .in.big{font-size:37px}.bangles .phone h2{font-size:27px}.bangles .brand{font-size:32px}.bangles .lh h1{font-size:40px}
+@media (prefers-reduced-motion:reduce){.bg{transition:none}}
+</style></head>
+<body class="enamel"><div class="intro"><h1>Enamel</h1><p>The confirmed design for Tola, 25 December 2026. Red ticks beside a phone mark where the first screen ends.</p><p>Two things respond: the Allocation tabs, and the weight, kind and purity in Add holding.</p><p><a href="enamel-revised.html">Enamel</a> · <a href="enamel.html">First version, 23 December</a> · <a href="bangles.html">Bangles, not chosen</a> · <a href="brief.md">Brief</a> · <a href="review.md">Review notes</a></p></div>
+<div id="app"></div>
+<script>
+/* ---------- data and valuation (same rules as spec/vectors) ---------- */
+const RATE = 10000; // rupees per gram of 24K
+const DEDUCT = { jewellery: .10, coin: .03, bar: .02, digital: .03, sgb: 0, manual: 0 };
+const KARAT = { 999: 24, 995: 24, 916: 22, 875: 21, 750: 18, 585: 14, 375: 9 };
+const KIND = { jewellery: "Jewellery", coin: "Coin", bar: "Bar", digital: "Digital gold", sgb: "SGB", manual: "Manual" };
+const KINDS = { jewellery: "Jewellery", coin: "Coins", bar: "Bars", digital: "Digital gold", sgb: "SGBs", manual: "Manual" };
+const paise = (n) => Math.round(n * 100) / 100;
+const pure = (h) => h.kind === "manual" ? 0 : Math.floor(h.g * h.f) / 1000;
+const value = (h) => h.kind === "manual" ? h.value : paise(h.g * h.f / 999 * RATE);
+const buyback = (h) => paise(value(h) * (1 - DEDUCT[h.kind]));
+const sum = (list, fn) => list.reduce((s, h) => s + fn(h), 0);
+const group = (n) => Math.round(Math.abs(n)).toLocaleString("en-IN");
+const rs = (n) => (n < 0 ? "−" : "") + "₹" + group(n);
+const gain = (n) => (n < 0 ? "−" : "+") + "₹" + group(n);
+const grams = (g) => g.toLocaleString("en-IN", { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + " g";
+
+// The household in spec/vectors/summary.json
+const HOME = [
+  { id: "necklace", name: "Wedding necklace", form: "necklace", kind: "jewellery", f: 916, g: 10, owner: "Asha", cost: 85000, note: "1 bill" },
+  { id: "coin", name: "Bank coin", form: "coin", kind: "coin", f: 999, g: 5, owner: "Ravi", cost: 48000 },
+  { id: "ring", name: "Gift ring", form: "ring", kind: "jewellery", f: 750, g: 4, owner: "Asha", cost: null, note: "Gift" },
+  { id: "etf", name: "Gold ETF", form: "manual", kind: "manual", value: 25000, owner: "Asha", cost: 20000 },
+];
+
+// A made-up family of six with 41 holdings, to test a full list
+const BIG = (() => {
+  const plan = {
+    Asha: "Wedding necklace,necklace,916,84|Temple haar,necklace,916,64|Bangles,bangle,916,40|Long chain,chain,916,24|Jhumkas,earrings,916,16|Kada,bangle,916,28|Bank coin,coin,999,10|Choker,necklace,916,34|Ring,ring,750,4.5|Studs,earrings,750,3.2|SGB 2019,sgb,999,20|SGB 2021,sgb,999,15|Digital gold,digital,999,6.4|Mangalsutra,necklace,916,18",
+    Meera: "Bridal set,necklace,916,98|Bangles,bangle,916,64|Kada,bangle,916,30|Haar,necklace,916,52|Jhumkas,earrings,916,14|Nose pin,ring,750,1.2|Coins,coin,999,20",
+    Ravi: "Chain,chain,916,20|Kada,bangle,916,32|Bar,bar,999,100|Bar,bar,995,20|Coin,coin,999,8|Ring,ring,916,8|Signet ring,ring,750,9|SGB 2020,sgb,999,30",
+    Kabir: "Bar,bar,999,100|Chain,chain,916,16|Coin,coin,999,10|Ring,ring,916,6|SGB 2022,sgb,999,20",
+    Leela: "Necklace,necklace,916,44|Bangles,bangle,916,36|Earrings,earrings,750,6|Chain,chain,916,12",
+    Dev: "Coin,coin,999,20|Bar,bar,999,30|Chain,chain,585,14",
+  }, out = [];
+  for (const [owner, text] of Object.entries(plan)) text.split("|").forEach((t, i) => {
+    const [name, form, f, g] = t.split(","), kind = ["coin", "bar", "sgb", "digital"].includes(form) ? form : "jewellery";
+    out.push({ id: owner + i, name, form, kind, f: +f, g: +g, owner, cost: i % 3 ? Math.round(+g * +f / 999 * 6400) : null });
+  });
+  return out;
+})();
+
+/* ---------- colour and geometry helpers ---------- */
+const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const x = hex(a), y = hex(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+const f1 = (n) => (Math.round(n * 10) / 10).toString();
+const PI = Math.PI;
+let uid = 0;
+
+const OWNER = {
+  light: { Asha: "#2b6a72", Ravi: "#b4694f", Meera: "#cfa950", Kabir: "#6f8f86", Leela: "#3a4279", Dev: "#b9b2a6" },
+  dark: { Asha: "#3f8d98", Ravi: "#cd7f62", Meera: "#d8b45c", Kabir: "#86aba0", Leela: "#5a66ae", Dev: "#cfc8ba" },
+};
+
+/* ---------- emblems and icons ---------- */
+const EMBLEM = (() => {
+  const c = (x, y, r) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r}"/>`;
+  const necklace = Array.from({ length: 19 }, (_, i) => { const a = PI * (.06 + .88 * i / 18); return i === 9 ? "" : c(32 + 21 * Math.cos(a), 10 + 29 * Math.sin(a), i > 5 && i < 13 ? 2.3 : 1.7); }).join("") + '<path d="M32 41.500v3M32 44.500l5 6-5 8-5-8ZM27 50.500h10"/>';
+  const chain = Array.from({ length: 13 }, (_, i) => { const a = PI * (.02 + .96 * i / 12), x = 32 + 20 * Math.cos(a), y = 12 + 38 * Math.sin(a); return `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="4.6" ry="2.5" transform="rotate(${f1(Math.atan2(38 * Math.cos(a), -20 * Math.sin(a)) * 180 / PI)} ${f1(x)} ${f1(y)})"/>`; }).join("");
+  const ear = (x) => c(x, 11, 3) + `<path d="M${x} 14v7M${x - 9} 36a9 14 0 0 1 18 0ZM${x - 11} 36h22"/>` + [-8, -4, 0, 4, 8].map((d) => c(x + d, 41 + (d === 0 ? 1.500 : 0), 1.700)).join("") + `<path d="M${x} 45v5"/>`;
+  const petals = Array.from({ length: 8 }, (_, i) => `<path d="M32 31c-4-5-4-9 0-14 4 5 4 9 0 14Z" transform="rotate(${i * 45} 32 32)"/>`).join("");
+  return {
+    necklace, chain,
+    ring: '<circle cx="32" cy="42" r="17"/><circle cx="32" cy="42" r="13"/><path d="M25 7h14l6 6.500L32 26 19 13.500ZM19 13.500h26M27.500 13.500 32 26l4.500-12.500L32 7Z"/>',
+    bangle: '<ellipse cx="32" cy="25" rx="25" ry="12"/><ellipse cx="32" cy="25" rx="20" ry="8.500"/><path d="M7 25v13c0 6.600 11.200 12 25 12s25-5.400 25-12V25"/>' + [-19, -10, 0, 10, 19].map((d) => c(32 + d, 43.500 - Math.abs(d) * .25, 2)).join(""),
+    earrings: ear(19) + ear(45),
+    coin: '<circle cx="32" cy="32" r="26"/><circle cx="32" cy="32" r="20"/>' + petals,
+    bar: '<path d="M20 21h27l10 23H7ZM20 21l4 6h19l4-6M24 27l-6 13h31l-6-13M18 40 7 44M49 40l8 4M29 33.500h9"/>',
+    digital: '<rect x="17" y="6" width="30" height="52" rx="5"/><path d="M28 10.500h8"/><circle cx="32" cy="31" r="9.500"/><circle cx="32" cy="31" r="6.500"/><path d="M26 49h12"/>',
+    sgb: '<path d="M8 12h48v33H49M39 45H8V12"/><path d="M12 16h40v25h-3M39 41H12V16"/><path d="M19 23h26M19 28h26M19 33h14"/><circle cx="44" cy="42" r="6.500"/><circle cx="44" cy="42" r="3.500"/><path d="M40 47.500V58l4-3 4 3V47.500"/>',
+    manual: '<path d="M9 54h46M14 54V38h8v16M28 54V28h8v26M42 54V16h8v38"/><path d="M12 28 26 17l8 2L48 8"/>',
+  };
+})();
+const ICON = {
+  home: '<path d="M4 11 12 4l8 7v9h-5.500v-5.500h-5V20H4Z"/>', list: '<path d="M4 5h5v5H4ZM4 14h5v5H4ZM12.500 7.500H20M12.500 16.500H20"/>',
+  gear: '<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>',
+  search: '<circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5"/>', filter: '<path d="M4 7h16M7 12h10M10 17h4"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  back: '<path d="m14.500 6-6 6 6 6"/>', next: '<path d="m9.500 6 6 6-6 6"/>', down: '<path d="m6 9 6 6 6-6"/>', file: '<path d="M6 3.500h8l4 4v13H6ZM14 3.500v4h4M9 12h6M9 16h6"/>',
+  erase: '<path d="M8.500 6H20v12H8.500L3.500 12ZM11.500 9.500l5 5M16.500 9.500l-5 5"/>',
+};
+const emblem = (k, size = 40, sw = 1.500) => `<svg class="em" width="${size}" height="${size}" viewBox="0 0 64 64" style="stroke-width:${f1(sw * 64 / size * .72)}" aria-hidden="true">${EMBLEM[k]}</svg>`;
+const icon = (k) => `<svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+
+/* ---------- the Enamel jewel, drawn from the holdings ----------
+   waves = karat, lines = grams, colour = owner, ring width = share of value */
+const ENAMEL = {
+  light: { Asha: ["#7fb0a0", "#2f6b64", "#3c6f86", "#8fb3c4", "#2d5560"], Ravi: ["#e3b9a0", "#a8654e", "#c98f73", "#edd0bb", "#96563f"] },
+  dark: { Asha: ["#3f9484", "#0c4742", "#0f4f66", "#337a90", "#072a34"], Ravi: ["#cc8063", "#6a2b20", "#8d4231", "#c07d5e", "#4a1a13"] },
+};
+const enamelStops = (owner, mode) => ENAMEL[mode][owner] || ((c) => mode === "light"
+  ? [mix(c, "#ffffff", .4), mix(c, "#000000", .16), c, mix(c, "#ffffff", .5), mix(c, "#000000", .28)]
+  : [mix(c, "#ffffff", .1), mix(c, "#000000", .58), mix(c, "#000000", .35), mix(c, "#000000", .05), mix(c, "#000000", .7)])(OWNER[mode][owner]);
+const GOLD = [[0, "#f3e2b4"], [.2, "#b8924c"], [.38, "#f8ecc8"], [.58, "#a37b38"], [.78, "#e9d199"], [1, "#94702f"]];
+
+function braid(cx, cy, r0, r1, waves, lines) {
+  const mid = (r0 + r1) / 2, half = (r1 - r0) / 2, steps = Math.max(160, waves * 14); let d = "";
+  for (let j = 0; j < lines; j++) for (let i = 0, ph = j * 2 * PI / lines; i <= steps; i++) {
+    const a = i * 2 * PI / steps, r = mid + half * (waves ? .8 * Math.sin(waves * a + ph) + .2 * Math.sin(2 * waves * a - ph) : -1 + 2 * j / Math.max(1, lines - 1));
+    d += (i ? "L" : "M") + f1(cx + r * Math.sin(a)) + " " + f1(cy - r * Math.cos(a));
+  }
+  return d;
+}
+function jewelDefs(p, cx, cy, r, mode, owners) {
+  const g = (id, stops) => `<linearGradient id="${p}${id}" gradientUnits="userSpaceOnUse" x1="${cx - r}" y1="${cy - r}" x2="${cx + r}" y2="${cy + r}">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`;
+  const core = mode === "light" ? ["#ffffff", "#f7f8f6", "#d9dedb"] : ["#f3ecdd", "#e4dbc8", "#b9ad96"];
+  return `<defs>${g("gold", GOLD)}${owners.map((o) => g(o, enamelStops(o, mode).map((c, i) => [i / 4, c]))).join("")}
+    <radialGradient id="${p}core" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="${core[0]}"/><stop offset=".7" stop-color="${core[1]}"/><stop offset="1" stop-color="${core[2]}"/></radialGradient>
+    <linearGradient id="${p}gloss" x1=".2" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${mode === "light" ? .62 : .26}"/><stop offset=".42" stop-color="#fff" stop-opacity=".06"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <filter id="${p}drop" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="${f1(r * .06)}" stdDeviation="${f1(r * .08)}" flood-color="${mode === "light" ? "#26342f" : "#000"}" flood-opacity="${mode === "light" ? .28 : .8}"/></filter></defs>`;
+}
+const ringPath = (cx, cy, r, i) => `M${cx - r} ${cy}a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1 ${-2 * r} 0ZM${cx - i} ${cy}a${i} ${i} 0 1 1 ${2 * i} 0a${i} ${i} 0 1 1 ${-2 * i} 0Z`;
+const line = (mode, o) => `fill="none" stroke="${mode === "light" ? "#fff" : "#f0d9a2"}" stroke-opacity="${o}"`;
+
+// Up to six holdings: a ring each. More than six: a ring for each member, so every ring stays to scale.
+function household(list, { size = 348, core = 109, outer = 154, mode = "light", by = value } = {}) {
+  const p = "j" + ++uid, c = size / 2, items = list.length > 6
+    ? [...new Set(list.map((h) => h.owner))].map((o) => { const own = list.filter((h) => h.owner === o && h.f), g = sum(own, (h) => h.g); return { owner: o, v: sum(list.filter((h) => h.owner === o), by), waves: Math.round(sum(own, (h) => KARAT[h.f] * h.g) / g), lines: own.length }; })
+    : list.map((h) => ({ owner: h.owner, v: by(h), waves: KARAT[h.f] || 0, lines: h.f ? Math.max(3, Math.round(h.g)) : 3 }));
+  items.sort((a, b) => a.v - b.v);
+  const total = sum(items, (i) => i.v); let r = core;
+  const rings = items.map((i) => { const a = r; r += (outer - core) * i.v / total; return { ...i, a, b: r }; });
+  let s = `<circle cx="${c}" cy="${c}" r="${outer + 13}" fill="url(#${p}gold)"/><circle cx="${c}" cy="${c}" r="${outer + 11.5}" fill="#8f7340"/>`;
+  for (let i = 0; i < 108; i++) { const a = i * 2 * PI / 108, x = c + (outer + 6.6) * Math.cos(a), y = c + (outer + 6.6) * Math.sin(a); s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="4.500" fill="#efece4" stroke="#a89a7c" stroke-width=".5"/><circle cx="${f1(x - 1.4)}" cy="${f1(y - 1.6)}" r="1.700" fill="#fff"/>`; }
+  s += `<circle cx="${c}" cy="${c}" r="${outer + 1.5}" fill="url(#${p}gold)"/>`;
+  for (const i of [...rings].reverse()) {
+    const w = i.b - i.a, k = i.waves ? Math.max(1, Math.round(46 / Math.max(w, 9))) : 0;
+    s += `<circle cx="${c}" cy="${c}" r="${f1(i.b)}" fill="url(#${p}${i.owner})"/><path ${line(mode, w < 9 ? .42 : .5)} stroke-width="${w < 9 ? .5 : .65}" d="${braid(c, c, i.a + 1.5, i.b - .5, i.waves * Math.min(k, 3), w < 9 ? 3 : Math.min(i.lines, 12))}"/><circle cx="${c}" cy="${c}" r="${f1(i.a)}" fill="none" stroke="url(#${p}gold)" stroke-width="${w < 6 ? 1.6 : 2.4}"/>`;
+  }
+  s += `<path fill-rule="evenodd" d="${ringPath(c, c, outer, core)}" fill="url(#${p}gloss)"/><circle cx="${c}" cy="${c}" r="${core}" fill="url(#${p}core)" stroke="url(#${p}gold)" stroke-width="4"/>`;
+  return `<svg class="art" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${jewelDefs(p, c, c, outer + 13, mode, [...new Set(items.map((i) => i.owner))])}<g filter="url(#${p}drop)">${s}</g></svg>`;
+}
+function emptyJewel(size, mode) {
+  const p = "j" + ++uid, c = size / 2;
+  return `<svg class="art" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${jewelDefs(p, c, c, c - 8, mode, [])}<g filter="url(#${p}drop)"><circle cx="${c}" cy="${c}" r="${c - 8}" fill="url(#${p}gold)"/><circle cx="${c}" cy="${c}" r="${c - 17}" fill="url(#${p}core)"/><circle cx="${c}" cy="${c}" r="${c - 29}" fill="none" stroke="url(#${p}gold)" stroke-width="1.400"/></g></svg>`;
+}
+// One piece. In lists the centre is larger and the engraving bolder, so 64 px still reads.
+function jewel(h, { size = 64, mode = "light", drop = false, plain = false } = {}) {
+  const p = "j" + ++uid, c = 100, r = 97, small = size < 100, hole = small ? .5 : .42, waves = KARAT[h.f] || 0, lines = h.f ? Math.min(12, Math.max(3, Math.round(h.g || 0))) : 7;
+  const d = !waves ? braid(c, c, r * (hole + .03), r * .9, 0, lines) : small ? braid(c, c, r * (hole + .02), r * .92, waves, Math.min(lines, 7)) : braid(c, c, r * .68, r * .92, waves, lines) + braid(c, c, r * .43, r * .7, waves, lines);
+  const e = size * (small ? .3 : .25);
+  return `<span class="jw" style="width:${size}px;height:${size}px"><svg class="art" width="${size}" height="${size}" viewBox="0 0 200 200" aria-hidden="true">${jewelDefs(p, c, c, r, mode, [h.owner])}<g ${drop ? `filter="url(#${p}drop)"` : ""}><circle cx="${c}" cy="${c}" r="${r}" fill="url(#${p}gold)"/><circle cx="${c}" cy="${c}" r="${f1(r * .93)}" fill="url(#${p}${h.owner})"/><path ${line(mode, small ? .5 : .58)} stroke-width="${small ? 1.300 : .8}" d="${d}"/><path fill-rule="evenodd" d="${ringPath(c, c, r * .93, r * hole)}" fill="url(#${p}gloss)"/><circle cx="${c}" cy="${c}" r="${f1(r * hole)}" fill="url(#${p}core)" stroke="url(#${p}gold)" stroke-width="${small ? 5 : 4}"/></g></svg>${plain ? "" : emblem(h.form, Math.round(e), small ? 1.150 : 1.100)}</span>`;
+}
+
+/* ---------- the bangle stack, drawn from the holdings ----------
+   height = value, motifs across the front = karat, motif = kind, enamel = owner, gold tone = karat */
+const KGOLD = { 24: "#eba92f", 22: "#dda63f", 21: "#d9a94c", 18: "#d6b570", 14: "#cfb98a", 9: "#cabb9c", 0: "#dda63f" };
+const metal = (k, dark) => { const c = KGOLD[k], w = "#fff8e2", b = "#47290a"; return [[0, mix(c, b, .78)], [.05, mix(c, b, .5)], [.14, mix(c, b, .08)], [.22, mix(c, w, .72)], [.3, mix(c, w, .16)], [.44, mix(c, b, .2)], [.56, mix(c, w, .3)], [.68, mix(c, b, .12)], [.79, mix(c, w, .6)], [.88, mix(c, b, .22)], [.96, mix(c, b, .5)], [1, mix(c, b, .76)]]; };
+const glaze = (c, dark) => { const w = "#ffffff", b = "#04090a", k = dark ? .2 : 0; return [[0, mix(c, b, .74)], [.07, mix(c, b, .5)], [.17, mix(c, b, .16 + k)], [.24, mix(c, w, dark ? .16 : .36)], [.33, mix(c, b, .04 + k)], [.5, mix(c, b, .22 + k)], [.68, mix(c, b, .1 + k)], [.79, mix(c, w, dark ? .06 : .2)], [.88, mix(c, b, .22 + k)], [1, mix(c, b, .76)]]; };
+
+function bangleKit({ cx, rx, ry, mode, p }) {
+  const defs = new Map();
+  const grad = (id, stops) => { if (!defs.has(id)) defs.set(id, `<linearGradient id="${p}${id}" gradientUnits="userSpaceOnUse" x1="${f1(cx - rx - 3)}" y1="0" x2="${f1(cx + rx + 3)}" y2="0">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`); return `url(#${p}${id})`; };
+  const dark = mode === "dark";
+
+  function front(h, y, T) {
+    const k = KARAT[h.f] || 0, B = Math.min(5, T * .13), g = grad("g" + k, metal(k, dark)), e = grad("e" + h.owner, glaze(OWNER[mode][h.owner], dark));
+    const P = (th, v) => { const R = rx + B * Math.sqrt(Math.max(0, 1 - (2 * v - 1) ** 2)); return [cx + R * Math.sin(th), y + v * T + ry * (R / rx) * Math.cos(th)]; };
+    const pt = (th, v) => { const q = P(th, v); return f1(q[0]) + " " + f1(q[1]); };
+    const arc = (v, dir = 1, n = 36) => Array.from({ length: n + 1 }, (_, i) => pt(dir * (-PI / 2 + PI * i / n), v)).join("L");
+    const side = (v0, v1, th) => [1, 2, 3].map((i) => pt(th, v0 + (v1 - v0) * i / 4)).join("L");
+    const strip = (v0, v1) => `M${arc(v0)}L${side(v0, v1, PI / 2)}L${arc(v1, -1)}L${side(v1, v0, -PI / 2)}Z`;
+    let s = `<path d="${strip(0, 1)}" fill="${g}"/>`;
+    // convex profile: light above, shade below, a dark seam where bangles meet
+    const N = T > 60 ? 16 : T > 24 ? 10 : T > 9 ? 6 : 4, soft = T > 9 ? 1 : .6;
+    for (let i = 0; i < N; i++) { const v = (i + .5) / N, n = 2 * v - 1, a = n < -.72 ? -.34 * (-n - .72) / .28 : n < .1 ? .34 * Math.exp(-(((n + .42) / .24) ** 2)) : -.5 * ((n - .1) / .9) ** 1.6; if (Math.abs(a) > .015) s += `<path d="${strip(i / N, (i + 1) / N)}" fill="${a > 0 ? "#fffaf0" : "#1c1003"}" fill-opacity="${Math.round(Math.abs(a) * soft * 100) / 100}"/>`; }
+    if (h.kind === "manual") { s += `<path d="${strip(.4, .6)}" fill="${e}"/><path d="M${arc(.4)}M${arc(.6)}M${arc(.24)}M${arc(.76)}" fill="none" stroke="#fbeec8" stroke-opacity=".7" stroke-width="${T > 24 ? .9 : .5}"/>`; return s; }
+    if (T < 8) return s + `<path d="${strip(.26, .74)}" fill="${e}"/><path d="M${arc(.02)}" fill="none" stroke="#2b1804" stroke-opacity=".75" stroke-width=".9"/><path d="M${arc(.2)}" fill="none" stroke="#fff3cf" stroke-opacity=".75" stroke-width=".7"/>`;
+    const v0 = T > 30 ? .22 : .2, v1 = 1 - v0, H = (v1 - v0) * T;
+    s += `<path d="${strip(v0, v1)}" fill="${e}"/>`;
+    // motifs: one per karat, doubled or trebled on slim bangles so they keep their shape
+    const m = k * Math.max(1, Math.min(4, Math.round((PI * rx / k) / (H * .8)))), step = PI / m, U = (i, u, v) => pt(-PI / 2 + (i + u) * step, v0 + (v1 - v0) * v), poly = (i, list) => "M" + list.map(([u, v]) => U(i, u, v)).join("L");
+    const oval = (i, u, v, r) => { const th = -PI / 2 + (i + u) * step, q = P(th, v0 + (v1 - v0) * v), a = Math.max(.25, r * Math.cos(th)); return `M${f1(q[0] - a)} ${f1(q[1])}a${f1(a)} ${f1(r)} 0 1 1 ${f1(2 * a)} 0a${f1(a)} ${f1(r)} 0 1 1 ${f1(-2 * a)} 0Z`; };
+    let wire = "", fill = "", tint = ""; const w = step * rx;
+    const petal = (sx, top) => { const L = [], bez = (t, a, b, c, d) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d; for (let q = 0; q <= 8; q++) L.push([bez(q / 8, .02, -.02, .4, .5), bez(q / 8, 1, .42, .46, 0)]); return [...L, ...L.slice(0, -1).reverse().map(([u, v]) => [1 - u, v])].map(([u, v]) => [.5 + (u - .5) * sx, 1 - (1 - v) * top]); };
+    const outer = petal(1, .92), inner = petal(.5, .56);
+    for (let i = 0; i < m; i++) {
+      if (h.kind === "jewellery") { tint += poly(i, outer) + "Z"; wire += poly(i, outer); if (H > 9) fill += poly(i, inner) + "Z"; if (H > 15) fill += oval(i, 0, .17, Math.min(2.6, H * .055)); if (H > 26) wire += poly(i, petal(.76, .75)); }
+      else if (h.kind === "coin") { const r = Math.min(w * .43, H * .4); tint += oval(i, .5, .5, r); wire += oval(i, .5, .5, r); fill += oval(i, .5, .5, r * .44); if (H > 12) { wire += oval(i, .5, .5, r * .74); fill += oval(i, 0, .1, r * .13) + oval(i, 0, .9, r * .13); } }
+      else if (h.kind === "bar") { const a = [[.08, .12], [.92, .12], [.92, .88], [.08, .88]], b = [[.26, .32], [.74, .32], [.74, .68], [.26, .68]]; tint += poly(i, a) + "Z"; wire += poly(i, a) + "Z"; fill += poly(i, b) + "Z"; if (H > 9) wire += a.map((q, j) => poly(i, [q, b[j]])).join(""); }
+      else if (h.kind === "digital") { wire += poly(i, [[0, 0], [1, 1]]) + poly(i, [[1, 0], [0, 1]]); fill += oval(i, .5, .5, Math.min(1.8, H * .1)); }
+      else if (h.kind === "sgb") for (const ph of [0, 2.1, 4.2]) wire += poly(i, Array.from({ length: 9 }, (_, q) => [q / 8, .5 + .42 * Math.sin(2 * PI * q / 8 + ph)]));
+    }
+    const thin = H < 10, gold = "#f6e2ae";
+    s += `<path d="${tint}" fill="#fff" fill-opacity="${dark ? .07 : .13}"/><path d="${fill}" fill="${grad("w" + k, metal(k).map(([o, c]) => [o, mix(c, "#fff1c8", .3)]))}"/><path d="${wire}" fill="none" stroke="${gold}" stroke-opacity="${thin ? .75 : .92}" stroke-width="${thin ? .55 : H > 40 ? 1.300 : .85}" stroke-linejoin="round"/>`;
+    s += `<path d="M${arc(v0)}M${arc(v1)}" fill="none" stroke="${gold}" stroke-width="${T > 40 ? 1.600 : .9}"/><path d="M${arc(v0 + 1.4 / T)}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1"/>`;
+    if (T > 26) { const n = Math.round(PI * rx / Math.max(3.4, T * .085)), r = Math.max(1.05, T * .026); let d = "", hi = ""; for (const v of [v0 / 2 + .01, 1 - v0 / 2 - .01]) for (let i = 0; i < n; i++) { const th = -PI / 2 + (i + .5) * PI / n, q = P(th, v), a = Math.max(.25, r * Math.cos(th)); d += `M${f1(q[0] - a)} ${f1(q[1])}a${f1(a)} ${f1(r)} 0 1 1 ${f1(2 * a)} 0a${f1(a)} ${f1(r)} 0 1 1 ${f1(-2 * a)} 0Z`; hi += `M${f1(q[0] - a * .4)} ${f1(q[1] - r * .35)}h.01`; } s += `<path d="${d}" fill="${g}" stroke="#3a2608" stroke-opacity=".55" stroke-width=".5"/><path d="${hi}" stroke="#fffaf0" stroke-opacity=".8" stroke-width="${f1(r * .8)}" stroke-linecap="round"/>`; }
+    return s;
+  }
+  // The far inside wall, seen through the opening
+  function back(y, T, seams, k) {
+    const a = (yy, dir = 1) => Array.from({ length: 37 }, (_, i) => { const th = dir * (-PI / 2 + PI * i / 36); return f1(cx + rx * Math.sin(th)) + " " + f1(yy - ry * Math.cos(th)); }).join("L");
+    const g = grad("b" + k, metal(k).map(([o, c]) => [1 - o, mix(c, "#3b2708", .3)]).reverse());
+    return `<path d="M${a(y)}L${a(y + T, -1)}Z" fill="${g}"/>` + seams.map((q) => `<path d="M${a(q)}" fill="none" stroke="#241503" stroke-opacity=".6" stroke-width="1.300"/><path d="M${a(q + 1.2)}" fill="none" stroke="#fff3cf" stroke-opacity=".28" stroke-width=".8"/>`).join("")
+      + `<path d="M${a(y)}" fill="none" stroke="${mix(KGOLD[k], "#fff6dc", .55)}" stroke-width="2.200"/>`;
+  }
+  const lip = (y, k) => `<path d="M${Array.from({ length: 37 }, (_, i) => { const th = -PI / 2 + PI * i / 36; return f1(cx + rx * Math.sin(th)) + " " + f1(y + ry * Math.cos(th)); }).join("L")}" fill="none" stroke="${mix(KGOLD[k], "#fff6dc", .6)}" stroke-width="2"/>`;
+  const shade = (y) => `<ellipse cx="${cx}" cy="${y}" rx="${f1(rx * .97)}" ry="${f1(ry * .8)}" fill="${dark ? "#000" : "#2b2a22"}" fill-opacity="${dark ? .9 : .2}" filter="url(#${p}soft)"/>`;
+  const wrap = (w, hgt, body, cls = "art") => `<svg class="${cls}" width="${w}" height="${hgt}" viewBox="0 0 ${w} ${hgt}" aria-hidden="true"><defs>${[...defs.values()].join("")}<filter id="${p}soft" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="${f1(rx * .055)}"/></filter></defs>${body}</svg>`;
+  return { front, back, lip, shade, wrap };
+}
+
+// The household: every holding is one bangle. The heaviest value sits at the bottom.
+function stack(list, { width = 390, rx = 160, ry = 25, tall = 190, mode = "light", by = value } = {}) {
+  const kit = bangleKit({ cx: width / 2, rx, ry, mode, p: "b" + ++uid }), items = [...list].sort((a, b) => by(a) - by(b)), total = sum(items, by), min = items.length > 12 ? Math.min(5.2, tall * .62 / items.length) : 16;
+  const flex = tall - min * items.length; let y = ry + 4; const top = y;
+  const laid = items.map((h) => { const T = min + flex * by(h) / total, o = { h, y, T }; y += T; return o; });
+  const height = y + ry + 34;
+  const body = kit.shade(y + ry * .55 + 8) + kit.back(top, y - top, laid.slice(1).map((o) => o.y), KARAT[items[0].f] || 0) + [...laid].reverse().map((o, i) => `<g class="bg" data-id="${o.h.id}">${kit.front(o.h, o.y, o.T)}${i === laid.length - 1 ? kit.lip(top, KARAT[items[0].f] || 0) : ""}</g>`).join("");
+  return kit.wrap(width, Math.round(height), body);
+}
+function bangle(h, { width = 390, rx = 150, ry = 46, T = 92, mode = "light", cx = width / 2, height, y = ry + 5 } = {}) {
+  const kit = bangleKit({ cx, rx, ry, mode, p: "b" + ++uid }), k = KARAT[h.f] || 0;
+  const body = kit.shade(y + T + ry * .55 + rx * .05) + kit.back(y, T, [], k) + kit.front(h, y, T) + kit.lip(y, k);
+  return kit.wrap(width, height || Math.round(y + T + ry + rx * .3), body);
+}
+
+/* ---------- screens ---------- */
+const PURITY = { 24: "#e0bd5c", 22: "#c9973f", 21: "#bd8a42", 18: "#a97748", 14: "#8c5f45", 9: "#6f4c3e" };
+const byKey = (list, key) => { const m = new Map(); for (const h of list) m.set(key(h), [...(m.get(key(h)) || []), h]); return [...m].map(([k, l]) => ({ k, l, v: sum(l, value) })).sort((a, b) => b.v - a.v); };
+const n = (c, w) => `${c} ${w}${c === 1 ? "" : "s"}`;
+const status = `<div class="status"><span>9:41</span><span class="sys"><i></i><i></i><b></b></span></div>`;
+const tabs = (on) => `<nav class="tabs">${[["home", "Dashboard"], ["list", "Holdings"], ["gear", "Settings"]].map(([i, t]) => `<a class="${t === on ? "on" : ""}">${icon(i)}${t}</a>`).join("")}</nav>`;
+const addBtn = `<a class="add">${icon("plus")}Add holding</a>`;
+const top_ = (list) => `<header class="top"><div><b class="brand">Tola</b><span class="mut">${n(list.length, "holding")} across ${n(new Set(list.map((h) => h.owner)).size, "member")}</span></div>${addBtn}</header>`;
+
+function totals(list) {
+  const cost = list.filter((h) => h.cost != null), market = sum(list, value), back = sum(list, buyback), manual = sum(list.filter((h) => h.kind === "manual"), value);
+  return { market, back, manual, gold: market - manual, cost: sum(cost, (h) => h.cost), gain: sum(cost, (h) => value(h) - h.cost), nocost: list.length - cost.length, pure: sum(list, pure) };
+}
+const pair = (a, b) => `<dl class="pair"><div><dt>${a[0]}</dt><dd>${a[1]}</dd></div><div><dt>${b[0]}</dt><dd class="${b[2] || ""}">${b[1]}</dd></div></dl>`;
+const rateRow = (state) => ({
+  ok: `<a class="rate"><span><small>24K rate, today</small>₹10,000 per gram</span>${icon("next")}</a>`,
+  old: `<a class="rate old"><span><small>24K rate, 4 days old</small>₹10,000 per gram</span><b>Try again</b></a>`,
+  unsaved: `<a class="rate old"><span><small>24K rate, 4 days old</small>₹10,000 per gram</span><b>Try again</b></a><a class="rate old"><span><small>Last backup, 20 Nov</small>3 changes since then</span><b>Back up</b></a>`,
+  none: `<a class="rate old"><span><small>24K rate</small>Not available offline</span><b>Try again</b></a>`,
+})[state];
+
+function allocation(list, mode) {
+  const act = mode === "light" ? "#2a4f53" : "#d3b77c", sets = {
+    Member: byKey(list, (h) => h.owner).map((r) => ({ ...r, t: r.k, note: n(r.l.length, "holding"), c: OWNER[mode][r.k] })),
+    Purity: byKey(list, (h) => h.kind === "manual" ? 0 : KARAT[h.f]).sort((a, b) => b.k - a.k).map((r) => ({ ...r, t: r.k ? r.k + "K" : "No purity", note: r.k ? grams(sum(r.l, (h) => h.g)) : n(r.l.length, "manual holding"), c: r.k ? PURITY[r.k] : mode === "light" ? "#b9bfbd" : "#5a5850" })),
+    Kind: byKey(list, (h) => h.kind).map((r, i) => ({ ...r, t: KINDS[r.k], note: n(r.l.length, "holding"), c: mix(act, mode === "light" ? "#ffffff" : "#141415", Math.min(.78, i * .19)) })),
+  };
+  return `<section class="alloc"><div class="sh"><h2>Allocation</h2><div class="seg sm" role="tablist">${Object.keys(sets).map((k, i) => `<button role="tab" class="${i ? "" : "on"}" data-tab="${k}">${k}</button>`).join("")}</div></div>
+    ${Object.entries(sets).map(([k, rows], i) => `<div class="panel" data-panel="${k}" ${i ? "hidden" : ""}><div class="bar">${rows.map((r) => `<i style="flex:${r.v};background:${r.c}"></i>`).join("")}</div>${rows.map((r) => `<a class="ar ${k === "Purity" ? "still" : ""}"><i style="background:${r.c}"></i><span>${r.t} <small>${r.note}</small></span><b>${rs(r.v)}</b>${k === "Purity" ? "" : icon("next")}</a>`).join("")}</div>`).join("")}</section>`;
+}
+function breakdown(t, list) {
+  const parts = Object.keys(DEDUCT).filter((k) => DEDUCT[k] && list.some((h) => h.kind === k)).map((k) => `${Math.round(DEDUCT[k] * 100)}% on ${KINDS[k].toLowerCase()}`).join(", ");
+  return `<section><h2>Breakdown</h2><ul class="rows"><li><span>Gold value</span><b>${rs(t.gold)}</b></li>${t.manual ? `<li><span>Manual holdings</span><b>${rs(t.manual)}</b></li>` : ""}<li class="sum"><span>Market value</span><b>${rs(t.market)}</b></li><li><span>Estimated deductions<small>${parts}. <u>Change</u></small></span><b>${rs(t.back - t.market)}</b></li><li class="sum"><span>Buyback value</span><b>${rs(t.back)}</b></li></ul>
+  <ul class="rows gap"><li><span>Cost<small>${t.nocost ? n(t.nocost, "holding") + (t.nocost === 1 ? " has" : " have") + " no cost" : "All holdings"}</small></span><b>${rs(t.cost)}</b></li><li class="sum"><span>Unrealised gain</span><b class="pos">${gain(t.gain)}</b></li></ul></section>`;
+}
+const figure = (n_, cls = "") => `<strong class="fig ${cls}">${rs(n_)}</strong>`;
+
+const dash = {
+  enamel(list, mode, { rate = "ok" } = {}) {
+    const t = totals(list), none = rate === "none";
+    const centre = none ? `<span>Pure gold</span><strong class="fig">${grams(t.pure)}</strong><span>Value not available yet</span>` : `<span>Market value</span>${figure(t.market, t.market >= 1e7 ? "crore" : "")}<span>${grams(t.pure)} pure gold</span>`;
+    return status + top_(list) + `<main><section class="hero">${household(list, { mode, by: none ? pure : value })}<div class="centre">${centre}</div></section><section class="facts">${none ? "" : pair(["Buyback value", rs(t.back)], ["Unrealised gain", gain(t.gain), "pos"])}${rateRow(rate)}</section>${none ? "" : allocation(list, mode) + breakdown(t, list)}</main>` + tabs("Dashboard");
+  },
+  bangles(list, mode, { rate = "ok", tall = 184 } = {}) {
+    const t = totals(list), many = list.length > 12;
+    return status + top_(list) + `<main><section class="hero"><div class="lead"><span>Market value</span>${figure(t.market)}<p class="cap" data-rest="${grams(t.pure)} pure gold">${grams(t.pure)} pure gold</p></div>${stack(list, { mode, tall: many ? 280 : tall, rx: 163, ry: many ? 24 : 26 })}</section><section class="facts">${pair(["Buyback value", rs(t.back)], ["Unrealised gain", gain(t.gain), "pos"])}${rateRow(rate)}</section>${allocation(list, mode)}${breakdown(t, list)}</main>` + tabs("Dashboard");
+  },
+};
+
+const meta = (h) => (h.kind === "manual" ? ["Manual"] : [KARAT[h.f] + "K", grams(h.g)]).join(" · ") + (h.note ? " · " + h.note : "");
+const rowText = (h, owner) => `<span class="tx"><b>${h.name}</b><small>${owner ? h.owner + " · " : ""}${meta(h)}</small></span><span class="am"><strong class="fig">${rs(value(h))}</strong><small class="${h.cost == null ? "" : "pos"}">${h.cost == null ? "No cost" : gain(value(h) - h.cost)}</small></span>`;
+const listHead = (list) => `<header class="top lh"><div><h1>Holdings</h1><span class="mut">${n(list.length, "holding")}, ${rs(sum(list, value))}</span></div>${addBtn}</header><div class="srch"><span>${icon("search")}Search by name</span><span>${icon("filter")}Filter</span></div>`;
+const holdings = {
+  enamel: (list, mode) => status + listHead(list) + `<main class="list">${list.map((h) => `<a class="row">${jewel(h, { size: 60, mode })}${rowText(h, true)}</a>`).join("")}</main>` + tabs("Holdings"),
+  bangles: (list, mode) => { const max = Math.max(...list.map(value)); return status + listHead(list) + `<main class="list">${byKey(list, (h) => h.owner).map((o) => `<h3><span>${o.k}</span><span>${rs(o.v)}</span></h3>${[...o.l].sort((a, b) => value(b) - value(a)).map((h) => { const T = 11 + 25 * Math.sqrt(value(h) / max); return `<a class="row">${bangle(h, { width: 104, height: 86, cx: -14, rx: 108, ry: 15, T, y: (86 - T) / 2 - 5, mode })}${rowText(h)}</a>`; }).join("")}`).join("")}</main>` + tabs("Holdings"); },
+};
+
+const holding = (design, h, mode) => {
+  const lost = 11550, art = design === "enamel" ? jewel(h, { size: 252, mode, drop: true }) : bangle(h, { width: 390, rx: 156, ry: 44, T: 96, mode });
+  return status + `<header class="top nav"><a>${icon("back")}Holdings</a><a>Edit</a></header><main><section class="one">${art}<h1>${h.name}</h1><p class="mut">${h.owner} · ${KIND[h.kind]}</p>${figure(value(h))}</section><section class="facts">${pair([`Buyback value, less ${Math.round(DEDUCT[h.kind] * 100)}%`, rs(buyback(h))], ["Unrealised gain", gain(value(h) - h.cost), "pos"])}</section>
+    <section><h2>Cost</h2><ul class="rows"><li><span>Total price</span><b>${rs(h.cost)}</b></li><li><span>Making charges and GST<small>Not recoverable on sale</small></span><b>${rs(lost)}</b></li></ul></section>
+    <section><h2>Details</h2><ul class="rows"><li><span>Purity</span><b>22K (916)</b></li><li><span>Net weight</span><b>10.000 g</b></li><li><span>Pure gold</span><b>9.160 g</b></li><li><span>Gross weight</span><b>10.500 g</b></li><li><span>HUID</span><b>AB12CD</b></li><li><span>Purchased</span><b>14 Apr 2019</b></li></ul>
+    <a class="bill">${icon("file")}<span>necklace-bill.jpg<small>471 KB</small></span>${icon("next")}</a><div class="acts"><a>Record sale</a><a class="del">Delete</a></div></section></main>`;
+};
+
+const keypad = `<div class="kp" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 7, 8, 9, ".", 0].map((k) => `<span>${k}</span>`).join("")}<span class="x">${icon("erase")}</span></div>`;
+const FORMS = ["necklace", "bangle", "chain", "earrings", "ring"];
+const form = (design, mode) => status + `<header class="top fh"><a>Cancel</a><h1>Add holding</h1><span class="mut">3 added</span></header><form class="f" data-design="${design}" data-mode="${mode}" onsubmit="return false">
+  <div class="kinds">${[["jewellery", "Jewellery", "necklace"], ["coin", "Coin", "coin"], ["bar", "Bar", "bar"], ["digital", "Digital", "digital"], ["sgb", "SGB", "sgb"], ["manual", "Other", "manual"]].map(([k, t, e], i) => `<label class="pick"><input type="radio" name="kind" value="${k}" ${i ? "" : "checked"}><span>${emblem(e, 32)}${t}</span></label>`).join("")}</div>
+  <label class="fl">Net gold weight<span class="in big"><input name="g" inputmode="none" value="10.000" autocomplete="off"><em>g</em></span><small>Excludes stones. Shown as "Net wt" on bills.</small></label>
+  <div class="fl">Purity<div class="seg five">${[[999, "24K"], [916, "22K"], [750, "18K"], [585, "14K"]].map(([f, k]) => `<label class="pick"><input type="radio" name="f" value="${f}" ${f === 916 ? "checked" : ""}><span>${k}<small>${f}</small></span></label>`).join("")}<span>More</span></div></div>
+  <div class="fl">Name<div class="chips">${FORMS.map((x, i) => `<label class="pick"><input type="radio" name="form" value="${x}" ${i ? "" : "checked"}><span>${emblem(x, 24, 1.300)}${x[0].toUpperCase() + x.slice(1)}</span></label>`).join("")}</div></div>
+  </form><footer class="bar1"><span class="live"></span><span><small>Market value</small><strong class="fig lv"></strong></span><a class="pri">Next</a></footer>${keypad}`;
+const formRest = (design, mode) => status + `<header class="top fh"><a>Cancel</a><h1>Add holding</h1><span class="mut">3 added</span></header><form class="f rest" data-design="${design}" data-mode="${mode}" onsubmit="return false"><input type="hidden" name="kind" value="jewellery"><input type="hidden" name="g" value="10.000"><input type="hidden" name="f" value="916"><input type="hidden" name="form" value="necklace">
+  <div class="fl">Name<div class="chips one1">${FORMS.map((x, i) => `<span class="pk ${i ? "" : "on"}">${emblem(x, 24, 1.300)}${x[0].toUpperCase() + x.slice(1)}</span>`).join("")}</div><span class="in"><input value="Wedding necklace"></span></div>
+  <div class="fl">Owner<div class="chips"><span class="pk on"><i style="background:${OWNER[mode].Asha}"></i>Asha</span><span class="pk"><i style="background:${OWNER[mode].Ravi}"></i>Ravi</span><span class="pk">${icon("plus")}Add member</span></div></div>
+  <div class="fl">Acquisition<div class="seg three"><span class="on">Purchase</span><span>Gift</span><span>Inheritance</span></div></div>
+  <div class="two"><label class="fl">Total price<span class="in"><em>₹</em><input value="85,000"></span></label><label class="fl"><span>Date <i class="opt">Optional</i></span><span class="in"><input value="14 Apr 2019"></span></label></div>
+  <a class="more">${icon("file")}<span>Bill details <i class="opt">Optional</i><small>Photo, making charges, GST, HUID, seller</small></span>${icon("down")}</a></form>
+  <footer class="save"><div class="worth"><span class="live"></span><span>Market value<small class="bv"></small></span><strong class="fig lv"></strong></div><div class="btns"><a>Save</a><a class="pri">Save and add another</a></div><p>The next one keeps kind, purity, owner and acquisition.</p></footer>`;
+
+const PAST = [["2 Dec", 10000], ["1 Dec", 9940], ["30 Nov", 9915], ["29 Nov", 9915], ["28 Nov", 9880]];
+const rateSheet = (design, mode) => `<div class="under" aria-hidden="true">${dash[design](HOME, mode)}</div><div class="sheet"><i class="grab"></i><div class="now"><div class="sh"><h1>Gold rate</h1><a>Close</a></div><strong class="fig">${rs(RATE)}</strong><span class="mut">Per gram of 24K. 2 Dec 2026, 9:30 am</span></div>
+  <table class="kt"><thead><tr><th>Purity</th><th>1 gram</th><th>10 grams</th></tr></thead><tbody>${[999, 916, 750, 585].map((f) => `<tr><th>${KARAT[f]}K <small>${f}</small></th><td>${rs(RATE * f / 999)}</td><td>${rs(RATE * f / 999 * 10)}</td></tr>`).join("")}</tbody></table>
+  <p class="mut">Based on the world gold price with import duty, before GST. Jewellers set their own rates, so a quote can differ.</p>
+  <h2>Last 30 days</h2><ul class="rows">${PAST.map(([d, r]) => `<li><span>${d}</span><b>${rs(r)}</b></li>`).join("")}</ul></div>`;
+
+/* ---------- board ---------- */
+const phone = (title, note, html, { cls = "", dark = false, fold = false } = {}) => `<figure class="${dark ? "dark" : "light"}"><div class="phone ${cls}">${html}</div>${fold ? '<i class="fold"></i>' : ""}<figcaption><b>${title}</b>${note}</figcaption></figure>`;
+function wire(root) {
+  root.addEventListener("click", (e) => {
+    const tab = e.target.closest("[data-tab]"), sec = tab && tab.closest(".alloc");
+    if (tab) { sec.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("on", b === tab)); sec.querySelectorAll("[data-panel]").forEach((p) => p.hidden = p.dataset.panel !== tab.dataset.tab); }
+    const g = e.target.closest(".bg"), st = g && g.closest(".hero");
+    if (g && st) { const was = g.classList.contains("on"), cap = st.querySelector(".cap"), h = [...HOME, ...BIG].find((x) => x.id === g.dataset.id); st.querySelectorAll(".bg.on").forEach((x) => x.classList.remove("on")); if (!was) g.classList.add("on"); if (cap) cap.innerHTML = was ? cap.dataset.rest : `${h.name} <b>${rs(value(h))}</b>`; }
+  });
+  const live = (f) => { const d = new FormData(f), h = { kind: d.get("kind"), g: parseFloat((d.get("g") || "0").replace(/,/g, "")) || 0, f: +d.get("f"), form: d.get("form"), owner: "Asha", value: 0 }, ph = f.closest(".phone"), mode = f.dataset.mode; if (!["jewellery", "manual"].includes(h.kind)) h.form = h.kind; if (h.kind === "manual") h.form = "manual";
+    const size = f.classList.contains("rest") ? 56 : 44, T = Math.min(26, 6 + Math.sqrt(h.g) * 4);
+    ph.querySelector(".live").innerHTML = f.dataset.design === "enamel" ? jewel(h, { size, mode }) : bangle(h, { width: 76, height: 54, rx: 34, ry: 9, T, y: (54 - T) / 2 - 2, mode });
+    ph.querySelector(".lv").textContent = rs(value(h)); const b = ph.querySelector(".bv"); if (b) b.textContent = "Buyback " + rs(buyback(h)); };
+  root.querySelectorAll("form.f").forEach((f) => { live(f); f.addEventListener("input", () => live(f)); });
+}
+
+const set = (mode) => { const d = { dark: mode === "dark" }; return [
+  phone("Dashboard", "Value, buyback, gain, rate and members fit on the first screen. Breakdown follows.", dash.enamel(HOME, mode), { ...d, fold: true }),
+  phone("Gold rate", "Opens from the rate row. Tola gets the rate by itself, so there is nothing to type.", rateSheet("enamel", mode), { ...d, cls: "screen" }),
+  phone("Holdings", "Rows are 80 px instead of 136, and a ring looks like a ring. Add holding is here too.", holdings.enamel(HOME, mode), d),
+  phone("Add holding, weight", "The fields that change most come first, and stay visible above the keyboard.", form("enamel", mode), { ...d, cls: "screen" }),
+  phone("Add holding, the rest", "Scrolled down, keyboard closed. One solid button on the screen.", formRest("enamel", mode), { ...d, cls: "screen" }),
+  phone("Holding", "Buyback value and gain sit directly under the market value.", holding("enamel", HOME[0], mode), d),
+]; };
+document.getElementById("app").innerHTML = `<div class="board">${set("light").join("")}</div><h2 class="set">Dark</h2><div class="board">${set("dark").join("")}</div><h2 class="set">Harder states</h2><div class="board">${[
+  phone("No rate yet", "Only when the first open is offline. Leads with grams, which need no rate.", dash.enamel(HOME, "light", { rate: "none" })),
+  phone("Old rate, not backed up", "After days offline, values use the last rate and say how old it is. The backup reminder sits with it.", dash.enamel(HOME, "light", { rate: "unsaved" }), { fold: true }),
+  phone("41 holdings, six members", "Made-up family. Above six holdings, each member gets one ring, so every ring stays to scale.", dash.enamel(BIG, "light"), { fold: true }),
+  phone("Small Android, 360 by 640", "The same form with the keyboard open.", form("enamel", "light"), { cls: "screen small" }),
+  phone("41 holdings, dark", "The same family.", dash.enamel(BIG, "dark"), { dark: true, fold: true }),
+].join("")}</div>`;
+
+wire(document);
+</script></body></html>

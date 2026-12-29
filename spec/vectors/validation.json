@@ -1,0 +1,476 @@
+{
+  "context": {
+    "today": "2026-12-02",
+    "memberIds": [
+      "asha",
+      "ravi"
+    ]
+  },
+  "cases": [
+    {
+      "name": "jewellery, every field, trimmed and upper-cased",
+      "input": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": " Wedding necklace ",
+        "fineness": 916,
+        "grossWeightMg": 10500,
+        "netWeightMg": 10000,
+        "huid": "ab12cd",
+        "jewelleryType": "necklace",
+        "acquisition": "purchase",
+        "acquiredOn": "2019-04-14",
+        "purchasePricePaise": 8500000,
+        "makingChargesPaise": 900000,
+        "gstPaise": 255000,
+        "seller": "Local jeweller"
+      },
+      "normalized": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Wedding necklace",
+        "acquisition": "purchase",
+        "acquiredOn": "2019-04-14",
+        "seller": "Local jeweller",
+        "notes": null,
+        "makingChargesPaise": 900000,
+        "gstPaise": 255000,
+        "purchasePricePaise": 8500000,
+        "currentValuePaise": null,
+        "fineness": 916,
+        "netWeightMg": 10000,
+        "grossWeightMg": 10500,
+        "huid": "AB12CD",
+        "jewelleryType": "necklace"
+      }
+    },
+    {
+      "name": "gift with no price",
+      "input": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "acquisition": "gift"
+      },
+      "normalized": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "acquisition": "gift",
+        "acquiredOn": null,
+        "seller": null,
+        "notes": null,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "purchasePricePaise": null,
+        "currentValuePaise": null,
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "grossWeightMg": null,
+        "huid": null,
+        "jewelleryType": null
+      }
+    },
+    {
+      "name": "manual",
+      "input": {
+        "memberId": "asha",
+        "kind": "manual",
+        "name": "Gold ETF",
+        "currentValuePaise": 2500000,
+        "acquisition": "gift"
+      },
+      "normalized": {
+        "memberId": "asha",
+        "kind": "manual",
+        "name": "Gold ETF",
+        "acquisition": "gift",
+        "acquiredOn": null,
+        "seller": null,
+        "notes": null,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "purchasePricePaise": null,
+        "currentValuePaise": 2500000,
+        "fineness": null,
+        "netWeightMg": null,
+        "grossWeightMg": null,
+        "huid": null,
+        "jewelleryType": null
+      }
+    },
+    {
+      "name": "null counts as not sent",
+      "input": {
+        "memberId": "asha",
+        "kind": "coin",
+        "name": "Coin",
+        "fineness": 999,
+        "netWeightMg": 5000,
+        "acquisition": "gift",
+        "huid": null,
+        "jewelleryType": null,
+        "grossWeightMg": null
+      },
+      "normalized": {
+        "memberId": "asha",
+        "kind": "coin",
+        "name": "Coin",
+        "acquisition": "gift",
+        "acquiredOn": null,
+        "seller": null,
+        "notes": null,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "purchasePricePaise": null,
+        "currentValuePaise": null,
+        "fineness": 999,
+        "netWeightMg": 5000,
+        "grossWeightMg": null,
+        "huid": null,
+        "jewelleryType": null
+      }
+    },
+    {
+      "name": "acquired today",
+      "input": {
+        "memberId": "asha",
+        "kind": "coin",
+        "name": "Coin",
+        "fineness": 999,
+        "netWeightMg": 5000,
+        "acquisition": "gift",
+        "acquiredOn": "2026-12-02"
+      },
+      "normalized": {
+        "memberId": "asha",
+        "kind": "coin",
+        "name": "Coin",
+        "acquisition": "gift",
+        "acquiredOn": "2026-12-02",
+        "seller": null,
+        "notes": null,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "purchasePricePaise": null,
+        "currentValuePaise": null,
+        "fineness": 999,
+        "netWeightMg": 5000,
+        "grossWeightMg": null,
+        "huid": null,
+        "jewelleryType": null
+      }
+    },
+    {
+      "name": "missing fields, all reported",
+      "input": {
+        "memberId": "asha",
+        "kind": "coin",
+        "acquisition": "purchase"
+      },
+      "errors": {
+        "name": [
+          "can't be blank"
+        ],
+        "purchasePricePaise": [
+          "can't be blank"
+        ],
+        "fineness": [
+          "can't be blank"
+        ],
+        "netWeightMg": [
+          "can't be blank"
+        ]
+      }
+    },
+    {
+      "name": "bad kind, acquisition and member",
+      "input": {
+        "memberId": "nobody",
+        "kind": "necklace",
+        "name": "Bad",
+        "acquisition": "found"
+      },
+      "errors": {
+        "memberId": [
+          "is invalid"
+        ],
+        "kind": [
+          "is invalid"
+        ],
+        "acquisition": [
+          "is invalid"
+        ]
+      }
+    },
+    {
+      "name": "net over gross, bad HUID, future date",
+      "input": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "fineness": 916,
+        "netWeightMg": 4500,
+        "acquisition": "gift",
+        "grossWeightMg": 4000,
+        "huid": "AB12",
+        "acquiredOn": "2999-01-01"
+      },
+      "errors": {
+        "acquiredOn": [
+          "can't be in the future"
+        ],
+        "netWeightMg": [
+          "must be at most the gross weight"
+        ],
+        "huid": [
+          "is invalid"
+        ]
+      }
+    },
+    {
+      "name": "impossible date",
+      "input": {
+        "memberId": "asha",
+        "kind": "coin",
+        "name": "Coin",
+        "fineness": 999,
+        "netWeightMg": 5000,
+        "acquisition": "gift",
+        "acquiredOn": "2026-02-30"
+      },
+      "errors": {
+        "acquiredOn": [
+          "is invalid"
+        ]
+      }
+    },
+    {
+      "name": "unknown fineness, zero weight and price",
+      "input": {
+        "memberId": "asha",
+        "kind": "bar",
+        "name": "Ring",
+        "fineness": 900,
+        "netWeightMg": 0,
+        "acquisition": "purchase",
+        "purchasePricePaise": 0
+      },
+      "errors": {
+        "purchasePricePaise": [
+          "must be greater than 0"
+        ],
+        "fineness": [
+          "is invalid"
+        ],
+        "netWeightMg": [
+          "must be greater than 0"
+        ]
+      }
+    },
+    {
+      "name": "digital gold is 999 or 995",
+      "input": {
+        "memberId": "asha",
+        "kind": "digital",
+        "name": "Coin",
+        "fineness": 916,
+        "netWeightMg": 5000,
+        "acquisition": "gift"
+      },
+      "errors": {
+        "fineness": [
+          "is invalid"
+        ]
+      }
+    },
+    {
+      "name": "SGBs are 999",
+      "input": {
+        "memberId": "asha",
+        "kind": "sgb",
+        "name": "Coin",
+        "fineness": 995,
+        "netWeightMg": 5000,
+        "acquisition": "gift"
+      },
+      "errors": {
+        "fineness": [
+          "is invalid"
+        ]
+      }
+    },
+    {
+      "name": "jewellery fields on a coin",
+      "input": {
+        "memberId": "asha",
+        "kind": "coin",
+        "name": "Coin",
+        "fineness": 999,
+        "netWeightMg": 5000,
+        "acquisition": "gift",
+        "grossWeightMg": 5000,
+        "huid": "AB12CD",
+        "jewelleryType": "ring",
+        "currentValuePaise": 100
+      },
+      "errors": {
+        "currentValuePaise": [
+          "is not allowed for this kind"
+        ],
+        "grossWeightMg": [
+          "is not allowed for this kind"
+        ],
+        "huid": [
+          "is not allowed for this kind"
+        ],
+        "jewelleryType": [
+          "is not allowed for this kind"
+        ]
+      }
+    },
+    {
+      "name": "weights on a manual holding, value missing",
+      "input": {
+        "memberId": "asha",
+        "kind": "manual",
+        "name": "Ring",
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "acquisition": "gift"
+      },
+      "errors": {
+        "currentValuePaise": [
+          "can't be blank"
+        ],
+        "fineness": [
+          "is not allowed for this kind"
+        ],
+        "netWeightMg": [
+          "is not allowed for this kind"
+        ]
+      }
+    },
+    {
+      "name": "charges over the price",
+      "input": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "acquisition": "purchase",
+        "purchasePricePaise": 100000,
+        "makingChargesPaise": 80000,
+        "gstPaise": 30000
+      },
+      "errors": {
+        "makingChargesPaise": [
+          "can't exceed the purchase price"
+        ]
+      }
+    },
+    {
+      "name": "charges without a price",
+      "input": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "acquisition": "gift",
+        "makingChargesPaise": 80000
+      },
+      "errors": {
+        "purchasePricePaise": [
+          "can't be blank"
+        ]
+      }
+    },
+    {
+      "name": "negative GST",
+      "input": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "acquisition": "gift",
+        "purchasePricePaise": 100000,
+        "gstPaise": -1
+      },
+      "errors": {
+        "gstPaise": [
+          "can't be negative"
+        ]
+      }
+    },
+    {
+      "name": "fractional milligrams",
+      "input": {
+        "memberId": "asha",
+        "kind": "coin",
+        "name": "Coin",
+        "fineness": 999,
+        "netWeightMg": 5000.5,
+        "acquisition": "gift"
+      },
+      "errors": {
+        "netWeightMg": [
+          "is invalid"
+        ]
+      }
+    },
+    {
+      "name": "over 100 kg",
+      "input": {
+        "memberId": "asha",
+        "kind": "coin",
+        "name": "Coin",
+        "fineness": 999,
+        "netWeightMg": 100000001,
+        "acquisition": "gift"
+      },
+      "errors": {
+        "netWeightMg": [
+          "is invalid"
+        ]
+      }
+    },
+    {
+      "name": "name too long",
+      "input": {
+        "memberId": "asha",
+        "kind": "coin",
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "fineness": 999,
+        "netWeightMg": 5000,
+        "acquisition": "gift"
+      },
+      "errors": {
+        "name": [
+          "is too long"
+        ]
+      }
+    },
+    {
+      "name": "unknown jewellery type",
+      "input": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Tiara",
+        "fineness": 916,
+        "netWeightMg": 10000,
+        "jewelleryType": "tiara",
+        "acquisition": "gift"
+      },
+      "errors": {
+        "jewelleryType": [
+          "is invalid"
+        ]
+      }
+    }
+  ]
+}

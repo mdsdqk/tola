@@ -1,0 +1,807 @@
+{
+  "cases": [
+    {
+      "name": "household",
+      "holdings": [
+        {
+          "fineness": 916,
+          "netWeightMg": 10000,
+          "currentValuePaise": null,
+          "purchasePricePaise": 8500000,
+          "makingChargesPaise": 900000,
+          "gstPaise": 255000,
+          "status": "held",
+          "salePricePaise": null,
+          "id": "necklace",
+          "memberId": "asha",
+          "kind": "jewellery"
+        },
+        {
+          "fineness": 999,
+          "netWeightMg": 5000,
+          "currentValuePaise": null,
+          "purchasePricePaise": 4800000,
+          "makingChargesPaise": null,
+          "gstPaise": null,
+          "status": "held",
+          "salePricePaise": null,
+          "id": "coin",
+          "memberId": "ravi",
+          "kind": "coin"
+        },
+        {
+          "fineness": 750,
+          "netWeightMg": 4000,
+          "currentValuePaise": null,
+          "purchasePricePaise": null,
+          "makingChargesPaise": null,
+          "gstPaise": null,
+          "status": "held",
+          "salePricePaise": null,
+          "id": "ring",
+          "memberId": "asha",
+          "kind": "jewellery"
+        },
+        {
+          "fineness": null,
+          "netWeightMg": null,
+          "currentValuePaise": 2500000,
+          "purchasePricePaise": 2000000,
+          "makingChargesPaise": null,
+          "gstPaise": null,
+          "status": "held",
+          "salePricePaise": null,
+          "id": "etf",
+          "memberId": "asha",
+          "kind": "manual"
+        }
+      ],
+      "members": [
+        {
+          "id": "asha",
+          "name": "Asha",
+          "relation": "self"
+        },
+        {
+          "id": "ravi",
+          "name": "Ravi",
+          "relation": "spouse"
+        }
+      ],
+      "rate": {
+        "pricePaisePerGram": 1000000,
+        "asOf": "2026-12-02T04:00:00.000Z"
+      },
+      "settings": {
+        "jewellery": 1000,
+        "coin": 300,
+        "bar": 200,
+        "digital": 300,
+        "sgb": 0
+      },
+      "expected": {
+        "totals": {
+          "holdingsCount": 4,
+          "unvaluedCount": 0,
+          "pureGoldMg": 17155,
+          "marketValuePaise": 19672172,
+          "buybackValuePaise": 18304955,
+          "costBasisPaise": 15300000,
+          "unrealizedGainPaise": 1369169
+        },
+        "byMember": [
+          {
+            "memberId": "asha",
+            "name": "Asha",
+            "relation": "self",
+            "holdingsCount": 3,
+            "unvaluedCount": 0,
+            "pureGoldMg": 12160,
+            "marketValuePaise": 14672172,
+            "buybackValuePaise": 13454955,
+            "costBasisPaise": 10500000,
+            "unrealizedGainPaise": 1169169
+          },
+          {
+            "memberId": "ravi",
+            "name": "Ravi",
+            "relation": "spouse",
+            "holdingsCount": 1,
+            "unvaluedCount": 0,
+            "pureGoldMg": 4995,
+            "marketValuePaise": 5000000,
+            "buybackValuePaise": 4850000,
+            "costBasisPaise": 4800000,
+            "unrealizedGainPaise": 200000
+          }
+        ],
+        "byKind": [
+          {
+            "kind": "jewellery",
+            "holdingsCount": 2,
+            "unvaluedCount": 0,
+            "pureGoldMg": 12160,
+            "marketValuePaise": 12172172,
+            "buybackValuePaise": 10954955,
+            "costBasisPaise": 8500000,
+            "unrealizedGainPaise": 669169
+          },
+          {
+            "kind": "coin",
+            "holdingsCount": 1,
+            "unvaluedCount": 0,
+            "pureGoldMg": 4995,
+            "marketValuePaise": 5000000,
+            "buybackValuePaise": 4850000,
+            "costBasisPaise": 4800000,
+            "unrealizedGainPaise": 200000
+          },
+          {
+            "kind": "manual",
+            "holdingsCount": 1,
+            "unvaluedCount": 0,
+            "pureGoldMg": 0,
+            "marketValuePaise": 2500000,
+            "buybackValuePaise": 2500000,
+            "costBasisPaise": 2000000,
+            "unrealizedGainPaise": 500000
+          }
+        ],
+        "byFineness": [
+          {
+            "fineness": 999,
+            "karat": "24K",
+            "netWeightMg": 5000,
+            "pureGoldMg": 4995,
+            "marketValuePaise": 5000000
+          },
+          {
+            "fineness": 916,
+            "karat": "22K",
+            "netWeightMg": 10000,
+            "pureGoldMg": 9160,
+            "marketValuePaise": 9169169
+          },
+          {
+            "fineness": 750,
+            "karat": "18K",
+            "netWeightMg": 4000,
+            "pureGoldMg": 3000,
+            "marketValuePaise": 3003003
+          }
+        ]
+      }
+    },
+    {
+      "name": "jewellery deduction lowered to 5%",
+      "holdings": [
+        {
+          "fineness": 916,
+          "netWeightMg": 10000,
+          "currentValuePaise": null,
+          "purchasePricePaise": 8500000,
+          "makingChargesPaise": 900000,
+          "gstPaise": 255000,
+          "status": "held",
+          "salePricePaise": null,
+          "id": "necklace",
+          "memberId": "asha",
+          "kind": "jewellery"
+        },
+        {
+          "fineness": 999,
+          "netWeightMg": 5000,
+          "currentValuePaise": null,
+          "purchasePricePaise": 4800000,
+          "makingChargesPaise": null,
+          "gstPaise": null,
+          "status": "held",
+          "salePricePaise": null,
+          "id": "coin",
+          "memberId": "ravi",
+          "kind": "coin"
+        },
+        {
+          "fineness": 750,
+          "netWeightMg": 4000,
+          "currentValuePaise": null,
+          "purchasePricePaise": null,
+          "makingChargesPaise": null,
+          "gstPaise": null,
+          "status": "held",
+          "salePricePaise": null,
+          "id": "ring",
+          "memberId": "asha",
+          "kind": "jewellery"
+        },
+        {
+          "fineness": null,
+          "netWeightMg": null,
+          "currentValuePaise": 2500000,
+          "purchasePricePaise": 2000000,
+          "makingChargesPaise": null,
+          "gstPaise": null,
+          "status": "held",
+          "salePricePaise": null,
+          "id": "etf",
+          "memberId": "asha",
+          "kind": "manual"
+        }
+      ],
+      "members": [
+        {
+          "id": "asha",
+          "name": "Asha",
+          "relation": "self"
+        },
+        {
+          "id": "ravi",
+          "name": "Ravi",
+          "relation": "spouse"
+        }
+      ],
+      "rate": {
+        "pricePaisePerGram": 1000000,
+        "asOf": "2026-12-02T04:00:00.000Z"
+      },
+      "settings": {
+        "jewellery": 500,
+        "coin": 300,
+        "bar": 200,
+        "digital": 300,
+        "sgb": 0
+      },
+      "expected": {
+        "totals": {
+          "holdingsCount": 4,
+          "unvaluedCount": 0,
+          "pureGoldMg": 17155,
+          "marketValuePaise": 19672172,
+          "buybackValuePaise": 18913564,
+          "costBasisPaise": 15300000,
+          "unrealizedGainPaise": 1369169
+        },
+        "byMember": [
+          {
+            "memberId": "asha",
+            "name": "Asha",
+            "relation": "self",
+            "holdingsCount": 3,
+            "unvaluedCount": 0,
+            "pureGoldMg": 12160,
+            "marketValuePaise": 14672172,
+            "buybackValuePaise": 14063564,
+            "costBasisPaise": 10500000,
+            "unrealizedGainPaise": 1169169
+          },
+          {
+            "memberId": "ravi",
+            "name": "Ravi",
+            "relation": "spouse",
+            "holdingsCount": 1,
+            "unvaluedCount": 0,
+            "pureGoldMg": 4995,
+            "marketValuePaise": 5000000,
+            "buybackValuePaise": 4850000,
+            "costBasisPaise": 4800000,
+            "unrealizedGainPaise": 200000
+          }
+        ],
+        "byKind": [
+          {
+            "kind": "jewellery",
+            "holdingsCount": 2,
+            "unvaluedCount": 0,
+            "pureGoldMg": 12160,
+            "marketValuePaise": 12172172,
+            "buybackValuePaise": 11563564,
+            "costBasisPaise": 8500000,
+            "unrealizedGainPaise": 669169
+          },
+          {
+            "kind": "coin",
+            "holdingsCount": 1,
+            "unvaluedCount": 0,
+            "pureGoldMg": 4995,
+            "marketValuePaise": 5000000,
+            "buybackValuePaise": 4850000,
+            "costBasisPaise": 4800000,
+            "unrealizedGainPaise": 200000
+          },
+          {
+            "kind": "manual",
+            "holdingsCount": 1,
+            "unvaluedCount": 0,
+            "pureGoldMg": 0,
+            "marketValuePaise": 2500000,
+            "buybackValuePaise": 2500000,
+            "costBasisPaise": 2000000,
+            "unrealizedGainPaise": 500000
+          }
+        ],
+        "byFineness": [
+          {
+            "fineness": 999,
+            "karat": "24K",
+            "netWeightMg": 5000,
+            "pureGoldMg": 4995,
+            "marketValuePaise": 5000000
+          },
+          {
+            "fineness": 916,
+            "karat": "22K",
+            "netWeightMg": 10000,
+            "pureGoldMg": 9160,
+            "marketValuePaise": 9169169
+          },
+          {
+            "fineness": 750,
+            "karat": "18K",
+            "netWeightMg": 4000,
+            "pureGoldMg": 3000,
+            "marketValuePaise": 3003003
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty portfolio gives zeros",
+      "holdings": [],
+      "members": [
+        {
+          "id": "asha",
+          "name": "Asha",
+          "relation": "self"
+        },
+        {
+          "id": "ravi",
+          "name": "Ravi",
+          "relation": "spouse"
+        }
+      ],
+      "rate": {
+        "pricePaisePerGram": 1000000,
+        "asOf": "2026-12-02T04:00:00.000Z"
+      },
+      "settings": {
+        "jewellery": 1000,
+        "coin": 300,
+        "bar": 200,
+        "digital": 300,
+        "sgb": 0
+      },
+      "expected": {
+        "totals": {
+          "holdingsCount": 0,
+          "unvaluedCount": 0,
+          "pureGoldMg": 0,
+          "marketValuePaise": 0,
+          "buybackValuePaise": 0,
+          "costBasisPaise": 0,
+          "unrealizedGainPaise": 0
+        },
+        "byMember": [
+          {
+            "memberId": "asha",
+            "name": "Asha",
+            "relation": "self",
+            "holdingsCount": 0,
+            "unvaluedCount": 0,
+            "pureGoldMg": 0,
+            "marketValuePaise": 0,
+            "buybackValuePaise": 0,
+            "costBasisPaise": 0,
+            "unrealizedGainPaise": 0
+          },
+          {
+            "memberId": "ravi",
+            "name": "Ravi",
+            "relation": "spouse",
+            "holdingsCount": 0,
+            "unvaluedCount": 0,
+            "pureGoldMg": 0,
+            "marketValuePaise": 0,
+            "buybackValuePaise": 0,
+            "costBasisPaise": 0,
+            "unrealizedGainPaise": 0
+          }
+        ],
+        "byKind": [],
+        "byFineness": []
+      }
+    },
+    {
+      "name": "no rate",
+      "holdings": [
+        {
+          "fineness": 916,
+          "netWeightMg": 10000,
+          "currentValuePaise": null,
+          "purchasePricePaise": 8500000,
+          "makingChargesPaise": 900000,
+          "gstPaise": 255000,
+          "status": "held",
+          "salePricePaise": null,
+          "id": "necklace",
+          "memberId": "asha",
+          "kind": "jewellery"
+        },
+        {
+          "fineness": 999,
+          "netWeightMg": 5000,
+          "currentValuePaise": null,
+          "purchasePricePaise": 4800000,
+          "makingChargesPaise": null,
+          "gstPaise": null,
+          "status": "held",
+          "salePricePaise": null,
+          "id": "coin",
+          "memberId": "ravi",
+          "kind": "coin"
+        },
+        {
+          "fineness": 750,
+          "netWeightMg": 4000,
+          "currentValuePaise": null,
+          "purchasePricePaise": null,
+          "makingChargesPaise": null,
+          "gstPaise": null,
+          "status": "held",
+          "salePricePaise": null,
+          "id": "ring",
+          "memberId": "asha",
+          "kind": "jewellery"
+        },
+        {
+          "fineness": null,
+          "netWeightMg": null,
+          "currentValuePaise": 2500000,
+          "purchasePricePaise": 2000000,
+          "makingChargesPaise": null,
+          "gstPaise": null,
+          "status": "held",
+          "salePricePaise": null,
+          "id": "etf",
+          "memberId": "asha",
+          "kind": "manual"
+        }
+      ],
+      "members": [
+        {
+          "id": "asha",
+          "name": "Asha",
+          "relation": "self"
+        },
+        {
+          "id": "ravi",
+          "name": "Ravi",
+          "relation": "spouse"
+        }
+      ],
+      "rate": null,
+      "settings": {
+        "jewellery": 1000,
+        "coin": 300,
+        "bar": 200,
+        "digital": 300,
+        "sgb": 0
+      },
+      "expected": {
+        "totals": {
+          "holdingsCount": 4,
+          "unvaluedCount": 3,
+          "pureGoldMg": 17155,
+          "marketValuePaise": 2500000,
+          "buybackValuePaise": 2500000,
+          "costBasisPaise": 15300000,
+          "unrealizedGainPaise": 500000
+        },
+        "byMember": [
+          {
+            "memberId": "asha",
+            "name": "Asha",
+            "relation": "self",
+            "holdingsCount": 3,
+            "unvaluedCount": 2,
+            "pureGoldMg": 12160,
+            "marketValuePaise": 2500000,
+            "buybackValuePaise": 2500000,
+            "costBasisPaise": 10500000,
+            "unrealizedGainPaise": 500000
+          },
+          {
+            "memberId": "ravi",
+            "name": "Ravi",
+            "relation": "spouse",
+            "holdingsCount": 1,
+            "unvaluedCount": 1,
+            "pureGoldMg": 4995,
+            "marketValuePaise": 0,
+            "buybackValuePaise": 0,
+            "costBasisPaise": 4800000,
+            "unrealizedGainPaise": 0
+          }
+        ],
+        "byKind": [
+          {
+            "kind": "manual",
+            "holdingsCount": 1,
+            "unvaluedCount": 0,
+            "pureGoldMg": 0,
+            "marketValuePaise": 2500000,
+            "buybackValuePaise": 2500000,
+            "costBasisPaise": 2000000,
+            "unrealizedGainPaise": 500000
+          },
+          {
+            "kind": "coin",
+            "holdingsCount": 1,
+            "unvaluedCount": 1,
+            "pureGoldMg": 4995,
+            "marketValuePaise": 0,
+            "buybackValuePaise": 0,
+            "costBasisPaise": 4800000,
+            "unrealizedGainPaise": 0
+          },
+          {
+            "kind": "jewellery",
+            "holdingsCount": 2,
+            "unvaluedCount": 2,
+            "pureGoldMg": 12160,
+            "marketValuePaise": 0,
+            "buybackValuePaise": 0,
+            "costBasisPaise": 8500000,
+            "unrealizedGainPaise": 0
+          }
+        ],
+        "byFineness": [
+          {
+            "fineness": 999,
+            "karat": "24K",
+            "netWeightMg": 5000,
+            "pureGoldMg": 4995,
+            "marketValuePaise": null
+          },
+          {
+            "fineness": 916,
+            "karat": "22K",
+            "netWeightMg": 10000,
+            "pureGoldMg": 9160,
+            "marketValuePaise": null
+          },
+          {
+            "fineness": 750,
+            "karat": "18K",
+            "netWeightMg": 4000,
+            "pureGoldMg": 3000,
+            "marketValuePaise": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "equal values sort by name",
+      "holdings": [
+        {
+          "fineness": 999,
+          "netWeightMg": 1000,
+          "currentValuePaise": null,
+          "purchasePricePaise": null,
+          "makingChargesPaise": null,
+          "gstPaise": null,
+          "status": "held",
+          "salePricePaise": null,
+          "id": "c-ravi",
+          "memberId": "ravi",
+          "kind": "coin"
+        },
+        {
+          "fineness": 999,
+          "netWeightMg": 1000,
+          "currentValuePaise": null,
+          "purchasePricePaise": null,
+          "makingChargesPaise": null,
+          "gstPaise": null,
+          "status": "held",
+          "salePricePaise": null,
+          "id": "c-asha",
+          "memberId": "asha",
+          "kind": "coin"
+        }
+      ],
+      "members": [
+        {
+          "id": "ravi",
+          "name": "Ravi",
+          "relation": "spouse"
+        },
+        {
+          "id": "asha",
+          "name": "Asha",
+          "relation": "self"
+        }
+      ],
+      "rate": {
+        "pricePaisePerGram": 1000000,
+        "asOf": "2026-12-02T04:00:00.000Z"
+      },
+      "settings": {
+        "jewellery": 1000,
+        "coin": 300,
+        "bar": 200,
+        "digital": 300,
+        "sgb": 0
+      },
+      "expected": {
+        "totals": {
+          "holdingsCount": 2,
+          "unvaluedCount": 0,
+          "pureGoldMg": 1998,
+          "marketValuePaise": 2000000,
+          "buybackValuePaise": 1940000,
+          "costBasisPaise": 0,
+          "unrealizedGainPaise": 0
+        },
+        "byMember": [
+          {
+            "memberId": "asha",
+            "name": "Asha",
+            "relation": "self",
+            "holdingsCount": 1,
+            "unvaluedCount": 0,
+            "pureGoldMg": 999,
+            "marketValuePaise": 1000000,
+            "buybackValuePaise": 970000,
+            "costBasisPaise": 0,
+            "unrealizedGainPaise": 0
+          },
+          {
+            "memberId": "ravi",
+            "name": "Ravi",
+            "relation": "spouse",
+            "holdingsCount": 1,
+            "unvaluedCount": 0,
+            "pureGoldMg": 999,
+            "marketValuePaise": 1000000,
+            "buybackValuePaise": 970000,
+            "costBasisPaise": 0,
+            "unrealizedGainPaise": 0
+          }
+        ],
+        "byKind": [
+          {
+            "kind": "coin",
+            "holdingsCount": 2,
+            "unvaluedCount": 0,
+            "pureGoldMg": 1998,
+            "marketValuePaise": 2000000,
+            "buybackValuePaise": 1940000,
+            "costBasisPaise": 0,
+            "unrealizedGainPaise": 0
+          }
+        ],
+        "byFineness": [
+          {
+            "fineness": 999,
+            "karat": "24K",
+            "netWeightMg": 2000,
+            "pureGoldMg": 1998,
+            "marketValuePaise": 2000000
+          }
+        ]
+      }
+    },
+    {
+      "name": "sold holdings are left out",
+      "holdings": [
+        {
+          "fineness": 999,
+          "netWeightMg": 5000,
+          "currentValuePaise": null,
+          "purchasePricePaise": 4800000,
+          "makingChargesPaise": null,
+          "gstPaise": null,
+          "status": "held",
+          "salePricePaise": null,
+          "id": "coin",
+          "memberId": "ravi",
+          "kind": "coin"
+        },
+        {
+          "fineness": 916,
+          "netWeightMg": 10000,
+          "currentValuePaise": null,
+          "purchasePricePaise": 8500000,
+          "makingChargesPaise": 900000,
+          "gstPaise": 255000,
+          "status": "sold",
+          "salePricePaise": 9000000,
+          "id": "necklace",
+          "memberId": "asha",
+          "kind": "jewellery"
+        }
+      ],
+      "members": [
+        {
+          "id": "asha",
+          "name": "Asha",
+          "relation": "self"
+        },
+        {
+          "id": "ravi",
+          "name": "Ravi",
+          "relation": "spouse"
+        }
+      ],
+      "rate": {
+        "pricePaisePerGram": 1000000,
+        "asOf": "2026-12-02T04:00:00.000Z"
+      },
+      "settings": {
+        "jewellery": 1000,
+        "coin": 300,
+        "bar": 200,
+        "digital": 300,
+        "sgb": 0
+      },
+      "expected": {
+        "totals": {
+          "holdingsCount": 1,
+          "unvaluedCount": 0,
+          "pureGoldMg": 4995,
+          "marketValuePaise": 5000000,
+          "buybackValuePaise": 4850000,
+          "costBasisPaise": 4800000,
+          "unrealizedGainPaise": 200000
+        },
+        "byMember": [
+          {
+            "memberId": "ravi",
+            "name": "Ravi",
+            "relation": "spouse",
+            "holdingsCount": 1,
+            "unvaluedCount": 0,
+            "pureGoldMg": 4995,
+            "marketValuePaise": 5000000,
+            "buybackValuePaise": 4850000,
+            "costBasisPaise": 4800000,
+            "unrealizedGainPaise": 200000
+          },
+          {
+            "memberId": "asha",
+            "name": "Asha",
+            "relation": "self",
+            "holdingsCount": 0,
+            "unvaluedCount": 0,
+            "pureGoldMg": 0,
+            "marketValuePaise": 0,
+            "buybackValuePaise": 0,
+            "costBasisPaise": 0,
+            "unrealizedGainPaise": 0
+          }
+        ],
+        "byKind": [
+          {
+            "kind": "coin",
+            "holdingsCount": 1,
+            "unvaluedCount": 0,
+            "pureGoldMg": 4995,
+            "marketValuePaise": 5000000,
+            "buybackValuePaise": 4850000,
+            "costBasisPaise": 4800000,
+            "unrealizedGainPaise": 200000
+          }
+        ],
+        "byFineness": [
+          {
+            "fineness": 999,
+            "karat": "24K",
+            "netWeightMg": 5000,
+            "pureGoldMg": 4995,
+            "marketValuePaise": 5000000
+          }
+        ]
+      }
+    }
+  ]
+}

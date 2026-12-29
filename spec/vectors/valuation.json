@@ -1,0 +1,488 @@
+{
+  "cases": [
+    {
+      "name": "necklace",
+      "holding": {
+        "fineness": 916,
+        "netWeightMg": 10000,
+        "currentValuePaise": null,
+        "purchasePricePaise": 8500000,
+        "makingChargesPaise": 900000,
+        "gstPaise": 255000,
+        "status": "held",
+        "salePricePaise": null,
+        "kind": "jewellery"
+      },
+      "rate": {
+        "pricePaisePerGram": 1000000,
+        "asOf": "2026-12-02T04:00:00.000Z"
+      },
+      "settings": {
+        "jewellery": 1000,
+        "coin": 300,
+        "bar": 200,
+        "digital": 300,
+        "sgb": 0
+      },
+      "expected": {
+        "rateAsOf": "2026-12-02T04:00:00.000Z",
+        "pureGoldMg": 9160,
+        "marketValuePaise": 9169169,
+        "buybackValuePaise": 8252252,
+        "costBasisPaise": 8500000,
+        "gainPaise": 669169,
+        "sunkChargesPaise": 1155000,
+        "realizedGainPaise": null
+      }
+    },
+    {
+      "name": "coin",
+      "holding": {
+        "fineness": 999,
+        "netWeightMg": 5000,
+        "currentValuePaise": null,
+        "purchasePricePaise": 4800000,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "status": "held",
+        "salePricePaise": null,
+        "kind": "coin"
+      },
+      "rate": {
+        "pricePaisePerGram": 1000000,
+        "asOf": "2026-12-02T04:00:00.000Z"
+      },
+      "settings": {
+        "jewellery": 1000,
+        "coin": 300,
+        "bar": 200,
+        "digital": 300,
+        "sgb": 0
+      },
+      "expected": {
+        "rateAsOf": "2026-12-02T04:00:00.000Z",
+        "pureGoldMg": 4995,
+        "marketValuePaise": 5000000,
+        "buybackValuePaise": 4850000,
+        "costBasisPaise": 4800000,
+        "gainPaise": 200000,
+        "sunkChargesPaise": null,
+        "realizedGainPaise": null
+      }
+    },
+    {
+      "name": "ring",
+      "holding": {
+        "fineness": 750,
+        "netWeightMg": 4000,
+        "currentValuePaise": null,
+        "purchasePricePaise": null,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "status": "held",
+        "salePricePaise": null,
+        "kind": "jewellery"
+      },
+      "rate": {
+        "pricePaisePerGram": 1000000,
+        "asOf": "2026-12-02T04:00:00.000Z"
+      },
+      "settings": {
+        "jewellery": 1000,
+        "coin": 300,
+        "bar": 200,
+        "digital": 300,
+        "sgb": 0
+      },
+      "expected": {
+        "rateAsOf": "2026-12-02T04:00:00.000Z",
+        "pureGoldMg": 3000,
+        "marketValuePaise": 3003003,
+        "buybackValuePaise": 2702703,
+        "costBasisPaise": null,
+        "gainPaise": null,
+        "sunkChargesPaise": null,
+        "realizedGainPaise": null
+      }
+    },
+    {
+      "name": "etf",
+      "holding": {
+        "fineness": null,
+        "netWeightMg": null,
+        "currentValuePaise": 2500000,
+        "purchasePricePaise": 2000000,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "status": "held",
+        "salePricePaise": null,
+        "kind": "manual"
+      },
+      "rate": {
+        "pricePaisePerGram": 1000000,
+        "asOf": "2026-12-02T04:00:00.000Z"
+      },
+      "settings": {
+        "jewellery": 1000,
+        "coin": 300,
+        "bar": 200,
+        "digital": 300,
+        "sgb": 0
+      },
+      "expected": {
+        "rateAsOf": null,
+        "pureGoldMg": null,
+        "marketValuePaise": 2500000,
+        "buybackValuePaise": 2500000,
+        "costBasisPaise": 2000000,
+        "gainPaise": 500000,
+        "sunkChargesPaise": null,
+        "realizedGainPaise": null
+      }
+    },
+    {
+      "name": "9K piece",
+      "holding": {
+        "fineness": 375,
+        "netWeightMg": 2000,
+        "currentValuePaise": null,
+        "purchasePricePaise": null,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "status": "held",
+        "salePricePaise": null,
+        "kind": "jewellery"
+      },
+      "rate": {
+        "pricePaisePerGram": 1000000,
+        "asOf": "2026-12-02T04:00:00.000Z"
+      },
+      "settings": {
+        "jewellery": 1000,
+        "coin": 300,
+        "bar": 200,
+        "digital": 300,
+        "sgb": 0
+      },
+      "expected": {
+        "rateAsOf": "2026-12-02T04:00:00.000Z",
+        "pureGoldMg": 750,
+        "marketValuePaise": 750751,
+        "buybackValuePaise": 675676,
+        "costBasisPaise": null,
+        "gainPaise": null,
+        "sunkChargesPaise": null,
+        "realizedGainPaise": null
+      }
+    },
+    {
+      "name": "995 bar",
+      "holding": {
+        "fineness": 995,
+        "netWeightMg": 10000,
+        "currentValuePaise": null,
+        "purchasePricePaise": null,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "status": "held",
+        "salePricePaise": null,
+        "kind": "bar"
+      },
+      "rate": {
+        "pricePaisePerGram": 1000000,
+        "asOf": "2026-12-02T04:00:00.000Z"
+      },
+      "settings": {
+        "jewellery": 1000,
+        "coin": 300,
+        "bar": 200,
+        "digital": 300,
+        "sgb": 0
+      },
+      "expected": {
+        "rateAsOf": "2026-12-02T04:00:00.000Z",
+        "pureGoldMg": 9950,
+        "marketValuePaise": 9959960,
+        "buybackValuePaise": 9760761,
+        "costBasisPaise": null,
+        "gainPaise": null,
+        "sunkChargesPaise": null,
+        "realizedGainPaise": null
+      }
+    },
+    {
+      "name": "exact half paisa rounds up",
+      "holding": {
+        "fineness": 999,
+        "netWeightMg": 500,
+        "currentValuePaise": null,
+        "purchasePricePaise": null,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "status": "held",
+        "salePricePaise": null,
+        "kind": "coin"
+      },
+      "rate": {
+        "pricePaisePerGram": 1,
+        "asOf": "2026-12-02T04:00:00.000Z"
+      },
+      "settings": {
+        "jewellery": 1000,
+        "coin": 300,
+        "bar": 200,
+        "digital": 300,
+        "sgb": 0
+      },
+      "expected": {
+        "rateAsOf": "2026-12-02T04:00:00.000Z",
+        "pureGoldMg": 500,
+        "marketValuePaise": 1,
+        "buybackValuePaise": 1,
+        "costBasisPaise": null,
+        "gainPaise": null,
+        "sunkChargesPaise": null,
+        "realizedGainPaise": null
+      }
+    },
+    {
+      "name": "100 kg bar at Rs 20,000/g needs BigInt",
+      "holding": {
+        "fineness": 999,
+        "netWeightMg": 100000000,
+        "currentValuePaise": null,
+        "purchasePricePaise": null,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "status": "held",
+        "salePricePaise": null,
+        "kind": "bar"
+      },
+      "rate": {
+        "pricePaisePerGram": 2000000,
+        "asOf": "2026-12-02T04:00:00.000Z"
+      },
+      "settings": {
+        "jewellery": 1000,
+        "coin": 300,
+        "bar": 200,
+        "digital": 300,
+        "sgb": 0
+      },
+      "expected": {
+        "rateAsOf": "2026-12-02T04:00:00.000Z",
+        "pureGoldMg": 99900000,
+        "marketValuePaise": 200000000000,
+        "buybackValuePaise": 196000000000,
+        "costBasisPaise": null,
+        "gainPaise": null,
+        "sunkChargesPaise": null,
+        "realizedGainPaise": null
+      }
+    },
+    {
+      "name": "no rate, weight-based",
+      "holding": {
+        "fineness": 999,
+        "netWeightMg": 5000,
+        "currentValuePaise": null,
+        "purchasePricePaise": 4800000,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "status": "held",
+        "salePricePaise": null,
+        "kind": "coin"
+      },
+      "rate": null,
+      "settings": {
+        "jewellery": 1000,
+        "coin": 300,
+        "bar": 200,
+        "digital": 300,
+        "sgb": 0
+      },
+      "expected": {
+        "rateAsOf": null,
+        "pureGoldMg": 4995,
+        "marketValuePaise": null,
+        "buybackValuePaise": null,
+        "costBasisPaise": 4800000,
+        "gainPaise": null,
+        "sunkChargesPaise": null,
+        "realizedGainPaise": null
+      }
+    },
+    {
+      "name": "no rate, manual still valued",
+      "holding": {
+        "fineness": null,
+        "netWeightMg": null,
+        "currentValuePaise": 2500000,
+        "purchasePricePaise": null,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "status": "held",
+        "salePricePaise": null,
+        "kind": "manual"
+      },
+      "rate": null,
+      "settings": {
+        "jewellery": 1000,
+        "coin": 300,
+        "bar": 200,
+        "digital": 300,
+        "sgb": 0
+      },
+      "expected": {
+        "rateAsOf": null,
+        "pureGoldMg": null,
+        "marketValuePaise": 2500000,
+        "buybackValuePaise": 2500000,
+        "costBasisPaise": null,
+        "gainPaise": null,
+        "sunkChargesPaise": null,
+        "realizedGainPaise": null
+      }
+    },
+    {
+      "name": "sold at a loss",
+      "holding": {
+        "fineness": 999,
+        "netWeightMg": 5000,
+        "currentValuePaise": null,
+        "purchasePricePaise": 4800000,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "status": "sold",
+        "salePricePaise": 4700000,
+        "kind": "coin"
+      },
+      "rate": {
+        "pricePaisePerGram": 1000000,
+        "asOf": "2026-12-02T04:00:00.000Z"
+      },
+      "settings": {
+        "jewellery": 1000,
+        "coin": 300,
+        "bar": 200,
+        "digital": 300,
+        "sgb": 0
+      },
+      "expected": {
+        "rateAsOf": "2026-12-02T04:00:00.000Z",
+        "pureGoldMg": 4995,
+        "marketValuePaise": 5000000,
+        "buybackValuePaise": 4850000,
+        "costBasisPaise": 4800000,
+        "gainPaise": null,
+        "sunkChargesPaise": null,
+        "realizedGainPaise": -100000
+      }
+    },
+    {
+      "name": "sold, no cost",
+      "holding": {
+        "fineness": 999,
+        "netWeightMg": 5000,
+        "currentValuePaise": null,
+        "purchasePricePaise": null,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "status": "sold",
+        "salePricePaise": 4700000,
+        "kind": "coin"
+      },
+      "rate": {
+        "pricePaisePerGram": 1000000,
+        "asOf": "2026-12-02T04:00:00.000Z"
+      },
+      "settings": {
+        "jewellery": 1000,
+        "coin": 300,
+        "bar": 200,
+        "digital": 300,
+        "sgb": 0
+      },
+      "expected": {
+        "rateAsOf": "2026-12-02T04:00:00.000Z",
+        "pureGoldMg": 4995,
+        "marketValuePaise": 5000000,
+        "buybackValuePaise": 4850000,
+        "costBasisPaise": null,
+        "gainPaise": null,
+        "sunkChargesPaise": null,
+        "realizedGainPaise": null
+      }
+    },
+    {
+      "name": "GST only",
+      "holding": {
+        "fineness": 916,
+        "netWeightMg": 1000,
+        "currentValuePaise": null,
+        "purchasePricePaise": 900000,
+        "makingChargesPaise": null,
+        "gstPaise": 30000,
+        "status": "held",
+        "salePricePaise": null,
+        "kind": "jewellery"
+      },
+      "rate": {
+        "pricePaisePerGram": 1000000,
+        "asOf": "2026-12-02T04:00:00.000Z"
+      },
+      "settings": {
+        "jewellery": 1000,
+        "coin": 300,
+        "bar": 200,
+        "digital": 300,
+        "sgb": 0
+      },
+      "expected": {
+        "rateAsOf": "2026-12-02T04:00:00.000Z",
+        "pureGoldMg": 916,
+        "marketValuePaise": 916917,
+        "buybackValuePaise": 825225,
+        "costBasisPaise": 900000,
+        "gainPaise": 16917,
+        "sunkChargesPaise": 30000,
+        "realizedGainPaise": null
+      }
+    },
+    {
+      "name": "necklace at a 5% deduction",
+      "holding": {
+        "fineness": 916,
+        "netWeightMg": 10000,
+        "currentValuePaise": null,
+        "purchasePricePaise": null,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "status": "held",
+        "salePricePaise": null,
+        "kind": "jewellery"
+      },
+      "rate": {
+        "pricePaisePerGram": 1000000,
+        "asOf": "2026-12-02T04:00:00.000Z"
+      },
+      "settings": {
+        "jewellery": 500,
+        "coin": 300,
+        "bar": 200,
+        "digital": 300,
+        "sgb": 0
+      },
+      "expected": {
+        "rateAsOf": "2026-12-02T04:00:00.000Z",
+        "pureGoldMg": 9160,
+        "marketValuePaise": 9169169,
+        "buybackValuePaise": 8710711,
+        "costBasisPaise": null,
+        "gainPaise": null,
+        "sunkChargesPaise": null,
+        "realizedGainPaise": null
+      }
+    }
+  ]
+}

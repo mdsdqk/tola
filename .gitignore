@@ -13,3 +13,26 @@ dist/
 # Local agent tooling
 .claude/
 .impeccable/
+
+# Kept on this machine only: working notes, the old docs site and its pages
+/.work/
+/archive/
+/PRODUCT.md
+/docs/*
+!/docs/public/
+/docs/public/*
+!/docs/public/templates/
+!/docs/src/
+/docs/src/*
+!/docs/src/content/
+/docs/src/content/*
+!/docs/src/content/docs/
+/docs/src/content/docs/*
+!/docs/src/content/docs/app/
+!/docs/src/content/docs/product/
+
+# API tests for stages that aren't built yet
+/spec/hurl/
+
+# The repo uses pnpm
+package-lock.json

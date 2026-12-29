@@ -2,7 +2,7 @@
 
 **Tola** is a local-first gold portfolio tracker for Indian households. It records every piece by purity and weight, shows who owns it, and values it at the day's rate. No account needed.
 
-**Status:** Under development. App coming soon.
+**Status:** 0.1 alpha, in development. It keeps records on one phone and has no backup yet, so don't rely on it as your only record.
 
 [Roadmap](#roadmap) · [Privacy by stage](#privacy-by-stage) · [Documentation](#documentation) · [Development](#development) · [Licence](#licence)
 
@@ -25,11 +25,24 @@
 
 ## Documentation
 
-The product spec, architecture notes and test cases will be added here as they're ready.
+- [What it does](docs/src/content/docs/product/requirements.md), the [roadmap](docs/src/content/docs/product/roadmap.md) and a [gold primer](docs/src/content/docs/product/gold-primer.md)
+- [What's in the 0.1 alpha](spec/0.1-alpha.md)
+- [Screens](docs/src/content/docs/app/screens.md) and [styles and formats](docs/src/content/docs/app/styles.md)
+- [Design brief](design/brief.md)
+- [Test cases](spec/vectors) for parsing, validation and valuation
 
 ## Development
 
-Tola is being built with Expo and SQLite on the phone. The server for the later stages will use Hono on Cloudflare Workers, with Postgres. Setup instructions will arrive with the app code.
+The app is Expo and SQLite. The rate server is Hono on Cloudflare Workers. You need Node 24 and pnpm.
+
+```sh
+pnpm install
+pnpm test
+pnpm api      # rate server on http://localhost:8787
+pnpm mobile   # Expo dev server
+```
+
+On an Android emulator, run `adb reverse tcp:8787 tcp:8787` so the app can reach the rate server. For a phone, set `EXPO_PUBLIC_API_URL` to the server's address.
 
 ## Licence
 

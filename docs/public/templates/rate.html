@@ -7,35 +7,37 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="phone">
-  <svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5.500v-5.500h-5V20H4Z"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M4 5h5v5H4ZM4 14h5v5H4ZM12.500 7.500H20M12.500 16.500H20"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M15.500 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500c2.300.7 3.500 2.500 3.500 5.500"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></symbol></defs></svg>
   <header class="topbar">
-    <div class="topbar-inner">
-      <a href="settings.html">← Settings</a>
+    <div class="topbar-inner" style="align-items: center">
+      <h1 style="font-size: 25px">Gold rate</h1>
+      <a href="dashboard.html">Close</a>
     </div>
   </header>
   <main class="container stack">
-    <h1>Gold rate</h1>
-    <form class="card form">
-      <div class="field">
-        <label for="rate">24K price per gram</label>
-        <div class="input-prefix"><span>₹</span><input id="rate" inputmode="decimal" value="10,000"></div>
-        <span class="hint">999 gold. Other purities are worked out from it.</span>
-      </div>
-      <button class="btn btn-primary" type="submit">Save rate</button>
-    </form>
-    <section class="card">
-      <h2>History</h2>
-      <ul class="list">
-        <li><span>2 Dec 2026, 9:30 am<br><span class="muted">Entered by you</span></span><span class="num">₹10,000.00</span></li>
-        <li><span>1 Dec 2026, 9:00 am<br><span class="muted">Tola rate service</span></span><span class="num">₹9,940.00</span></li>
+    <section>
+      <strong class="figure">₹10,000</strong>
+      <p class="muted" style="margin: 0 0 16px">Per gram of 24K. 2 Dec 2026, 9:30 am</p>
+      <table class="rates">
+        <thead><tr><th>Purity</th><th>1 gram</th><th>10 grams</th></tr></thead>
+        <tbody>
+          <tr><th>24K <span class="muted">999</span></th><td>₹10,000</td><td>₹1,00,000</td></tr>
+          <tr><th>22K <span class="muted">916</span></th><td>₹9,169</td><td>₹91,692</td></tr>
+          <tr><th>18K <span class="muted">750</span></th><td>₹7,508</td><td>₹75,075</td></tr>
+          <tr><th>14K <span class="muted">585</span></th><td>₹5,856</td><td>₹58,559</td></tr>
+        </tbody>
+      </table>
+      <p class="muted" style="margin: 12px 0 0">Based on the world gold price with import duty, before GST. Jewellers set their own rates, so a quote can differ.</p>
+    </section>
+    <section class="section">
+      <h2>Last 30 days</h2>
+      <ul class="rows">
+        <li><span>2 Dec</span><span class="num">₹10,000</span></li>
+        <li><span>1 Dec</span><span class="num">₹9,940</span></li>
+        <li><span>30 Nov</span><span class="num">₹9,915</span></li>
+        <li><span>29 Nov</span><span class="num">₹9,915</span></li>
+        <li><span>28 Nov</span><span class="num">₹9,880</span></li>
       </ul>
     </section>
   </main>
-  <nav class="tabbar" aria-label="Main">
-    <a href="dashboard.html"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Dashboard</a>
-    <a href="holdings.html"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Holdings</a>
-    <a href="members.html"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg>Members</a>
-    <a class="active" aria-current="page" href="settings.html"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg>Settings</a>
-  </nav>
 </body>
 </html>

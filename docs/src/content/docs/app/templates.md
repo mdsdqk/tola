@@ -5,11 +5,11 @@ sidebar:
   order: 5
 ---
 
-The [templates](/templates/index.html) are HTML pages laid out at phone width. They show what's on each screen and in what order, so you don't have to design from nothing. React Native has no HTML or CSS, so there's nothing to copy. Build each screen from `View`, `Text` and `Pressable`, and use the platform's own controls for dates, switches and sheets.
+The [templates](/templates/index.html) are HTML pages laid out at phone width. They show what's on each screen and in what order. The app builds the same screens from native components, with the platform's own controls for dates and sheets.
 
-The sample data is the household in `spec/vectors/summary.json` at ₹10,000 per gram, so every figure on screen matches a test case.
+The sample data is the household in `spec/vectors/summary.json` at ₹10,000 per gram, so every figure matches a test case, rounded to whole rupees. The past rates on the Gold rate page are made up.
 
-The [jewels](/app/styles/#the-jewel) are ready-made pictures, not drawn from data. The app has to draw its own. Templates follow your system's light or dark setting.
+The [jewels](/app/styles/#the-jewel) are ready-made pictures. Templates follow your system's light or dark setting.
 
 | Template | Screen |
 | --- | --- |
@@ -25,4 +25,4 @@ The [jewels](/app/styles/#the-jewel) are ready-made pictures, not drawn from dat
 | [restore.html](/templates/restore.html) | Restore |
 | [signup.html](/templates/signup.html), [login.html](/templates/login.html) | Stage 2 |
 
-Each one shows the normal state. The others are described in the hidden blocks on the [screens](/app/screens/) page.
+Each one shows the normal state. The others are described on the [screens](/app/screens/) page.
