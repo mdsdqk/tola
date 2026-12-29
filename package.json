@@ -1,0 +1,11 @@
+{
+  "name": "tola",
+  "private": true,
+  "packageManager": "pnpm@11.13.0",
+  "scripts": {
+    "mobile": "pnpm --filter @tola/mobile start",
+    "api": "pnpm --filter @tola/api dev",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck"
+  }
+}

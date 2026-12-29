@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+  - packages/*
+# Both ship ready-made binaries, so their install scripts aren't needed.
+allowBuilds:
+  esbuild: false
+  workerd: false
