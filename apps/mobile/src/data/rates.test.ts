@@ -31,7 +31,7 @@ describe("refreshRate", () => {
   it("saves a new rate, then skips for an hour unless forced", async () => {
     const { db, clock, fetch, refresh } = await refresher(async () => answer(RATE));
     expect(await refresh()).toBe("updated");
-    expect(fetch.mock.calls[0]?.[0]).toBe("http://rates.test/api/rates/latest");
+    expect(fetch.mock.calls[0]?.[0]).toBe("http://rates.test/api/v1/rates/latest");
     expect(await latestRate(db)).toEqual({ ...RATE, asOf: "2026-12-02T04:00:00.000Z" });
 
     clock.pass(59 * 60 * 1000);

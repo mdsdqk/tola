@@ -45,7 +45,7 @@ export function createRefresher({ db, fetch, now, url }: RefreshContext) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
     try {
-      const response = await fetch(`${url.replace(/\/+$/, "")}/api/rates/latest`, {
+      const response = await fetch(`${url.replace(/\/+$/, "")}/api/v1/rates/latest`, {
         signal: controller.signal,
       });
       if (!response.ok) return "failed";

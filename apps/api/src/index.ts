@@ -28,7 +28,7 @@ app.get("/api/health", async (c) => {
   return c.json({ ok }, ok ? 200 : 503);
 });
 
-app.get("/api/rates/latest", async (c) => {
+app.get("/api/v1/rates/latest", async (c) => {
   const result = await getLatestRate(context(c.env));
   return c.json(result.body, result.status);
 });

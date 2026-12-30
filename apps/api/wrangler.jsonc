@@ -2,12 +2,16 @@
   "name": "tola-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-17",
+  // The app's builds carry this address, so it has to outlive any one host.
+  "routes": [{ "pattern": "tola.s3q.io", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
   "vars": {
     "GOLD_DUTY_BP": "1500",
     "RATE_PROVIDER": "gold-api"
   },
-  // Local runs need no ID. Add the real one before the first deploy.
-  "kv_namespaces": [{ "binding": "RATES" }],
+  // The ID isn't a secret. Local runs use their own storage.
+  "kv_namespaces": [{ "binding": "RATES", "id": "26518c4a10f54fd4af9bb96b9d9521dc" }],
   "triggers": {
     "crons": ["*/15 * * * *"]
   },
