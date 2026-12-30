@@ -42,6 +42,8 @@ pnpm api      # rate server on http://localhost:8787
 pnpm mobile   # Expo dev server
 ```
 
+The rate server starts with no rate. Open `http://localhost:8787/__scheduled` once to fetch today's.
+
 On an Android emulator, run `adb reverse tcp:8787 tcp:8787` so the app can reach the rate server. For a phone, set `EXPO_PUBLIC_API_URL` to the server's address.
 
 ## Licence
