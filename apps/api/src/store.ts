@@ -4,15 +4,17 @@ export type StoredRate = {
   pricePaisePerGram: number;
   asOf: string;
   source: "scheduled";
+  /** When the job saved it, which is what health looks at. */
   fetchedAt: string;
 };
 
+/** Holds one rate: the latest. A failed read or save throws. */
 export interface RateStore {
-  match(key: string): Promise<StoredRate | null>;
-  put(key: string, value: StoredRate): Promise<void>;
+  read(): Promise<StoredRate | null>;
+  save(rate: StoredRate): Promise<void>;
 }
 
-const KEEP_SECONDS = 7 * 24 * 60 * 60;
+const KEY = "latest-rate";
 
 function isStoredRate(value: unknown): value is StoredRate {
   if (typeof value !== "object" || value === null) {
@@ -23,43 +25,41 @@ function isStoredRate(value: unknown): value is StoredRate {
     typeof row.id === "string" &&
     row.fineness === 999 &&
     typeof row.pricePaisePerGram === "number" &&
-    Number.isInteger(row.pricePaisePerGram) &&
+    Number.isSafeInteger(row.pricePaisePerGram) &&
+    row.pricePaisePerGram > 0 &&
     typeof row.asOf === "string" &&
+    !Number.isNaN(Date.parse(row.asOf)) &&
     row.source === "scheduled" &&
-    typeof row.fetchedAt === "string"
+    typeof row.fetchedAt === "string" &&
+    !Number.isNaN(Date.parse(row.fetchedAt))
   );
 }
 
-export function createCacheStore(): RateStore {
+function parse(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+export function createKvStore(kv: KVNamespace): RateStore {
   return {
-    async match(key) {
-      try {
-        const cached = await caches.default.match(key);
-        if (cached === undefined) {
-          return null;
-        }
-        const body: unknown = await cached.json();
-        return isStoredRate(body) ? body : null;
-      } catch (error) {
-        // Local wrangler can refuse Cache API calls. A miss is enough; the request still runs.
-        console.error("rate cache match failed", error);
+    async read() {
+      const text = await kv.get(KEY);
+      if (text === null) {
         return null;
       }
-    },
-    async put(key, value) {
-      try {
-        await caches.default.put(
-          key,
-          new Response(JSON.stringify(value), {
-            headers: {
-              "Content-Type": "application/json",
-              "Cache-Control": `max-age=${KEEP_SECONDS}`,
-            },
-          }),
-        );
-      } catch (error) {
-        console.error("rate cache put failed", error);
+      const value = parse(text);
+      if (!isStoredRate(value)) {
+        // Counts as no rate, so the next run of the job replaces it.
+        console.error("the saved rate can't be read");
+        return null;
       }
+      return value;
+    },
+    async save(rate) {
+      await kv.put(KEY, JSON.stringify(rate));
     },
   };
 }

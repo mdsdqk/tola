@@ -1,19 +1,31 @@
+import { divRoundHalfUp } from "@tola/core";
+
 import type { RateStore, StoredRate } from "./store";
 
-const GRAMS_PER_TROY_OUNCE = 31.1034768;
+// 31.1034768 grams, times 10,000,000.
+const SCALED_GRAMS_PER_TROY_OUNCE = 311_034_768n;
+const GRAMS_SCALE = 10_000_000n;
+const MICROS_PER_RUPEE = 1_000_000n;
 const GOLD_API_URL = "https://api.gold-api.com/price/XAU/INR";
 const PROVIDER_TIMEOUT_MS = 10_000;
-const FRESH_MS = 10 * 60 * 1000;
-const KEEP_MS = 7 * 24 * 60 * 60 * 1000;
 const STALE_MS = 72 * 60 * 60 * 1000;
+const UNHEALTHY_MS = 6 * 60 * 60 * 1000;
 const MAX_AGE_MS = 60 * 60 * 1000;
 const MAX_FUTURE_MS = 5 * 60 * 1000;
 const MIN_RUPEES_PER_OUNCE = 100_000;
 const MAX_RUPEES_PER_OUNCE = 2_000_000;
 
-/** Paise per gram of 999 gold. */
-export function ratePerGram(rupeesPerOunce: number, dutyBp: number): number {
-  return Math.round((rupeesPerOunce / GRAMS_PER_TROY_OUNCE) * 0.999 * (1 + dutyBp / 10000) * 100);
+/** The feed's price as a whole number of millionths of a rupee. */
+export function toMicroRupees(rupees: number): bigint {
+  // toFixed writes the digits out, so no decimal is ever multiplied.
+  return BigInt(rupees.toFixed(6).replace(".", ""));
+}
+
+/** Paise per gram of 999 gold. Exact until the one rounding at the end. */
+export function ratePerGram(microRupeesPerOunce: bigint, dutyBp: number): number {
+  const paise = microRupeesPerOunce * 100n * 999n * BigInt(10_000 + dutyBp) * GRAMS_SCALE;
+  const divisor = MICROS_PER_RUPEE * 1000n * 10_000n * SCALED_GRAMS_PER_TROY_OUNCE;
+  return Number(divRoundHalfUp(paise, divisor));
 }
 
 export type RateConfig = {
@@ -40,12 +52,19 @@ export type LatestRateResult =
   | { status: 500; body: { errors: { server: ["had a problem"] } } }
   | { status: 503; body: { errors: { rate: ["is not available"] } } };
 
-export type LatestRateParams = {
+export type ReadParams = {
   config: RateConfig;
   now: Date;
-  fetch: RateFetch;
   store: RateStore;
 };
+
+export type UpdateParams = ReadParams & { fetch: RateFetch };
+
+export type UpdateOutcome =
+  | "saved"
+  | "failed" // the price couldn't be fetched, or a setting is wrong
+  | "refused" // too far from the saved rate
+  | "skipped"; // the fixture needs no storage
 
 const SERVER_ERROR: LatestRateResult = {
   status: 500,
@@ -75,8 +94,20 @@ function parseDutyBp(raw: string | undefined): number | null {
   return value;
 }
 
-function cacheKey(dutyBp: number): string {
-  return `https://tola-api.internal/rates/latest?duty=${dutyBp}`;
+type Settings = { dutyBp: number; provider: "gold-api" | "fixture" };
+
+function readSettings(config: RateConfig): Settings | null {
+  const dutyBp = parseDutyBp(config.goldDutyBp);
+  if (dutyBp === null) {
+    console.error("GOLD_DUTY_BP is missing or is not a whole number from 0 to 5000");
+    return null;
+  }
+  const provider = config.rateProvider;
+  if (provider !== "gold-api" && provider !== "fixture") {
+    console.error("RATE_PROVIDER is missing or is not gold-api or fixture");
+    return null;
+  }
+  return { dutyBp, provider };
 }
 
 function isStale(asOf: string, now: Date): boolean {
@@ -100,7 +131,7 @@ function hourFloorIso(now: Date): string {
   return floored.toISOString();
 }
 
-type GoldApiQuote = { price: number; asOf: string };
+type GoldApiQuote = { microRupeesPerOunce: bigint; asOf: string };
 type GoldApiRead = { ok: true; quote: GoldApiQuote } | { ok: false; reason: string };
 
 function readGoldApiBody(body: unknown, now: Date): GoldApiRead {
@@ -133,7 +164,10 @@ function readGoldApiBody(body: unknown, now: Date): GoldApiRead {
   if (updatedMs - now.getTime() > MAX_FUTURE_MS) {
     return { ok: false, reason: "updatedAt too far in the future" };
   }
-  return { ok: true, quote: { price: row.price, asOf: new Date(updatedMs).toISOString() } };
+  return {
+    ok: true,
+    quote: { microRupeesPerOunce: toMicroRupees(row.price), asOf: new Date(updatedMs).toISOString() },
+  };
 }
 
 function isTimeout(error: unknown, signal: AbortSignal): boolean {
@@ -168,80 +202,77 @@ async function fetchGoldApi(fetchFn: RateFetch, now: Date): Promise<GoldApiRead>
   }
 }
 
-function logGoldApiFailure(reason: string, keptServed: boolean): void {
-  console.error(`gold-api failed: ${reason}; kept rate served: ${keptServed}`);
+async function fixtureRate(now: Date): Promise<PublicRate> {
+  const asOf = hourFloorIso(now);
+  const pricePaisePerGram = 1_000_000;
+  const id = await rateId(asOf, pricePaisePerGram);
+  return { id, fineness: 999, pricePaisePerGram, asOf, source: "scheduled", stale: false };
 }
 
-async function keptRate(store: RateStore, key: string, now: Date): Promise<StoredRate | null> {
-  const stored = await store.match(key);
-  if (stored === null) {
-    return null;
-  }
-  const fetchedMs = Date.parse(stored.fetchedAt);
-  if (Number.isNaN(fetchedMs) || now.getTime() - fetchedMs > KEEP_MS) {
-    return null;
-  }
-  return stored;
+/** More than 20% either way. */
+function isFarFrom(saved: number, next: number): boolean {
+  return Math.abs(next - saved) * 5 > saved;
 }
 
-export async function getLatestRate(params: LatestRateParams): Promise<LatestRateResult> {
-  const dutyBp = parseDutyBp(params.config.goldDutyBp);
-  if (dutyBp === null) {
-    console.error("GOLD_DUTY_BP is missing or is not a whole number from 0 to 5000");
-    return SERVER_ERROR;
+/** The job: fetches the world price and saves the rate. A run that fails leaves the saved rate alone. */
+export async function updateRate({ config, now, fetch, store }: UpdateParams): Promise<UpdateOutcome> {
+  const settings = readSettings(config);
+  if (settings === null) {
+    return "failed";
+  }
+  if (settings.provider === "fixture") {
+    return "skipped";
   }
 
-  const provider = params.config.rateProvider;
-  if (provider !== "gold-api" && provider !== "fixture") {
-    console.error("RATE_PROVIDER is missing or is not gold-api or fixture");
-    return SERVER_ERROR;
-  }
-
-  if (provider === "fixture") {
-    const asOf = hourFloorIso(params.now);
-    const pricePaisePerGram = 1_000_000;
-    const id = await rateId(asOf, pricePaisePerGram);
-    return {
-      status: 200,
-      body: {
-        rate: {
-          id,
-          fineness: 999,
-          pricePaisePerGram,
-          asOf,
-          source: "scheduled",
-          stale: isStale(asOf, params.now),
-        },
-      },
-    };
-  }
-
-  const key = cacheKey(dutyBp);
-  const kept = await keptRate(params.store, key, params.now);
-  if (kept !== null && params.now.getTime() - Date.parse(kept.fetchedAt) < FRESH_MS) {
-    return { status: 200, body: { rate: toPublic(kept, params.now) } };
-  }
-
-  const fetched = await fetchGoldApi(params.fetch, params.now);
+  const fetched = await fetchGoldApi(fetch, now);
   if (!fetched.ok) {
-    const keptServed = kept !== null;
-    logGoldApiFailure(fetched.reason, keptServed);
-    if (kept !== null) {
-      return { status: 200, body: { rate: toPublic(kept, params.now) } };
-    }
-    return UNAVAILABLE;
+    console.error(`gold-api failed: ${fetched.reason}`);
+    return "failed";
   }
 
-  const quote = fetched.quote;
-  const pricePaisePerGram = ratePerGram(quote.price, dutyBp);
-  const stored: StoredRate = {
-    id: await rateId(quote.asOf, pricePaisePerGram),
+  const { microRupeesPerOunce, asOf } = fetched.quote;
+  const pricePaisePerGram = ratePerGram(microRupeesPerOunce, settings.dutyBp);
+  const saved = await store.read();
+  if (saved !== null && isFarFrom(saved.pricePaisePerGram, pricePaisePerGram)) {
+    console.error(
+      `rate refused: ${pricePaisePerGram} is more than 20% from the saved ${saved.pricePaisePerGram}. ` +
+        "If it's right, delete the saved rate.",
+    );
+    return "refused";
+  }
+
+  await store.save({
+    id: await rateId(asOf, pricePaisePerGram),
     fineness: 999,
     pricePaisePerGram,
-    asOf: quote.asOf,
+    asOf,
     source: "scheduled",
-    fetchedAt: params.now.toISOString(),
-  };
-  await params.store.put(key, stored);
-  return { status: 200, body: { rate: toPublic(stored, params.now) } };
+    fetchedAt: now.toISOString(),
+  });
+  return "saved";
+}
+
+export async function getLatestRate({ config, now, store }: ReadParams): Promise<LatestRateResult> {
+  const settings = readSettings(config);
+  if (settings === null) {
+    return SERVER_ERROR;
+  }
+  if (settings.provider === "fixture") {
+    return { status: 200, body: { rate: await fixtureRate(now) } };
+  }
+  const saved = await store.read();
+  return saved === null ? UNAVAILABLE : { status: 200, body: { rate: toPublic(saved, now) } };
+}
+
+/** False when the job hasn't saved a rate for six hours, or a setting is wrong. */
+export async function isHealthy({ config, now, store }: ReadParams): Promise<boolean> {
+  const settings = readSettings(config);
+  if (settings === null) {
+    return false;
+  }
+  if (settings.provider === "fixture") {
+    return true;
+  }
+  const saved = await store.read();
+  return saved !== null && now.getTime() - Date.parse(saved.fetchedAt) <= UNHEALTHY_MS;
 }

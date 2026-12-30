@@ -1,31 +1,35 @@
 import { Hono } from "hono";
-import { getLatestRate } from "./rate";
-import { createCacheStore } from "./store";
+import { getLatestRate, isHealthy, updateRate, type ReadParams } from "./rate";
+import { createKvStore } from "./store";
 
 type Bindings = {
   GOLD_DUTY_BP?: string;
   RATE_PROVIDER?: string;
+  RATES: KVNamespace;
 };
 
-const app = new Hono<{ Bindings: Bindings }>();
+function context(env: Bindings): ReadParams {
+  return {
+    config: { goldDutyBp: env.GOLD_DUTY_BP, rateProvider: env.RATE_PROVIDER },
+    now: new Date(),
+    store: createKvStore(env.RATES),
+  };
+}
+
+export const app = new Hono<{ Bindings: Bindings }>();
 
 app.use("*", async (c, next) => {
   await next();
   c.header("Cache-Control", "no-store");
 });
 
-app.get("/api/health", (c) => c.json({ ok: true }));
+app.get("/api/health", async (c) => {
+  const ok = await isHealthy(context(c.env));
+  return c.json({ ok }, ok ? 200 : 503);
+});
 
 app.get("/api/rates/latest", async (c) => {
-  const result = await getLatestRate({
-    config: {
-      goldDutyBp: c.env.GOLD_DUTY_BP,
-      rateProvider: c.env.RATE_PROVIDER,
-    },
-    now: new Date(),
-    fetch,
-    store: createCacheStore(),
-  });
+  const result = await getLatestRate(context(c.env));
   return c.json(result.body, result.status);
 });
 
@@ -36,4 +40,10 @@ app.onError((error, c) => {
   return c.json({ errors: { server: ["had a problem"] } }, 500);
 });
 
-export default app;
+export default {
+  fetch: app.fetch,
+  // Awaited, so that a storage error marks the run as failed in Cloudflare.
+  async scheduled(_controller, env) {
+    await updateRate({ ...context(env), fetch: (input, init) => fetch(input, init) });
+  },
+} satisfies ExportedHandler<Bindings>;
