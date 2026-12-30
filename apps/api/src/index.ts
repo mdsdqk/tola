@@ -10,7 +10,7 @@ type Bindings = {
 
 function context(env: Bindings): ReadParams {
   return {
-    config: { goldDutyBp: env.GOLD_DUTY_BP, rateProvider: env.RATE_PROVIDER },
+    config: { goldDutyBps: env.GOLD_DUTY_BP, rateProvider: env.RATE_PROVIDER },
     now: new Date(),
     store: createKvStore(env.RATES),
   };

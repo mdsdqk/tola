@@ -12,24 +12,25 @@ const STALE_MS = 72 * 60 * 60 * 1000;
 const UNHEALTHY_MS = 6 * 60 * 60 * 1000;
 const MAX_AGE_MS = 60 * 60 * 1000;
 const MAX_FUTURE_MS = 5 * 60 * 1000;
-const MIN_RUPEES_PER_OUNCE = 100_000;
-const MAX_RUPEES_PER_OUNCE = 2_000_000;
+// Gold was about 330,000 in December 2026. This is the only check on the first rate, so widen it if gold gets near.
+const MIN_RUPEES_PER_OUNCE = 200_000;
+const MAX_RUPEES_PER_OUNCE = 1_000_000;
 
-/** The feed's price as a whole number of millionths of a rupee. */
+/** The feed's price to the nearest millionth of a rupee, as a whole number. */
 export function toMicroRupees(rupees: number): bigint {
   // toFixed writes the digits out, so no decimal is ever multiplied.
   return BigInt(rupees.toFixed(6).replace(".", ""));
 }
 
-/** Paise per gram of 999 gold. Exact until the one rounding at the end. */
-export function ratePerGram(microRupeesPerOunce: bigint, dutyBp: number): number {
-  const paise = microRupeesPerOunce * 100n * 999n * BigInt(10_000 + dutyBp) * GRAMS_SCALE;
+/** Paise per gram of 999 gold. Integers throughout, rounded once at the end. */
+export function ratePerGram(microRupeesPerOunce: bigint, dutyBps: number): number {
+  const paise = microRupeesPerOunce * 100n * 999n * BigInt(10_000 + dutyBps) * GRAMS_SCALE;
   const divisor = MICROS_PER_RUPEE * 1000n * 10_000n * SCALED_GRAMS_PER_TROY_OUNCE;
   return Number(divRoundHalfUp(paise, divisor));
 }
 
 export type RateConfig = {
-  goldDutyBp: string | undefined;
+  goldDutyBps: string | undefined;
   rateProvider: string | undefined;
 };
 
@@ -62,6 +63,7 @@ export type UpdateParams = ReadParams & { fetch: RateFetch };
 
 export type UpdateOutcome =
   | "saved"
+  | "kept" // the feed answered with an older price than the saved one
   | "failed" // the price couldn't be fetched, or a setting is wrong
   | "refused" // too far from the saved rate
   | "skipped"; // the fixture needs no storage
@@ -83,7 +85,7 @@ export async function rateId(asOf: string, price: number): Promise<string> {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-function parseDutyBp(raw: string | undefined): number | null {
+function parseDutyBps(raw: string | undefined): number | null {
   if (raw === undefined || !/^\d+$/.test(raw)) {
     return null;
   }
@@ -94,11 +96,11 @@ function parseDutyBp(raw: string | undefined): number | null {
   return value;
 }
 
-type Settings = { dutyBp: number; provider: "gold-api" | "fixture" };
+type Settings = { dutyBps: number; provider: "gold-api" | "fixture" };
 
 function readSettings(config: RateConfig): Settings | null {
-  const dutyBp = parseDutyBp(config.goldDutyBp);
-  if (dutyBp === null) {
+  const dutyBps = parseDutyBps(config.goldDutyBps);
+  if (dutyBps === null) {
     console.error("GOLD_DUTY_BP is missing or is not a whole number from 0 to 5000");
     return null;
   }
@@ -107,7 +109,7 @@ function readSettings(config: RateConfig): Settings | null {
     console.error("RATE_PROVIDER is missing or is not gold-api or fixture");
     return null;
   }
-  return { dutyBp, provider };
+  return { dutyBps, provider };
 }
 
 function isStale(asOf: string, now: Date): boolean {
@@ -231,14 +233,21 @@ export async function updateRate({ config, now, fetch, store }: UpdateParams): P
   }
 
   const { microRupeesPerOunce, asOf } = fetched.quote;
-  const pricePaisePerGram = ratePerGram(microRupeesPerOunce, settings.dutyBp);
+  const pricePaisePerGram = ratePerGram(microRupeesPerOunce, settings.dutyBps);
   const saved = await store.read();
-  if (saved !== null && isFarFrom(saved.pricePaisePerGram, pricePaisePerGram)) {
+  // After 72 hours without a good run the saved rate is too old to judge a new one by.
+  const trusted = saved !== null && now.getTime() - Date.parse(saved.fetchedAt) <= STALE_MS;
+  if (trusted && isFarFrom(saved.pricePaisePerGram, pricePaisePerGram)) {
     console.error(
       `rate refused: ${pricePaisePerGram} is more than 20% from the saved ${saved.pricePaisePerGram}. ` +
         "If it's right, delete the saved rate.",
     );
     return "refused";
+  }
+  if (saved !== null && Date.parse(saved.asOf) > Date.parse(asOf)) {
+    // The run still worked, which is what health needs to know.
+    await store.save({ ...saved, fetchedAt: now.toISOString() });
+    return "kept";
   }
 
   await store.save({

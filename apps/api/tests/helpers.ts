@@ -2,7 +2,7 @@ import { rateId, type RateFetch } from "../src/rate";
 import type { RateStore, StoredRate } from "../src/store";
 
 export const NOW = new Date("2026-12-25T07:18:00.000Z");
-export const CONFIG = { goldDutyBp: "1500", rateProvider: "gold-api" };
+export const CONFIG = { goldDutyBps: "1500", rateProvider: "gold-api" };
 
 export function memoryStore(initial: StoredRate | null = null): RateStore & { rate: StoredRate | null } {
   return {

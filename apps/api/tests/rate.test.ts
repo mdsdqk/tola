@@ -32,8 +32,8 @@ describe("the formula", () => {
     [340000, 1500, 1255837],
     [340000, 600, 1157554],
     [340000, 0, 1092032],
-  ])("%d rupees at %d bps gives %d paise", (rupees, dutyBp, paise) => {
-    expect(ratePerGram(toMicroRupees(rupees), dutyBp)).toBe(paise);
+  ])("%d rupees at %d bps gives %d paise", (rupees, dutyBps, paise) => {
+    expect(ratePerGram(toMicroRupees(rupees), dutyBps)).toBe(paise);
   });
 
   test("an exact half paisa rounds up", () => {
@@ -83,8 +83,8 @@ describe("the job", () => {
     ["wrong currency", answers(validQuote({ currency: "USD" })), "currency is not INR"],
     ["price not finite", answers(validQuote({ price: Number.POSITIVE_INFINITY })), "price is not a finite number"],
     ["price not a number", answers(validQuote({ price: "340000" })), "price is not a finite number"],
-    ["price below 100000", answers(validQuote({ price: 99999 })), "price out of range"],
-    ["price above 2000000", answers(validQuote({ price: 2000001 })), "price out of range"],
+    ["price below 200000", answers(validQuote({ price: 199999 })), "price out of range"],
+    ["price above 1000000", answers(validQuote({ price: 1000001 })), "price out of range"],
     ["updatedAt missing", answers(validQuote({ updatedAt: undefined })), "updatedAt is missing"],
     ["updatedAt unparseable", answers(validQuote({ updatedAt: "yesterday" })), "updatedAt is invalid"],
     ["updatedAt over an hour old", answers(validQuote({ updatedAt: "2026-12-25T06:17:59.000Z" })), "updatedAt too old"],
@@ -137,8 +137,25 @@ describe("the job", () => {
   });
 
   test.each([
-    ["no duty", { ...CONFIG, goldDutyBp: undefined }],
-    ["a duty that isn't whole", { ...CONFIG, goldDutyBp: "15.5" }],
+    ["72 hours after the last good run", "2026-12-22T07:18:00.000Z", "refused"],
+    ["later than that", "2026-12-22T07:17:59.000Z", "saved"],
+  ])("a big change %s", async (_name, fetchedAt, outcome) => {
+    const store = memoryStore(await saved({ pricePaisePerGram: 700_000, asOf: fetchedAt, fetchedAt }));
+    expect(await updateRate({ config: CONFIG, now: NOW, fetch: answers(validQuote()), store })).toBe(outcome);
+    expect(store.rate?.pricePaisePerGram).toBe(outcome === "saved" ? 1255837 : 700_000);
+  });
+
+  test("an older price doesn't replace a newer one, but the run counts", async () => {
+    const before = await saved({ asOf: "2026-12-25T07:14:00.000Z" });
+    const store = memoryStore(before);
+    const fetch = answers(validQuote({ price: 341000, updatedAt: "2026-12-25T06:45:00Z" }));
+    expect(await updateRate({ config: CONFIG, now: NOW, fetch, store })).toBe("kept");
+    expect(store.rate).toEqual({ ...before, fetchedAt: NOW.toISOString() });
+  });
+
+  test.each([
+    ["no duty", { ...CONFIG, goldDutyBps: undefined }],
+    ["a duty that isn't whole", { ...CONFIG, goldDutyBps: "15.5" }],
     ["an unknown provider", { ...CONFIG, rateProvider: "other" }],
   ])("%s stops it before it fetches", async (_name, config) => {
     const fetch = vi.fn<RateFetch>(answers(validQuote()));
@@ -182,7 +199,7 @@ describe("the latest rate", () => {
   });
 
   test("500 when a setting is wrong", async () => {
-    const config = { ...CONFIG, goldDutyBp: "15.5" };
+    const config = { ...CONFIG, goldDutyBps: "15.5" };
     const result = await getLatestRate({ config, now: NOW, store: memoryStore(await saved()) });
     expect(result).toEqual({ status: 500, body: { errors: { server: ["had a problem"] } } });
   });
@@ -199,7 +216,7 @@ describe("health", () => {
 
   test("is bad with no rate, or a wrong setting", async () => {
     expect(await isHealthy({ config: CONFIG, now: NOW, store: memoryStore() })).toBe(false);
-    const config = { ...CONFIG, goldDutyBp: undefined };
+    const config = { ...CONFIG, goldDutyBps: undefined };
     expect(await isHealthy({ config, now: NOW, store: memoryStore(await saved()) })).toBe(false);
   });
 });
