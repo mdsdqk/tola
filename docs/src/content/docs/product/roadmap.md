@@ -18,6 +18,15 @@ sidebar:
 
 **Sync before sharing.** Sharing is sync plus permissions. One person's two devices have to agree before other people are added.
 
+## Asking Tola
+
+Planned for app version 0.2 or 0.3, separate from the stages: one place to ask about your gold ("How much is Asha's gold worth?") or say what to add ("a 10 gram 22K chain from last Diwali"). It takes over the Add gold slot in the bottom bar, and adding by hand stays one tap.
+
+Decide before building it:
+
+- **Where it runs.** Stage 1 promises that nothing about the user's gold leaves the phone. Either it runs on the phone, or the user turns it on after being told what is sent.
+- **What it may change.** It should fill in the normal form for the user to check and save, not write by itself.
+
 ## Who can read the data
 
 This is a promise to the user, so it's decided here and not left to the code.

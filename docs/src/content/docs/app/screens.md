@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-The full design, including parts the 0.1 alpha (`spec/0.1-alpha.md`) leaves out. Markup for the unusual states is in the [states template](/templates/states.html).
+The full design, including parts the 0.1 alpha (`spec/0.1-alpha.md`) leaves out. The dashboard, holdings, holding, form and gold rate sections were redesigned on 31 December 2026. `design/prototype` shows them working, and the older HTML templates and the 0.1 app don't match them yet. Markup for the unusual states is in the [states template](/templates/states.html).
 
 ## Welcome
 
@@ -19,95 +19,115 @@ Route `welcome`. Template [welcome.html](/templates/welcome.html). Creates the p
 
 ## Dashboard
 
-Route `(tabs)/index`. Template [dashboard.html](/templates/dashboard.html). Shows the household's totals.
+Route `(tabs)/index`. Shows what the household's gold is worth, and why.
+
+### What each part shows, in order
+
+- **The jewel** fills the top of the screen, wider than the phone. Inside it: the heading, the total, the weight, and the change since yesterday in rupees and per cent.
+- **The heading is the filter.** It says "Your gold", with a chevron. A tap opens a sheet to pick one member, purity or kind. It then says "Asha's gold", "22K gold" or "Coins", in the same place and style, and the chevron becomes a ✕ that clears it.
+- **A filter changes everything below it**: total, weight, change, returns, graph and cards. A member also changes the jewel's colour.
+- **When the jewel has scrolled away**, a bar at the top holds the same heading, the same ✕ and the total. It's there with or without a filter.
+- **Paid, Returns, XIRR**: bought pieces only. Returns has a sign, a colour and a percentage. XIRR has an i button. It shows a dash until something has been held for a year.
+- **One note under them**, only when true: how much of the total is gifts and inheritance, and how many prices are estimated. They share one line and one i button. "about" goes on Returns too when any of Paid is estimated.
+- **Over time**: 1 year, 5 years or all, with a dot for each piece. Sliding along it reads out the value. Pieces with no date are counted from the start, and it says so.
+- **Rate**: 24K today, with the last 30 days as a line. Opens [Gold rate](#gold-rate).
+- **Worth a look**: up to three facts about this household's gold. See below.
+- **How it's split**: by person, purity or type. A tap on a row filters by it. A tab that would have only one row is left out.
+
+### Worth a look
+
+Each time the app is opened, or reopened after a few hours, it moves on to the next set, so the same card doesn't sit there for weeks. A set has one card of each type below, and picks the ones shown longest ago.
+
+- **From the pieces**: how many times its cost a piece is now worth, the most valuable, the heaviest, the longest in the family, the last one added.
+- **From the price**: what the last 30 days did to your gold, and what ₹1,000 of gold from an earlier year is worth now.
+- **Timely**: the anniversary of getting a piece. It's shown once in the two weeks before, then again only on the day, when it leads. It reads "8 Jan", "7 years since you got it".
+- A card is a true statement about their own gold or the price. No tips, targets, streaks, badges or offers.
+- After a fall, cards say so plainly. A card that has nothing true to say isn't shown.
 
 ### States
 
-- **Empty**: "No holdings yet" on a plain jewel, and "Add holding", in place of the totals.
-- **No rate yet**: only when the app has never been online. The jewel leads with pure gold and says "Value not available yet". The rate row says "Not available offline", with "Try again". Buyback value, gain, Allocation and Breakdown wait for the rate. A household with only manual holdings needs no rate, so it shows values as usual.
-- **Old rate**: over 72 hours. Values still show. The rate row becomes a notice with the rate's age and "Try again".
-- **Try again, or pull down, and it fails**: "Couldn't get today's rate. Using the one from 1 Dec." If the server has nothing newer: "There's no newer rate yet."
-- **Not backed up**: a notice under the rate when there are changes and no backup in the last 7 days, or no backup at all once there are 3 holdings. Dismissing it hides it for a week.
-
-### What each part shows
-
-- **Header**: "N holdings across M members", counting members who own something.
-- **Market value**: the total, on [the jewel](/app/styles/#the-jewel), with the pure gold below it.
-- **Buyback value and unrealised gain**: side by side. The gain has a sign and a colour.
-- **Rate**: the 24K price per gram, with "today", "yesterday" or its age in days, by the date in India. A tap opens [Gold rate](#gold-rate). There's nothing to type.
-- **Allocation**: switches between member, purity and kind. Each is a bar split by share, then a row for each part. A tap on a member or a kind opens Holdings with that filter. Purity ends with "No purity" for manual holdings, taken from `byKind`, so every tab adds up to the market value. Kinds are Jewellery, Coins, Bars, Digital gold, SGBs, Manual.
-- **Breakdown**: gold value plus manual holdings gives market value. Less estimated deductions, that gives buyback value. Then the cost, how many holdings have none, and the gain. "Change" opens the buyback deductions.
-- **Pull down** fetches the rate, the only thing here that can be refreshed.
+- **Empty**: a plain jewel, "Your family's gold, in one place", "Add your first piece", and today's rate. No tab-bar button, so there's one thing to do.
+- **One piece, or one member**: the jewel takes that member's colour, and the split is left out.
+- **Only gifts**: "Value when received" and "Grown by" replace Paid, Returns and XIRR. With no dates either, one line says the year is enough to see growth.
+- **No rate yet**: the total weight leads, the split goes by weight, and a notice says the internet is needed once, with "Try again". Returns, graph and cards wait.
+- **Old rate**: values stay. "at the price from 26 Dec" replaces the change since yesterday, and a notice with "Try again" sits above the graph in place of the rate row. The notice opens the rate sheet, and the 30-day card is left out.
+- **Try again fails**: "Still no internet. Using the price from 26 Dec."
+- **₹1 crore or more**: smaller figures, so the total stays inside the jewel.
+- **Not backed up**: a notice when there are changes and no backup in the last 7 days, or no backup at all once there are 3 holdings. Dismissing it hides it for a week.
 
 ## Holdings
 
-Route `(tabs)/holdings`. Template [holdings.html](/templates/holdings.html).
+Route `(tabs)/holdings`.
 
 ### States and behaviour
 
-- A `FlatList` over the full result. There's no paging: a family has hundreds of rows at most.
-- The header has the count, the total and "Add holding".
-- Each row is 80 points high: picture, name, owner, karat, weight, market value, gain. "No cost" when there's no price. Sold rows show the realised gain and a "Sold" badge.
-- The picture follows the type of jewellery, or the kind for everything else. Jewellery with no type shows a cut stone.
-- Search filters as you type. "Filter" opens a sheet with member, kinds and status. A badge on the button counts active filters.
-- **Empty with filters**: "No holdings match" and "Clear filters".
+- The total, weight and number of pieces, then a chip for everyone and one for each member. The chosen chip is always in view. A dashboard filter doesn't carry over here, and nothing filters this list out of sight.
+- Each row: picture in the owner's colour, name, weight, purity, owner, worth now, and the return in per cent. A gift or inherited piece says so instead. "about" marks an estimate.
+- Search appears once there are more than 8 pieces, and stays while it has text in it. Choosing another person clears it.
+- **Nothing for this member**: "Ravi has nothing here yet" and "Add gold for Ravi".
+- **Empty**: "Nothing added yet" and "Add your first piece".
+- **No search match**: "No piece has that name".
+- After saving, the list opens with every member shown and the new piece landing at the top.
 - Newest first, by `createdAt`, then `id` so the order never jumps.
+- A second tap while a screen is opening does nothing.
 
 ## Holding
 
-Route `holdings/[id]`. Template [holding.html](/templates/holding.html).
+Route `holdings/[id]`.
 
 ### States and behaviour
 
-- **Missing or deleted**: "This holding isn't here any more." with a way back.
-- **Order**: market value, then buyback value and gain side by side, then Cost, Details and Bills. Details include the pure gold.
-- **No rate yet**: pure gold in place of the value.
-- **Manual**: shows the entered value and when it was last updated. No purity, weights or deduction.
-- **No cost**: "No price recorded. Add one to see your gain."
-- **Sold**: a "Sold" badge, the sale price in place of market and buyback value, no "Record sale", and a sale card in place of cost and gain.
-- **Delete**: confirm with `Alert.alert`: "Delete Wedding necklace and its bills?" Then go back.
-- **Add a bill**: choose camera, photos or files. Photos are shrunk first. "Use a JPEG, PNG, WebP or PDF." and "That file is over 5 MB." are the two failures.
-- **View a bill**: images open full screen with pinch to zoom. PDFs open in the phone's viewer.
-- **Bill file missing**: can happen after a partial restore. Show the row with "File missing" and allow removing it.
+- **Top**: the piece's jewel, its name, what it's worth, its weight and purity. The jewel travels from its row, and light passes over it once. It doesn't spin or zoom.
+- **Bought**: Originally paid, Returns, XIRR. With an estimated price the first reads "Estimated", and its i button shows the sum: the average price then, times the weight.
+- **Gift or inherited**: Value when received, and Grown by.
+- **Where your money went**: gold, making charges and GST, adding up to what was paid, then one sentence: "The gold itself grew ₹68,623. Making charges and GST took ₹6,861, which leaves you ₹61,762 up."
+  - With only a total and a day or month, it works out the gold from the price then, and calls the rest "Making charges, GST and any stones". A year alone is too rough for this.
+  - Before July 2017 it says "Tax", because GST didn't exist.
+- Money here is always in full rupees, never ₹1.38L.
+- **Details**: how and when you got it, purity, owner, and later bills, HUID, seller and notes.
+- **One quiet line**: "A jeweller might pay about ₹1,01,965 for it today."
+- **Delete** happens at once, with "Undo" for a few seconds.
+- **Missing or deleted**: "This piece isn't here any more." with a way back.
+- **Sold**: the sale price and date in place of today's worth.
+- **Bills**: choose camera, photos or files. Photos are shrunk first. "Use a JPEG, PNG, WebP or PDF." and "That file is over 5 MB." are the two failures. A file missing after a partial restore shows "File missing" and can be removed.
 
 ## Add or edit holding
 
-Routes `holdings/new` and `holdings/[id]/edit`. Template [holding-form.html](/templates/holding-form.html).
+Routes `holdings/new` and `holdings/[id]/edit`.
 
-### Fields by kind, in order
+### Order
 
-| Field | Jewellery | Coin, Bar | Digital | SGB | Other (manual) |
+1. **What is it?** Jewellery, Coin, Bar, Digital gold, Gold bond, Something else.
+2. **Which kind of jewellery?** Only for jewellery: necklace, bangle, chain, earrings, ring, other. Never show these beside the six kinds above.
+3. **The form**: name, already filled from the choice, then weight, purity, whose it is, how you got it, when, and what you paid.
+
+### Fields by kind
+
+| Field | Jewellery | Coin, Bar | Digital | Gold bond | Something else |
 | --- | --- | --- | --- | --- | --- |
-| Net gold weight | yes | "Weight" | "Weight" | "Units", 1 unit = 1 g | no |
-| Current value | no | no | no | no | yes |
+| Weight | gold only, without stones | yes | yes | "Units", 1 unit = 1 g | no |
+| What it's worth now | no | no | no | no | yes |
 | Purity | all seven | all seven | 999, 995 | 999, not shown | no |
-| Type of jewellery | optional | no | no | no | no |
-| Name, owner | yes | yes | yes | yes | yes |
-| Acquired by | yes | yes | yes | yes | yes |
-| Price | yes | yes | yes | yes | yes |
-| Date | optional | optional | optional | optional | optional |
-| Photo | optional | optional | optional | optional | optional |
+| Name, owner, how you got it | yes | yes | yes | yes | yes |
+| When: day, month, year, not sure | optional | optional | optional | optional | optional |
+| What you paid, if bought | optional | optional | optional | optional | optional |
+| Making charges, GST, if bought | optional | optional | optional | no | no |
+| Photo, seller, notes | optional | optional | optional | optional | optional |
 | Gross weight, HUID | optional | no | no | no | no |
-| Making charges, GST | optional | no | no | no | no |
-| Seller, notes | optional | optional | optional | optional | optional |
-
-Price is required for a purchase. Fields that don't apply are removed, not disabled. The last four rows sit in "Bill details", closed at first. Open it when a field inside has an error. Mark Date and Bill details "Optional".
 
 ### Behaviour
 
-- Kind comes first, then the fields that change with every piece. People enter 10 to 40 pieces in a sitting.
-- Defaults: Jewellery, the `self` member, Purchase, 22K.
-- The jewel, market value and buyback value update as you type. With no rate yet, show pure gold instead.
-- While the keyboard is open, the save bar shrinks to one row: jewel, market value and "Next". On a 360 × 640 phone, weight and purity must stay reachable.
-- "Save and add another" keeps the kind, purity, owner and acquisition, clears the rest and returns to the weight. The header counts how many you've added.
-- Purity offers 24K, 22K, 18K and 14K. "More" has the other three.
-- Type of jewellery is a row of pictures: necklace, bangle, chain, earrings, ring. A tap picks the picture and fills an empty name. It never replaces a name the user typed.
-- The form holds strings. They become integers on save, with `parseDecimal`.
-- Validate on save, then on change for fields already showing an error. Scroll to the first error.
-- Switching kind keeps the values that still apply.
-- Kind can't be changed on edit.
-- On edit, write only the fields that changed. Stage 3 depends on it.
-- Leaving with unsaved changes asks first. This covers the swipe-down gesture and Android's back button.
+- Only the weight (or the value, for Something else) has to be typed.
+- It starts with the person the dashboard or Holdings is filtered to, or with you.
+- Nothing about today's value appears while adding. With a date and no price, one box says what the app will use: "If you don't remember, we'll use about ₹10,178".
+- Purity offers 24K, 22K, 18K and 14K. "Other purities" shows all seven.
+- Making charges and GST open from one link under the price.
+- "Save" is the main button and goes to Holdings. "Save and add another" is second. It keeps the owner, purity and how you got it, and counts how many you've added.
+- The form holds strings. They become integers on save, with `parseDecimal`. Check on save, scroll to the first error, and clear an error as soon as its field changes.
+- Errors say what to do: "Use a number with up to 3 decimals, like 10.5", "That date hasn't come yet", "Add the year, or choose Not sure", "These can't be more than what you paid", "That's over 100 kg. Check the weight.", "That's over ₹100 crore. Check the amount." Focus moves to the first field with an error
+- Kind can't be changed on edit. On edit, write only the fields that changed. Stage 3 depends on it.
+- Leaving with something typed asks first, even after going back to change the kind. This covers the swipe-down gesture and Android's back button.
+- Save works once, however often it's tapped.
 
 ## Record sale
 
@@ -125,15 +145,16 @@ Route `settings/members`. Template [members.html](/templates/members.html). Open
 
 ## Gold rate
 
-Route `rate`, a form sheet over the dashboard. Template [rate.html](/templates/rate.html). Read only: the rate comes from Tola's server.
+Route `rate`, a small sheet over the dashboard on both Android and iPhone. It's never a full page, and dragging it down closes it. Read only: the rate comes from Tola's server.
 
 ### States and behaviour
 
-- The 24K price per gram, and when the rate was set.
+- The 24K price per gram, and the change since yesterday.
+- The last 30 days as a line.
 - 24K, 22K, 18K and 14K for 1 gram and 10 grams, because shops quote both. They're worked out from the 24K rate.
-- Where the rate comes from: "Based on the world gold price with import duty, before GST. Jewellers set their own rates, so a quote can differ." Don't call it an IBJA rate.
-- The last 30 days, newest first. Opening the sheet fetches the list. Offline, it shows the rates already on the phone.
-- **No rate yet**: "Tola needs the internet once to get the rate", with "Try again".
+- "Based on the world gold price with import duty, before GST. Jewellers set their own rates, so a quote can differ." Don't call it an IBJA rate.
+- **Old rate**: the title is "Gold rate on 26 Dec", and the change since yesterday is left out.
+- **No rate yet**: there's no row to open it from. The dashboard's notice covers it.
 
 ## Backup
 

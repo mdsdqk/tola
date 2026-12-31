@@ -1,5 +1,7 @@
 # Enamel: design brief
 
+> The look still stands: enamel, engraved gold, Playfair and Ysabeau Office. The screens, labels and layout below were replaced on 31 December 2026. See [DESIGN.md](../DESIGN.md) and [prototype](prototype/index.html).
+
 Confirmed on 23 December 2026, and revised on 25 December. Open [enamel-revised.html](enamel-revised.html) in a browser to see it, in light, dark and the harder states. It's a picture of the design, not app code, and it loads its fonts from Google Fonts.
 
 The reasons for the revision are in [review.md](review.md). The four files from 23 December ([enamel.html](enamel.html), [enamel-dark.html](enamel-dark.html), [enamel-states.html](enamel-states.html), [enamel-states-dark.html](enamel-states-dark.html)) are out of date and kept for reference. So is [bangles.html](bangles.html), a direction that wasn't chosen.

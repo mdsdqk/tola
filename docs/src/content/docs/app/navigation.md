@@ -22,8 +22,8 @@ app/
     [id]/
       index.tsx              Holding
       edit.tsx               Edit holding, a modal
-      sale.tsx               Record sale, a form sheet (full screen on Android)
-  rate.tsx                   Gold rate, a form sheet (full screen on Android)
+      sale.tsx               Record sale, a form sheet
+  rate.tsx                   Gold rate, a form sheet
   settings/
     members.tsx              Members
     backup.tsx               Backup and recovery code
@@ -43,4 +43,8 @@ Being logged in is never part of this. An expired session shows a notice in Sett
 
 Pass IDs, not objects: `/holdings/e2a7...`. The screen loads its own row, so it's right even if the row changed. From stage 3, handle the row disappearing while the screen is open.
 
-Filters on the Holdings tab live in component state. A member's or kind's row on the dashboard opens the tab with that filter on, through a `memberId` or `kind` parameter.
+The dashboard filters itself in place, and that filter never reaches the Holdings tab. Holdings has its own member chips, always in view.
+
+## The bottom bar
+
+Three labelled tabs on the left, and one wide slot on the right. The slot holds "Add gold" now. Later it holds [Ask Tola](/product/roadmap/#asking-tola) with a plus beside it, so nothing else has to move. A gold line above a tab marks the current one.

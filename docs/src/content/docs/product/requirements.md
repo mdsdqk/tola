@@ -30,7 +30,8 @@ From stage 4, a family member can also become a **user** with their own login. A
 - I can add a holding and say which member owns it.
 - A holding is jewellery, a coin, a bar, digital gold, a Sovereign Gold Bond, or a manually valued item (gold ETF, gold fund, anything else).
 - For physical gold I record purity and net gold weight. For jewellery I can also record its type (necklace, bangle, chain, earrings or ring), gross weight and HUID.
-- I record how I got it: bought, gift or inheritance. If I bought it, I record the total price, and optionally the making charges and GST within it.
+- I record how I got it: bought, gift or inheritance. If I bought it, I can add the total price, and the making charges and GST within it. None of the three is required.
+- I can give the date as a day, a month, a year or "not sure". With a date and no price, the app estimates the price from what gold cost then: that day's rate, or the average for the month or year. It says "about" and can explain itself.
 - For manually valued items I enter the current value and update it when I like.
 - I can edit or delete a holding.
 - I can mark a holding as sold, with date and price. It drops out of current totals and stays in my history.
@@ -41,8 +42,13 @@ From stage 4, a family member can also become a **user** with their own login. A
 - The app knows today's gold rate and values everything I own at it. The rate comes from Tola's server. I never type one.
 - Offline, the app uses the last rate it got and says how old it is.
 - I can see today's rate for 24K, 22K, 18K and 14K, and the last 30 days.
-- For every holding I see market value, estimated buyback value, pure gold weight, and my gain if I know the cost.
-- I see totals for the household, by member, by kind and by purity.
+- For every holding I see what it's worth, its actual weight and its purity. If I bought it, I also see what I paid, my return and the XIRR.
+- Returns are measured against everything I paid, making charges and GST included. The holding's page shows how much went to gold and how much to charges.
+- Gifts and inheritance count in the total, the weight and the graph, never in what I paid, returns or XIRR. A gift's own page shows how much it has grown since I got it.
+- What a jeweller might pay is one line on a holding's page, and nowhere else.
+- I see the household's total, its weight, the change since yesterday, and its value over time.
+- I can narrow all of that to one member, kind or purity, and I can always see that I have, and undo it.
+- The dashboard shows a few facts about my own gold, a different set each time I open the app.
 - If the rate is more than 72 hours old, the app warns me.
 - I can change the buyback deduction for each kind.
 
@@ -93,7 +99,8 @@ From stage 4, a family member can also become a **user** with their own login. A
 
 ## Out of scope
 
-- A web app, deals, a Telegram bot and agent access.
+- A web app, deals and a Telegram bot.
+- Pure gold weight, anywhere on screen. The core may still use it to work out a value.
 - Silver and other metals.
 - Typing in a gold rate, or choosing a city's or a jeweller's rate.
 - Capital gains tax.
