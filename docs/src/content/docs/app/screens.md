@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-The full design, including parts the 0.1 alpha (`spec/0.1-alpha.md`) leaves out. The dashboard, holdings, holding, form and gold rate sections were redesigned on 31 December 2026. `design/prototype` shows them working, and the older HTML templates and the 0.1 app don't match them yet. Markup for the unusual states is in the [states template](/templates/states.html).
+The full design, including parts the 0.1 alpha (`spec/0.1-alpha.md`) leaves out. The dashboard, holdings, holding, form and gold rate sections are what 0.1.1 does. Bills, photos, backup, restore and the app lock aren't built yet. The older HTML templates don't match. Markup for the unusual states is in the [states template](/templates/states.html).
 
 ## Welcome
 
@@ -50,8 +50,10 @@ Each time the app is opened, or reopened after a few hours, it moves on to the n
 - **One piece, or one member**: the jewel takes that member's colour, and the split is left out.
 - **Only gifts**: "Value when received" and "Grown by" replace Paid, Returns and XIRR. With no dates either, one line says the year is enough to see growth.
 - **No rate yet**: the total weight leads, the split goes by weight, and a notice says the internet is needed once, with "Try again". Returns, graph and cards wait.
-- **Old rate**: values stay. "at the price from 26 Dec" replaces the change since yesterday, and a notice with "Try again" sits above the graph in place of the rate row. The notice opens the rate sheet, and the 30-day card is left out.
-- **Try again fails**: "Still no internet. Using the price from 26 Dec."
+- **Price from an earlier day, up to 72 hours old**: the rate row says "24K on 26 Dec", and "at the price from 26 Dec" replaces the change since yesterday.
+- **Older than 72 hours**: a notice with "Try again" takes the place of the rate row: "Using the price from 26 Dec", "Tola couldn't get a newer one." It opens the rate sheet, and the 30-day card is left out.
+- **Try again fails**: "Couldn't get a newer price. Using the one from 26 Dec." It doesn't blame the internet, because the server can fail too.
+- **Getting the price**: when the app opens and when it comes back to the front. After a failure it tries once more, about a minute later. There's no pull to refresh, because the server says when a newer price will be ready.
 - **₹1 crore or more**: smaller figures, so the total stays inside the jewel.
 - **Not backed up**: a notice when there are changes and no backup in the last 7 days, or no backup at all once there are 3 holdings. Dismissing it hides it for a week.
 
@@ -62,11 +64,12 @@ Route `(tabs)/holdings`.
 ### States and behaviour
 
 - The total, weight and number of pieces, then a chip for everyone and one for each member. The chosen chip is always in view. A dashboard filter doesn't carry over here, and nothing filters this list out of sight.
-- Each row: picture in the owner's colour, name, weight, purity, owner, worth now, and the return in per cent. A gift or inherited piece says so instead. "about" marks an estimate.
+- Each row: picture in the owner's colour, name, weight, purity, owner, worth now, and the return in per cent. A gift or inherited piece says so instead. "about" marks an estimate, and "Price not added" means there's neither a price nor a date to estimate from. With no rate yet, the right side is empty.
 - Search appears once there are more than 8 pieces, and stays while it has text in it. Choosing another person clears it.
 - **Nothing for this member**: "Ravi has nothing here yet" and "Add gold for Ravi".
 - **Empty**: "Nothing added yet" and "Add your first piece".
 - **No search match**: "No piece has that name".
+- **Sold pieces** sit behind a quiet "Sold (2)" row at the end, hidden when there are none.
 - After saving, the list opens with every member shown and the new piece landing at the top.
 - Newest first, by `createdAt`, then `id` so the order never jumps.
 - A second tap while a screen is opening does nothing.
@@ -119,13 +122,14 @@ Routes `holdings/new` and `holdings/[id]/edit`.
 
 - Only the weight (or the value, for Something else) has to be typed.
 - It starts with the person the dashboard or Holdings is filtered to, or with you.
-- Nothing about today's value appears while adding. With a date and no price, one box says what the app will use: "If you don't remember, we'll use about ₹10,178".
+- The year is typed, and the month is picked from a sheet.
+- Nothing about today's value appears while adding. With a date and no price, one box says what the app will use: "If you don't remember, we'll use about ₹10,178". Its i button names the month, even for an exact date, because prices are monthly averages.
 - Purity offers 24K, 22K, 18K and 14K. "Other purities" shows all seven.
 - Making charges and GST open from one link under the price.
 - "Save" is the main button and goes to Holdings. "Save and add another" is second. It keeps the owner, purity and how you got it, and counts how many you've added.
 - The form holds strings. They become integers on save, with `parseDecimal`. Check on save, scroll to the first error, and clear an error as soon as its field changes.
 - Errors say what to do: "Use a number with up to 3 decimals, like 10.5", "That date hasn't come yet", "Add the year, or choose Not sure", "These can't be more than what you paid", "That's over 100 kg. Check the weight.", "That's over ₹100 crore. Check the amount." Focus moves to the first field with an error
-- Kind can't be changed on edit. On edit, write only the fields that changed. Stage 3 depends on it.
+- Kind can't be changed on edit. The kind of jewellery can. On edit, write only the fields that changed. Stage 3 depends on it.
 - Leaving with something typed asks first, even after going back to change the kind. This covers the swipe-down gesture and Android's back button.
 - Save works once, however often it's tapped.
 
@@ -181,7 +185,7 @@ Route `restore`. Template [restore.html](/templates/restore.html).
 
 ## Settings
 
-Route `(tabs)/settings`. Template [settings.html](/templates/settings.html). Members, backup, app lock, buyback deductions, and from stage 2 the account.
+Route `(tabs)/settings`. Template [settings.html](/templates/settings.html). Members, backup, app lock, "What a jeweller takes off", and from stage 2 the account. It also credits the Reserve Bank of India for past prices.
 
 ### States and behaviour
 
