@@ -81,3 +81,9 @@ export const appState = sqliteTable("app_state", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
 });
+
+/** The server's last price of each finished day in India. */
+export const dailyRates = sqliteTable("daily_rates", {
+  date: text("date").primaryKey(),
+  pricePaisePerGram: integer("price_paise_per_gram").notNull(),
+});

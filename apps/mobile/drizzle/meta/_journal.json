@@ -8,6 +8,13 @@
       "when": 1798183281765,
       "tag": "0000_shocking_juggernaut",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798728699113,
+      "tag": "0001_daily_rates",
+      "breakpoints": true
     }
   ]
 }

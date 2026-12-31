@@ -9,7 +9,7 @@ import { createActions } from "./actions";
 export const migrationsFolder = fileURLToPath(new URL("../../drizzle", import.meta.url));
 
 /** A real SQLite database, in memory unless given a file, with the generated migration applied. */
-export async function openTestDb(file = ":memory:") {
+export async function openTestDb(file = ":memory:", folder = migrationsFolder) {
   const sqlite = new DatabaseSync(file);
   sqlite.exec("PRAGMA foreign_keys = ON");
   const db = drizzle(async (query, params, method) => {
@@ -29,7 +29,7 @@ export async function openTestDb(file = ":memory:") {
     async (queries) => {
       for (const query of queries) sqlite.exec(query);
     },
-    { migrationsFolder },
+    { migrationsFolder: folder },
   );
   return { db, sqlite };
 }

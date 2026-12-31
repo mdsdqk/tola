@@ -16,10 +16,10 @@ describe("rateMessage", () => {
 
   it("says when there's nothing newer", () => {
     expect(rateMessage("unchanged", rate)).toBe("There's no newer rate yet.");
+    expect(rateMessage("skipped", rate)).toBe("There's no newer rate yet.");
   });
 
   it("is quiet after a success", () => {
     expect(rateMessage("updated", rate)).toBeNull();
-    expect(rateMessage("skipped", rate)).toBeNull();
   });
 });

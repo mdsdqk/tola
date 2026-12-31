@@ -5,7 +5,7 @@ export function rateMessage(
   outcome: "updated" | "unchanged" | "skipped" | "failed",
   rate: { asOf: string } | null,
 ): string | null {
-  if (outcome === "unchanged") return "There's no newer rate yet.";
+  if (outcome === "unchanged" || outcome === "skipped") return "There's no newer rate yet.";
   if (outcome !== "failed") return null;
   return rate
     ? `Couldn't get today's rate. Using the one from ${formatShortDate(indiaDate(rate.asOf))}.`

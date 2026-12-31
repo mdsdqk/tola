@@ -1,6 +1,7 @@
 import { randomUUID } from "expo-crypto";
 
 import { createActions } from "./actions";
+import { createCardDeck } from "./card-deck";
 import { getDb } from "./database";
 import * as queries from "./queries";
 import { createRefresher } from "./rates";
@@ -44,6 +45,26 @@ export const useDeductions: DataApi["useDeductions"] = () =>
 export const useDashboard: DataApi["useDashboard"] = () =>
   useQuery(["holdings", "members", "portfolios", "gold_rates"], () => queries.dashboard(getDb()));
 
+const HOUSEHOLD_TABLES = ["holdings", "members", "portfolios", "gold_rates", "daily_rates"];
+
+export const useHousehold: DataApi["useHousehold"] = (filter) =>
+  useQuery(
+    HOUSEHOLD_TABLES,
+    () => queries.getHousehold(getDb(), filter, now()),
+    filter ? `${filter.by}:${filter.key}` : "",
+  );
+
+export const usePiece: DataApi["usePiece"] = (id) =>
+  useQuery(HOUSEHOLD_TABLES, () => queries.getPiece(getDb(), id, now()), id);
+
+// Kept for the life of the app: a new one would move on to the next set.
+let deck: ReturnType<typeof createCardDeck> | null = null;
+
+export const worthALook: DataApi["worthALook"] = ({ pieces, rate, stale, priceThirtyDaysAgo, history, today }) => {
+  deck ??= createCardDeck({ db: getDb(), now });
+  return deck({ pieces, rate: stale ? null : rate, priceThirtyDaysAgo, history, today });
+};
+
 const actions = () => createActions({ db: getDb(), now, newId: randomUUID });
 
 export const createPortfolio: DataApi["createPortfolio"] = (name) => actions().createPortfolio(name);
@@ -57,7 +78,7 @@ export const recordSale: DataApi["recordSale"] = (id, input) => actions().record
 export const saveDeductions: DataApi["saveDeductions"] = (input) => actions().saveDeductions(input);
 
 // Kept for the life of the app, so that calls made together share one request.
-let refresher: DataApi["refreshRate"] | null = null;
+let refresher: ReturnType<typeof createRefresher> | null = null;
 
 export const refreshRate: DataApi["refreshRate"] = async (options) => {
   try {
@@ -70,5 +91,7 @@ export const refreshRate: DataApi["refreshRate"] = async (options) => {
   } catch {
     return "failed";
   }
-  return refresher(options);
+  // On its own: nobody should wait for past days to see today's price.
+  void refresher.refreshHistory();
+  return refresher.refreshRate(options);
 };

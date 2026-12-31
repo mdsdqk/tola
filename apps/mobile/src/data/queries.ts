@@ -1,9 +1,23 @@
-import { daysBetween, indiaDate, summarize, valueHolding } from "@tola/core";
+import {
+  daysBetween,
+  indiaDate,
+  isRateStale,
+  karatLabel,
+  overview,
+  returns,
+  splitBy,
+  summarize,
+  valueHolding,
+} from "@tola/core";
 import { and, asc, count, desc, eq, isNull } from "drizzle-orm";
 
+import { dayPrices, earlierPrices, joinHistory } from "./history";
 import { DEFAULT_DEDUCTIONS, goldRates, holdings, members, portfolios } from "./schema";
 import type {
   Dashboard,
+  GoldFilter,
+  Household,
+  PieceDetail,
   Deductions,
   Holding,
   HoldingRow,
@@ -155,4 +169,51 @@ export async function dashboard(db: Db): Promise<Dashboard> {
     deductions,
     noCostCount: held.filter((holding) => holding.purchasePricePaise === null).length,
   };
+}
+
+/** What a piece counts under in each split. Both kinds of 24K gold are one purity here. */
+export function splitKey(holding: Holding, by: GoldFilter["by"]): string {
+  if (by === "member") return holding.memberId;
+  if (by === "kind") return holding.kind;
+  return holding.fineness === null ? "none" : karatLabel(holding.fineness);
+}
+
+/** Everything on the dashboard, for all the gold or for one person, purity or type. */
+export async function getHousehold(db: Db, filter: GoldFilter | null, now: string): Promise<Household> {
+  const rows = await listHoldings(db, "held");
+  const rate = await latestRate(db);
+  const days = await dayPrices(db);
+  const memberRows = await listMembers(db);
+  const history = joinHistory(days);
+  const today = indiaDate(now);
+  const stale = rate !== null && isRateStale(rate.asOf, now);
+  // "Since yesterday" is only true of a price from today.
+  const fromToday = rate !== null && indiaDate(rate.asOf) === today;
+  const earlier = earlierPrices(days, now);
+  const everything = rows.map((row) => row.holding);
+  const pieces = filter ? everything.filter((piece) => splitKey(piece, filter.by) === filter.key) : everything;
+  // The split being filtered by keeps all its rows, so another can be picked.
+  const split = (by: GoldFilter["by"]) =>
+    splitBy(filter?.by === by ? everything : pieces, (piece) => splitKey(piece, by), rate);
+
+  return {
+    everyPieceCount: everything.length,
+    pieces,
+    members: memberRows,
+    rate,
+    stale,
+    overview: overview(pieces, rate, fromToday ? earlier.yesterday : null, history, today),
+    priceThirtyDaysAgo: stale ? null : earlier.thirtyDaysAgo,
+    split: { member: split("member"), purity: split("purity"), kind: split("kind") },
+    history,
+    today,
+  };
+}
+
+/** One piece with its own returns. A sold piece has none, only its sale. */
+export async function getPiece(db: Db, id: string, now: string): Promise<PieceDetail | null> {
+  const row = await getHolding(db, id);
+  if (!row) return null;
+  const history = joinHistory(await dayPrices(db));
+  return { ...row, history, returns: returns([row.holding], await latestRate(db), history, indiaDate(now)) };
 }
