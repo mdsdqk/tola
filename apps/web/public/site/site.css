@@ -1,0 +1,49 @@
+@font-face{font-family:Playfair;src:url(playfair.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Ysabeau Office";src:url(ysabeau.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:light;--ink:#1d2a2c;--mute:#536062;--line:#dcdfde;--teal:#2a4f53;--strong:#1f3e41}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 19px/1.5 "Ysabeau Office",system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums}
+h1,h2{font-family:Playfair,Georgia,serif;font-weight:500;letter-spacing:-.012em;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+a{color:var(--strong);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:4px}
+
+/* Placeholder */
+.home{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;overflow-x:hidden}
+.home main{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(36px,7vh,80px) 20px 0;overflow:hidden}
+.home h1{font-size:clamp(76px,13vw,136px);line-height:1}
+.home .lead{margin-top:14px;font-size:clamp(22px,2.4vw,28px);line-height:1.35;max-width:25ch}
+.home .short{font-size:clamp(42px,7vw,76px);line-height:1.05;margin-top:12px}
+.home .name{display:inline-flex;align-items:center;min-height:48px;font:500 30px/1 Playfair,Georgia,serif;color:var(--ink);text-decoration:none}
+.invite{width:100%;max-width:520px;margin-top:28px}
+.invite label{display:block;font-weight:600}
+.invite .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.invite input,.invite button{min-height:52px;font:inherit;border-radius:8px}
+.invite .row input{flex:1 1 260px;min-width:0;padding:0 16px;color:var(--ink);background:#fff;border:1px solid #7b8886}
+.invite ::placeholder{color:var(--mute);opacity:1}
+.invite button{flex:1 0 auto;padding:0 22px;font-weight:600;color:#fff;background:var(--teal);border:0;cursor:pointer}
+.invite button:hover{background:var(--strong)}
+.invite .quiet{margin-top:10px;font-size:17px;text-wrap:balance}
+.invite .trap{position:absolute;left:-9999px}
+.jewel{position:relative;flex:1 0 clamp(250px,46vh,520px);align-self:stretch;margin-top:clamp(28px,5vh,56px)}
+.jewel img{position:absolute;top:0;left:50%;width:max(108vw,min(150vw,560px));max-width:1080px;height:auto;translate:-50% 0}
+@media (prefers-reduced-motion:no-preference){
+  .jewel .in{animation:turn 240s linear infinite}
+  .jewel .out{animation:turn 360s linear infinite reverse}
+}
+@keyframes turn{to{rotate:1turn}}
+footer{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px;padding:8px 20px;background:#fff;border-top:1px solid var(--line)}
+footer a{display:inline-flex;align-items:center;min-height:48px}
+
+/* Privacy policy */
+.policy{max-width:calc(66ch + 40px);margin:0 auto;padding:28px 20px 72px}
+.policy .name{display:inline-flex;align-items:center;min-height:48px;font:500 30px/1 Playfair,Georgia,serif;color:var(--ink);text-decoration:none}
+.policy h1{font-size:clamp(40px,6vw,60px);line-height:1.06;margin-top:36px}
+.policy h2{font-size:27px;line-height:1.2;margin-top:44px}
+.policy p,.policy ul{margin:12px 0 0}
+.policy ul{padding-left:1.2em}
+.policy li+li{margin-top:6px}
+.policy .lead{font-size:22px;line-height:1.42;margin-top:18px}
+.quiet{color:var(--mute)}

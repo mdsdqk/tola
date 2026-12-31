@@ -7,6 +7,7 @@ A local-first gold tracker for Indian households. `docs/src/content/docs/product
 ```text
 apps/mobile      Expo app (SDK 58). Read apps/mobile/AGENTS.md before using any Expo API
 apps/api         Rate server: Hono on Cloudflare Workers
+apps/web         Website, invite form and privacy policy, on a Worker of its own
 packages/core    Validation, valuation, formats. Pure functions
 spec/vectors     Test cases. They win over any document
 design/          Brief, board and the script that renders the jewels

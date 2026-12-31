@@ -1,0 +1,29 @@
+// The website: a placeholder with an invite form, and the privacy policy the app stores link to.
+// The real landing page replaces what's in public/.
+// A Worker of its own, so putting the site up never redeploys the rate server.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tola-web",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-17",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // Not KV: its daily write limit is shared with the rate server, and a flood of requests could use it up.
+  "d1_databases": [{ "binding": "INVITES", "database_name": "tola-invites", "database_id": "f51e58ce-6497-40a1-a5c5-2cb55dd46c12" }],
+  "ratelimits": [{ "name": "INVITE_LIMIT", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }],
+  // Routes run before the rate server's custom domain. Only these paths are listed, so phones asking
+  // for a rate never pass through here. The first has no wildcard, so "/?x=1" still reaches the rate server.
+  "routes": [
+    { "pattern": "tola.s3q.io/", "zone_name": "s3q.io" },
+    { "pattern": "tola.s3q.io/privacy*", "zone_name": "s3q.io" },
+    { "pattern": "tola.s3q.io/invite*", "zone_name": "s3q.io" },
+    { "pattern": "tola.s3q.io/site/*", "zone_name": "s3q.io" }
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "dev": { "port": 8790 },
+  "observability": {
+    "enabled": true,
+    // Off, so that visitors aren't recorded. Errors still are.
+    "logs": { "invocation_logs": false }
+  }
+}
