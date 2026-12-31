@@ -10,9 +10,17 @@ dist/
 *.log
 .DS_Store
 
+# Generated native projects. Listed here too because EAS only reads this file.
+/apps/mobile/android/
+/apps/mobile/ios/
+
+# Passwords for the Android signing key
+credentials.json
+
 # Local agent tooling
 .claude/
 .impeccable/
+.ua/
 
 # Kept on this machine only: working notes, the old docs site and its pages
 /.work/
