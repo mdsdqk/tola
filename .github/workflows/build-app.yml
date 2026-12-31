@@ -1,0 +1,177 @@
+name: Build app
+
+# Pull requests build only when they touch something that can break a native build.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - .github/workflows/build-app.yml
+      - apps/mobile/app.json
+      - apps/mobile/app.config.ts
+      - apps/mobile/package.json
+      - pnpm-lock.yaml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-app-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  EXPO_PUBLIC_API_URL: https://tola.s3q.io
+  EXPO_NO_TELEMETRY: "1"
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.15.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  # Dependencies run code during this job, so it never sees the signing key.
+  android:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.15.0
+          cache: pnpm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: pnpm install --frozen-lockfile
+      # Starts at 100 to stay above the builds made on EAS. Phones refuse a lower number.
+      - name: Set the build number
+        run: echo "BUILD_NUMBER=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+      - name: Generate the Android project
+        working-directory: apps/mobile
+        run: pnpm exec expo prebuild --platform android --no-install
+      # Expo's template signs releases with a public debug key.
+      - name: Leave the release unsigned
+        working-directory: apps/mobile/android
+        run: |
+          sed -i '/^        release {/,/^        }/ { /signingConfig signingConfigs.debug/d }' app/build.gradle
+          sed -n '/buildTypes {/,/packagingOptions {/p' app/build.gradle
+      - name: Build the APK and AAB
+        working-directory: apps/mobile/android
+        run: >-
+          ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon --console=plain
+          -PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86_64
+          "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g"
+      - name: Collect the files
+        run: |
+          mkdir out
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release-unsigned.apk out/tola-unsigned.apk
+          cp apps/mobile/android/app/build/outputs/bundle/release/app-release.aab out/tola-unsigned.aab
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$tools/aapt2" dump badging out/tola-unsigned.apk | grep -E "^package|Sdk|native-code|uses-permission"
+          ls -l out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-unsigned
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Needs approval, and is the only job that can read the signing key.
+  android-sign:
+    if: github.event_name != 'pull_request'
+    needs: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: release
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: android-unsigned
+          path: in
+      - name: Sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Add the signing key to the release environment first."
+            exit 1
+          fi
+          key="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$key"' EXIT
+          (umask 077 && printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$key")
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          mkdir out
+          "$tools/zipalign" -P 16 4 in/tola-unsigned.apk aligned.apk
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD \
+            --out out/tola.apk aligned.apk
+          "$tools/apksigner" verify --print-certs out/tola.apk
+          jarsigner -keystore "$key" -storepass:env KEYSTORE_PASSWORD -keypass:env KEYSTORE_PASSWORD \
+            -sigalg SHA256withRSA -digestalg SHA-256 \
+            -signedjar out/tola.aab in/tola-unsigned.aab "$KEY_ALIAS" > /dev/null
+          jarsigner -verify out/tola.aab | grep -q "jar verified"
+          rm -f out/*.idsig
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-signed
+          path: out/
+          if-no-files-found: error
+
+  # For the simulator only. A real iPhone needs an Apple membership to sign for.
+  ios-simulator:
+    needs: test
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.15.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Set the build number
+        run: echo "BUILD_NUMBER=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+      - name: Generate the iOS project
+        working-directory: apps/mobile
+        run: pnpm exec expo prebuild --platform ios --no-install
+      - name: Install pods
+        working-directory: apps/mobile/ios
+        run: pod install
+      - name: Build
+        working-directory: apps/mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild build -workspace Tola.xcworkspace -scheme Tola -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
+          ditto -c -k --keepParent build/Build/Products/Release-iphonesimulator/Tola.app "$GITHUB_WORKSPACE/tola-simulator.zip"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ios-simulator
+          path: tola-simulator.zip
+          if-no-files-found: error
+          retention-days: 7
