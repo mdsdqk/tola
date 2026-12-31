@@ -124,22 +124,22 @@ describe("preview", () => {
 
   it("values a weight, with and without a rate", () => {
     const typed = values({ netWeight: "10" });
-    expect(worth("jewellery", preview(typed, rate, deductions))).toEqual({
+    expect(worth("jewellery", preview(typed, rate, deductions), 10_000)).toEqual({
       label: "Market value",
       note: "Buyback ₹82,523",
       figure: "₹91,692",
     });
-    expect(worth("jewellery", preview(typed, null, deductions))).toEqual({
-      label: "Pure gold",
+    expect(worth("jewellery", preview(typed, null, deductions), 10_000)).toEqual({
+      label: "Weight",
       note: null,
-      figure: "9.160 g",
+      figure: "10.000 g",
     });
   });
 
   it("shows a manual value alone, and a dash for nothing", () => {
     const manual = preview(values({ kind: "manual", currentValue: "5,000" }), null, deductions);
-    expect(worth("manual", manual)).toEqual({ label: "Market value", note: null, figure: "₹5,000" });
-    expect(worth("manual", null)).toEqual({ label: null, note: null, figure: "\u2014" });
+    expect(worth("manual", manual, null)).toEqual({ label: "Market value", note: null, figure: "₹5,000" });
+    expect(worth("manual", null, null)).toEqual({ label: null, note: null, figure: "\u2014" });
   });
 });
 

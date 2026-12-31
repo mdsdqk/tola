@@ -1,111 +1,64 @@
-import { useRouter } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 
-import {
-  useDeductions,
-  useHoldings,
-  useLatestRate,
-  useMembers,
-  type HoldingsFilter,
-} from "@/data";
-import { space } from "@/theme";
-import { Badge, Button, EmptyState, Screen, TextField, Txt } from "@/ui";
+import { type HoldingRow, useDeductions, useHoldings, useLatestRate, useMembers } from "@/data";
+import { close, open } from "@/lib/navigate";
+import { space, useTheme } from "@/theme";
+import { Button, ChipGroup, EmptyState, Row, Screen, TextField, Txt } from "@/ui";
 
-import { FilterSheet } from "./filter-sheet";
-import {
-  activeFilterCount,
-  DEFAULT_FILTER,
-  filterFromParams,
-  filtersAreActive,
-  firstParam,
-  hasIncomingFilter,
-} from "./filter";
+import { EVERYONE, filterAfterChange, type ListFilter, showsSearch, visibleRows } from "./filter";
 import { holdingsSummaryLine, holdingsTotalPaise, showHoldingsTotal } from "./header-text";
 import { HoldingListRow } from "./holding-list-row";
 
 const TAB_EDGES = ["top", "right", "left"] as const;
-const ALL_HOLDINGS: HoldingsFilter = { search: "", memberId: null, kinds: [], status: "all" };
+const SOLD_EDGES = ["right", "left"] as const;
 
-export type HoldingsScreenProps = {
-  memberId?: string | string[];
-  kind?: string | string[];
-  status?: string | string[];
-  onParamsConsumed: () => void;
-};
+const openHolding = (id: string) => open(`/holdings/${id}`);
+const addHolding = () => open("/holdings/new");
 
-export function HoldingsScreen({ memberId, kind, status, onParamsConsumed }: HoldingsScreenProps) {
-  const router = useRouter();
-  const [filter, setFilter] = useState<HoldingsFilter>(DEFAULT_FILTER);
-  const [draft, setDraft] = useState<HoldingsFilter>(DEFAULT_FILTER);
-  const [sheetOpen, setSheetOpen] = useState(false);
+export function HoldingsScreen() {
+  const { memberColor } = useTheme();
+  const [chosen, setFilter] = useState<ListFilter>(EVERYONE);
+  const before = useRef<HoldingRow[] | undefined>(undefined);
 
-  const incoming = {
-    memberId: firstParam(memberId),
-    kind: firstParam(kind),
-    status: firstParam(status),
-  };
-
-  useEffect(() => {
-    if (!hasIncomingFilter(incoming)) return;
-    const next = filterFromParams(incoming);
-    setFilter(next);
-    setDraft(next);
-    onParamsConsumed();
-  }, [incoming.memberId, incoming.kind, incoming.status, onParamsConsumed]);
-
-  const rows = useHoldings(filter);
-  const allRows = useHoldings(ALL_HOLDINGS);
+  const all = useHoldings("held");
+  const sold = useHoldings("sold");
   const members = useMembers();
   const rate = useLatestRate();
   const deductions = useDeductions();
 
-  const openHolding = useCallback(
-    (id: string) => {
-      router.push(`/holdings/${id}`);
-    },
-    [router],
-  );
+  useEffect(() => {
+    if (!all) return;
+    const previous = before.current;
+    before.current = all;
+    if (previous) setFilter((current) => filterAfterChange(previous, all, current));
+  }, [all]);
 
-  const addHolding = useCallback(() => {
-    router.push("/holdings/new");
-  }, [router]);
+  // Someone who has been removed can't be chosen, and has no chip to undo it with.
+  const owner = members?.find((member) => member.id === chosen.memberId);
+  const filter = useMemo<ListFilter>(
+    () => ({ memberId: owner?.id ?? null, search: chosen.search }),
+    [owner?.id, chosen.search],
+  );
+  const rows = useMemo(() => (all ? visibleRows(all, filter) : []), [all, filter]);
 
   const summary = useMemo(() => {
-    if (!rows || !members || rate === undefined || !deductions) return "";
+    if (!members || rate === undefined || !deductions) return "";
     const total = showHoldingsTotal(rows, rate) ? holdingsTotalPaise(rows, members, rate, deductions) : null;
     return holdingsSummaryLine(rows.length, total);
   }, [rows, members, rate, deductions]);
 
-  if (rows === undefined || allRows === undefined || members === undefined || rate === undefined || deductions === undefined) {
+  if (!all || !sold || !members || rate === undefined || !deductions) {
     return <Screen edges={TAB_EDGES} scroll={false}>{null}</Screen>;
   }
 
-  const noneAtAll = allRows.length === 0;
-  const nothingHeld = !noneAtAll && rows.length === 0 && !filtersAreActive(filter);
-  const noMatch = !noneAtAll && rows.length === 0 && filtersAreActive(filter);
-  const badge = activeFilterCount(filter);
-
-  function clearFilters() {
-    setFilter(DEFAULT_FILTER);
-    setDraft(DEFAULT_FILTER);
-  }
-
-  function showSold() {
-    const next = { ...DEFAULT_FILTER, status: "sold" as const };
-    setFilter(next);
-    setDraft(next);
-  }
-
-  function openFilter() {
-    setDraft(filter);
-    setSheetOpen(true);
-  }
+  const nothingHeld = all.length === 0;
+  const searching = filter.search.trim() !== "";
 
   return (
     <Screen edges={TAB_EDGES} scroll={false}>
       <FlatList
-        data={noneAtAll || noMatch || nothingHeld ? [] : rows}
+        data={rows}
         keyExtractor={(item) => item.holding.id}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -117,76 +70,86 @@ export function HoldingsScreen({ memberId, kind, status, onParamsConsumed }: Hol
                 <Txt variant="displaySmall" accessibilityRole="header">
                   Holdings
                 </Txt>
-                {noneAtAll ? null : (
+                {nothingHeld ? null : (
                   <Txt variant="small" color="textMuted" tabular>
                     {summary}
                   </Txt>
                 )}
               </View>
-              {noneAtAll ? null : <Button title="Add holding" icon="plus" onPress={addHolding} variant="primary" />}
+              {nothingHeld ? null : <Button title="Add holding" icon="plus" onPress={addHolding} variant="primary" />}
             </View>
-            {noneAtAll ? null : (
-              <View style={styles.search}>
-                <View style={styles.searchField}>
-                  <TextField
-                    label="Search by name"
-                    labelHidden
-                    icon="search"
-                    placeholder="Search by name"
-                    value={filter.search}
-                    onChangeText={(search) => setFilter((current) => ({ ...current, search }))}
-                    autoCorrect={false}
-                    autoCapitalize="none"
-                    returnKeyType="search"
-                  />
-                </View>
-                <View>
-                  <Button
-                    title="Filter"
-                    icon="filter"
-                    onPress={openFilter}
-                    accessibilityLabel={badge > 0 ? `Filter, ${badge} active` : undefined}
-                  />
-                  {badge > 0 ? (
-                    <View style={styles.badge} pointerEvents="none" importantForAccessibility="no-hide-descendants">
-                      <Badge text={String(badge)} />
-                    </View>
-                  ) : null}
-                </View>
-              </View>
-            )}
+            {!nothingHeld && members.length > 1 ? (
+              <ChipGroup
+                scroll
+                label="Whose"
+                value={filter.memberId ?? ""}
+                // A search for one person's piece means nothing for the next.
+                onChange={(id) => setFilter({ memberId: id === "" ? null : id, search: "" })}
+                options={[
+                  { value: "", label: "Everyone" },
+                  ...members.map((member) => ({
+                    value: member.id,
+                    label: member.name,
+                    dot: memberColor(member.index),
+                  })),
+                ]}
+              />
+            ) : null}
+            {showsSearch(all, filter) ? (
+              <TextField
+                label="Search by name"
+                labelHidden
+                icon="search"
+                placeholder="Search by name"
+                value={filter.search}
+                onChangeText={(search) => setFilter((current) => ({ ...current, search }))}
+                autoCorrect={false}
+                autoCapitalize="none"
+                returnKeyType="search"
+              />
+            ) : null}
           </View>
         }
         ListEmptyComponent={
-          noneAtAll ? (
-            <View style={styles.empty}>
-              <EmptyState title="No holdings yet" />
-              <Button title="Add holding" onPress={addHolding} variant="primary" />
-            </View>
-          ) : nothingHeld ? (
-            <View style={styles.empty}>
-              <EmptyState title="Nothing held now" />
-              <Button title="Show sold holdings" onPress={showSold} />
-            </View>
-          ) : noMatch ? (
-            <View style={styles.empty}>
-              <EmptyState title="No holdings match" />
-              <Button title="Clear filters" onPress={clearFilters} />
-            </View>
+          searching ? (
+            <EmptyState title="No piece has that name" />
+          ) : owner && !nothingHeld ? (
+            <EmptyState title={`${owner.name} has nothing here yet`} />
+          ) : (
+            <EmptyState title="Nothing added yet" action={{ title: "Add your first piece", onPress: addHolding }} />
+          )
+        }
+        ListFooterComponent={
+          sold.length > 0 ? (
+            <Row plain label={`Sold (${sold.length})`} onPress={() => open("/holdings/sold")} />
           ) : undefined
         }
         contentContainerStyle={styles.list}
       />
-      <FilterSheet
-        visible={sheetOpen}
-        draft={draft}
-        onDraft={setDraft}
-        onClear={() => setDraft({ ...DEFAULT_FILTER, search: draft.search })}
-        onShow={() => {
-          setFilter({ ...draft, search: filter.search });
-          setSheetOpen(false);
-        }}
-        onClose={() => setSheetOpen(false)}
+    </Screen>
+  );
+}
+
+/** Everything sold, whoever owned it. The native header covers the top. */
+export function SoldScreen() {
+  const rows = useHoldings("sold");
+  const goBack = useCallback(() => close("/holdings"), []);
+
+  if (!rows) return <Screen edges={SOLD_EDGES} scroll={false}>{null}</Screen>;
+
+  return (
+    <Screen edges={SOLD_EDGES} scroll={false}>
+      <FlatList
+        data={rows}
+        keyExtractor={(item) => item.holding.id}
+        renderItem={({ item }) => <HoldingListRow row={item} onPress={openHolding} />}
+        ListHeaderComponent={
+          <Txt variant="title" accessibilityRole="header">
+            Sold
+          </Txt>
+        }
+        ListEmptyComponent={<EmptyState title="Nothing sold" action={{ title: "Back to holdings", onPress: goBack }} />}
+        contentContainerStyle={styles.list}
       />
     </Screen>
   );
@@ -197,8 +160,4 @@ const styles = StyleSheet.create({
   header: { paddingTop: space[4], gap: space[4], marginBottom: space[2] },
   pageHead: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: space[3] },
   titles: { flexShrink: 1, gap: space[1] },
-  search: { flexDirection: "row", alignItems: "center", gap: space[2] },
-  searchField: { flex: 1 },
-  badge: { position: "absolute", top: -8, right: 0 },
-  empty: { alignItems: "center", gap: space[3] },
 });

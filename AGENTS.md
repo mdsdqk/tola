@@ -16,13 +16,13 @@ docs/src/content/docs/app   Screen, style and format rules
 
 ## Rules
 
-- Money is integer paise (`...Paise`), weight is integer milligrams (`...Mg`), percentages are basis points (`...Bps`). Never use floating point for either. Round once, at the last step.
+- Money is integer paise (`...Paise`), weight is integer milligrams (`...Mg`), percentages are basis points (`...Bps`). Never use floating point for either. Round once, at the last step. The one exception is solving XIRR, inside `returns.ts`, which can't be done in whole numbers.
 - `packages/core` has no I/O, no clock and no dependencies. Today's date and the current time are arguments.
 - Screens contain no SQL and no arithmetic on money or weight. They call `src/data` and `@tola/core`.
 - All writes go through `write()` in `apps/mobile/src/data/write.ts`.
 - Rows are never deleted. Set `deleted_at`, and filter on it in `queries.ts`.
 - Users never type a gold rate. Never call the rate an IBJA rate.
-- Labels are plain and formal: "Market value", "Buyback value", "Breakdown". Gains always carry a sign.
+- Labels use everyday words: "Paid", "Returns", "Originally paid". No "pure gold", "unrealised gain", "market value" or "buyback value" on screen. XIRR is the one exception, with an i button. Gains always carry a sign, an arrow or a word. The agreed wording is in `docs/src/content/docs/app/screens.md`.
 - Colours, sizes and fonts come from `src/theme`. No hex values in screens.
 - Anything you tap is at least 48 dp high. Icon-only buttons have an `accessibilityLabel`.
 - No holdings, names or values in logs or analytics.

@@ -31,6 +31,14 @@ export type {
 
 export { parseDecimal } from "./parse";
 export { divRoundHalfUp, rateForFineness, valueHolding } from "./valuation";
+export { cardsFor } from "./cards";
+export type { Card, CardPiece, CardsInput, SeenCards } from "./cards";
+export { costOf, priceOn } from "./prices";
+export type { Cost, NoPriceReason, PastPrice, PricedPiece, PriceHistory } from "./prices";
+export { returns } from "./returns";
+export type { Returns, ReturnsPiece } from "./returns";
+export { valueOverTime } from "./timeline";
+export type { Timeline, TimelinePiece, TimelinePoint, TimelineRange } from "./timeline";
 export { summarize } from "./summary";
 export type { SummaryHolding } from "./summary";
 export {

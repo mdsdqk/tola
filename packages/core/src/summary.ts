@@ -18,7 +18,7 @@ function emptyGroup(): SummaryGroup {
   return {
     holdingsCount: 0,
     unvaluedCount: 0,
-    pureGoldMg: 0,
+    netWeightMg: 0,
     marketValuePaise: 0,
     buybackValuePaise: 0,
     costBasisPaise: 0,
@@ -26,10 +26,10 @@ function emptyGroup(): SummaryGroup {
   };
 }
 
-function addToGroup(group: SummaryGroup, valuation: Valuation): void {
+function addToGroup(group: SummaryGroup, holding: SummaryHolding, valuation: Valuation): void {
   group.holdingsCount += 1;
   if (valuation.marketValuePaise === null) group.unvaluedCount += 1;
-  if (valuation.pureGoldMg !== null) group.pureGoldMg += valuation.pureGoldMg;
+  group.netWeightMg += holding.netWeightMg ?? 0;
   if (valuation.marketValuePaise !== null) {
     group.marketValuePaise += valuation.marketValuePaise;
   }
@@ -65,12 +65,12 @@ export function summarize(
   }));
 
   const totals = emptyGroup();
-  for (const item of valued) addToGroup(totals, item.valuation);
+  for (const item of valued) addToGroup(totals, item.holding, item.valuation);
 
   const byMember = members.map((member) => {
     const group = emptyGroup();
     for (const item of valued) {
-      if (item.holding.memberId === member.id) addToGroup(group, item.valuation);
+      if (item.holding.memberId === member.id) addToGroup(group, item.holding, item.valuation);
     }
     return {
       memberId: member.id,
@@ -90,7 +90,7 @@ export function summarize(
       group = emptyGroup();
       kindMap.set(item.holding.kind, group);
     }
-    addToGroup(group, item.valuation);
+    addToGroup(group, item.holding, item.valuation);
   }
   const byKind = [...kindMap.entries()].map(([kind, group]) => ({ kind, ...group }));
   byKind.sort((a, b) =>
@@ -99,7 +99,7 @@ export function summarize(
 
   const finenessMap = new Map<
     Fineness,
-    { netWeightMg: number; pureGoldMg: number; marketValuePaise: number | null }
+    { netWeightMg: number; marketValuePaise: number | null }
   >();
   for (const item of valued) {
     if (item.holding.kind === "manual") continue;
@@ -110,13 +110,11 @@ export function summarize(
     if (!group) {
       group = {
         netWeightMg: 0,
-        pureGoldMg: 0,
         marketValuePaise: rate === null ? null : 0,
       };
       finenessMap.set(fineness, group);
     }
     group.netWeightMg += netWeightMg;
-    if (item.valuation.pureGoldMg !== null) group.pureGoldMg += item.valuation.pureGoldMg;
     if (group.marketValuePaise !== null && item.valuation.marketValuePaise !== null) {
       group.marketValuePaise += item.valuation.marketValuePaise;
     }
@@ -126,7 +124,6 @@ export function summarize(
       fineness,
       karat: karatLabel(fineness),
       netWeightMg: group.netWeightMg,
-      pureGoldMg: group.pureGoldMg,
       marketValuePaise: group.marketValuePaise,
     }))
     .sort((a, b) => b.fineness - a.fineness);

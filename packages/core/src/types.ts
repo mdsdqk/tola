@@ -89,7 +89,6 @@ export type ValuationInput = Pick<
 
 export interface Valuation {
   rateAsOf: string | null;
-  pureGoldMg: number | null;
   marketValuePaise: number | null;
   buybackValuePaise: number | null;
   costBasisPaise: number | null;
@@ -101,7 +100,8 @@ export interface Valuation {
 export interface SummaryGroup {
   holdingsCount: number;
   unvaluedCount: number;
-  pureGoldMg: number;
+  /** Total weight, whatever the purity. */
+  netWeightMg: number;
   marketValuePaise: number;
   buybackValuePaise: number;
   costBasisPaise: number;
@@ -112,7 +112,6 @@ export interface FinenessGroup {
   fineness: Fineness;
   karat: string;
   netWeightMg: number;
-  pureGoldMg: number;
   marketValuePaise: number | null;
 }
 

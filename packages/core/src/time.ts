@@ -41,6 +41,34 @@ export function isRealDate(text: string): boolean {
   return utcFromDate(text) !== null;
 }
 
+/** A day, or only its month or year: "2012-02-14", "2012-02" or "2012". */
+export function isPartialDate(text: string): boolean {
+  if (/^\d{4}$/.test(text)) return true;
+  return isRealDate(/^\d{4}-\d{2}$/.test(text) ? `${text}-01` : text);
+}
+
+/** Compares only the parts given, so this month isn't in the future. */
+export function isAfterDay(partial: string, day: string): boolean {
+  return partial > day.slice(0, partial.length);
+}
+
+/** The day itself, or the middle of its month or year. Never later than today. */
+export function middleOf(partial: string, today: string): string {
+  const day = partial.length === 4 ? `${partial}-07-01` : partial.length === 7 ? `${partial}-15` : partial;
+  return day < today ? day : today;
+}
+
+export function addDays(date: string, days: number): string {
+  const utc = utcFromDate(date);
+  return utc === null ? date : new Date(utc + days * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** 29 February becomes the 28th in a year without one. */
+export function addYears(date: string, years: number): string {
+  const moved = `${padYear(Number(date.slice(0, 4)) + years)}${date.slice(4)}`;
+  return isRealDate(moved) ? moved : `${moved.slice(0, 8)}28`;
+}
+
 export function daysBetween(from: string, to: string): number {
   const a = utcFromDate(from);
   const b = utcFromDate(to);

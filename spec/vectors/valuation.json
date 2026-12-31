@@ -26,7 +26,6 @@
       },
       "expected": {
         "rateAsOf": "2026-12-02T04:00:00.000Z",
-        "pureGoldMg": 9160,
         "marketValuePaise": 9169169,
         "buybackValuePaise": 8252252,
         "costBasisPaise": 8500000,
@@ -61,7 +60,6 @@
       },
       "expected": {
         "rateAsOf": "2026-12-02T04:00:00.000Z",
-        "pureGoldMg": 4995,
         "marketValuePaise": 5000000,
         "buybackValuePaise": 4850000,
         "costBasisPaise": 4800000,
@@ -96,7 +94,6 @@
       },
       "expected": {
         "rateAsOf": "2026-12-02T04:00:00.000Z",
-        "pureGoldMg": 3000,
         "marketValuePaise": 3003003,
         "buybackValuePaise": 2702703,
         "costBasisPaise": null,
@@ -131,7 +128,6 @@
       },
       "expected": {
         "rateAsOf": null,
-        "pureGoldMg": null,
         "marketValuePaise": 2500000,
         "buybackValuePaise": 2500000,
         "costBasisPaise": 2000000,
@@ -166,7 +162,6 @@
       },
       "expected": {
         "rateAsOf": "2026-12-02T04:00:00.000Z",
-        "pureGoldMg": 750,
         "marketValuePaise": 750751,
         "buybackValuePaise": 675676,
         "costBasisPaise": null,
@@ -201,7 +196,6 @@
       },
       "expected": {
         "rateAsOf": "2026-12-02T04:00:00.000Z",
-        "pureGoldMg": 9950,
         "marketValuePaise": 9959960,
         "buybackValuePaise": 9760761,
         "costBasisPaise": null,
@@ -236,7 +230,6 @@
       },
       "expected": {
         "rateAsOf": "2026-12-02T04:00:00.000Z",
-        "pureGoldMg": 500,
         "marketValuePaise": 1,
         "buybackValuePaise": 1,
         "costBasisPaise": null,
@@ -271,7 +264,6 @@
       },
       "expected": {
         "rateAsOf": "2026-12-02T04:00:00.000Z",
-        "pureGoldMg": 99900000,
         "marketValuePaise": 200000000000,
         "buybackValuePaise": 196000000000,
         "costBasisPaise": null,
@@ -303,7 +295,6 @@
       },
       "expected": {
         "rateAsOf": null,
-        "pureGoldMg": 4995,
         "marketValuePaise": null,
         "buybackValuePaise": null,
         "costBasisPaise": 4800000,
@@ -335,7 +326,6 @@
       },
       "expected": {
         "rateAsOf": null,
-        "pureGoldMg": null,
         "marketValuePaise": 2500000,
         "buybackValuePaise": 2500000,
         "costBasisPaise": null,
@@ -370,7 +360,6 @@
       },
       "expected": {
         "rateAsOf": "2026-12-02T04:00:00.000Z",
-        "pureGoldMg": 4995,
         "marketValuePaise": 5000000,
         "buybackValuePaise": 4850000,
         "costBasisPaise": 4800000,
@@ -405,7 +394,6 @@
       },
       "expected": {
         "rateAsOf": "2026-12-02T04:00:00.000Z",
-        "pureGoldMg": 4995,
         "marketValuePaise": 5000000,
         "buybackValuePaise": 4850000,
         "costBasisPaise": null,
@@ -440,7 +428,6 @@
       },
       "expected": {
         "rateAsOf": "2026-12-02T04:00:00.000Z",
-        "pureGoldMg": 916,
         "marketValuePaise": 916917,
         "buybackValuePaise": 825225,
         "costBasisPaise": 900000,
@@ -475,7 +462,6 @@
       },
       "expected": {
         "rateAsOf": "2026-12-02T04:00:00.000Z",
-        "pureGoldMg": 9160,
         "marketValuePaise": 9169169,
         "buybackValuePaise": 8710711,
         "costBasisPaise": null,

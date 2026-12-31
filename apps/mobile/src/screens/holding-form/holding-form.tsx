@@ -25,6 +25,8 @@ import {
 
 import { addHolding, type MemberRow, type StoredRate, updateHolding } from "@/data";
 import { fieldMessage } from "@/lib/messages";
+import { close } from "@/lib/navigate";
+import { OPENING_MS } from "@/lib/once";
 import { LARGE_TEXT, space, useTheme } from "@/theme";
 import {
   ChipGroup,
@@ -45,6 +47,7 @@ import {
   changeKind,
   type FieldKey,
   firstError,
+  GRAMS,
   type FormValues,
   hasMoreValue,
   type InputKey,
@@ -55,6 +58,7 @@ import {
   pickType,
   preview,
   toInput,
+  usable,
   worth,
 } from "./form-values";
 import { MoreDetails } from "./more-details";
@@ -196,6 +200,7 @@ export function HoldingForm({ id, start, members, rate, deductions }: HoldingFor
     if (lock.current) return;
     lock.current = true;
     setSaving(another ? "another" : "save");
+    let stored = false;
     try {
       const input = toInput(values);
       const result = id === undefined ? await addHolding(input) : await updateHolding(id, input);
@@ -213,6 +218,7 @@ export function HoldingForm({ id, start, members, rate, deductions }: HoldingFor
         return;
       }
 
+      stored = true;
       if (!another) {
         setSaved(true);
         return;
@@ -233,8 +239,10 @@ export function HoldingForm({ id, start, members, rate, deductions }: HoldingFor
     } catch {
       Alert.alert("Couldn't save. Try again.");
     } finally {
-      lock.current = false;
       setSaving(null);
+      // A second tap still holds the old values, and would store the same piece again.
+      if (!stored) lock.current = false;
+      else if (another) setTimeout(() => (lock.current = false), OPENING_MS);
     }
   }
 
@@ -281,7 +289,7 @@ export function HoldingForm({ id, start, members, rate, deductions }: HoldingFor
       scrollRef={scroll}
       header={
         <View style={[styles.header, { borderBottomColor: theme.color.frame }]}>
-          <SheetHeader title={editing ? "Edit holding" : "Add holding"} onClose={() => router.back()} />
+          <SheetHeader title={editing ? "Edit holding" : "Add holding"} onClose={() => close()} />
           {added > 0 ? (
             <Txt variant="small" color="textMuted" accessibilityLiveRegion="polite" style={styles.added}>
               {`${added} added`}
@@ -292,7 +300,7 @@ export function HoldingForm({ id, start, members, rate, deductions }: HoldingFor
       footer={
         <SaveBar
           form={formOf(values)}
-          worth={worth(kind, preview(values, rate, deductions))}
+          worth={worth(kind, preview(values, rate, deductions), usable(values.netWeight, GRAMS))}
           editing={editing}
           typing={typing}
           saving={saving}
@@ -414,7 +422,7 @@ export function HoldingForm({ id, start, members, rate, deductions }: HoldingFor
             <TextField
               {...textProps("purchasePricePaise")}
               label="Price"
-              optional={values.acquisition !== "purchase"}
+              optional
               prefix="₹"
               keyboardType="decimal-pad"
               value={values.price}

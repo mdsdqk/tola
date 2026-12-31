@@ -1,8 +1,8 @@
 import { formatGain, formatRupees, formatWeight, isRateStale, rateAge } from "@tola/core";
-import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 
 import type { Dashboard } from "@/data";
+import { open } from "@/lib/navigate";
 import { space } from "@/theme";
 import { Button, Jewel, Notice, Pair, type PairItem, Row, Txt } from "@/ui";
 
@@ -43,15 +43,15 @@ export function Totals({ dashboard, now, message, onRetry }: TotalsProps) {
           </Txt>
         ) : (
           <View accessible style={styles.figures}>
-            <Txt color="jewelLabel">{valued ? "Market value" : "Pure gold"}</Txt>
+            <Txt color="jewelLabel">{valued ? "Market value" : "Total weight"}</Txt>
             <Txt
               variant={valued && totals.marketValuePaise >= CRORE_PAISE ? "displaySmall" : "display"}
               color="jewelText"
             >
-              {valued ? formatRupees(totals.marketValuePaise) : formatWeight(totals.pureGoldMg)}
+              {valued ? formatRupees(totals.marketValuePaise) : formatWeight(totals.netWeightMg)}
             </Txt>
             <Txt color="jewelLabel" style={styles.centre}>
-              {valued ? `${formatWeight(totals.pureGoldMg)} pure gold` : "Value not available yet"}
+              {valued ? formatWeight(totals.netWeightMg) : "Value not available yet"}
             </Txt>
           </View>
         )}
@@ -59,7 +59,7 @@ export function Totals({ dashboard, now, message, onRetry }: TotalsProps) {
 
       {empty ? (
         <View style={styles.add}>
-          <Button title="Add holding" variant="primary" onPress={() => router.push("/holdings/new")} />
+          <Button title="Add holding" variant="primary" onPress={() => open("/holdings/new")} />
         </View>
       ) : valued ? (
         <Pair items={[{ label: "Buyback value", value: formatRupees(totals.buybackValuePaise) }, gainItem(dashboard)]} />
@@ -92,7 +92,7 @@ export function Totals({ dashboard, now, message, onRetry }: TotalsProps) {
               <Txt>{formatRupees(rate.pricePaisePerGram)} per gram</Txt>
             </View>
           }
-          onPress={() => router.push("/rate")}
+          onPress={() => open("/rate")}
         />
       )}
 

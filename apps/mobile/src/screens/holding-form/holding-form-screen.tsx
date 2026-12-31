@@ -1,6 +1,5 @@
-import { router } from "expo-router";
-
 import { useDeductions, useHolding, useLatestRate, useMembers } from "@/data";
+import { close } from "@/lib/navigate";
 import { EmptyState, Screen, SheetHeader } from "@/ui";
 
 import { emptyValues, fromHolding } from "./form-values";
@@ -29,7 +28,7 @@ export function EditHoldingScreen({ id }: { id: string }) {
 
   if (row === null) {
     return (
-      <Screen header={<SheetHeader title="Edit holding" onClose={() => router.back()} />}>
+      <Screen header={<SheetHeader title="Edit holding" onClose={() => close()} />}>
         <EmptyState title="This holding isn't here any more." />
       </Screen>
     );

@@ -82,7 +82,7 @@ export function holdingRowText(row: HoldingRow): HoldingRowText {
       belowTone = "muted";
     }
   } else if (valuation.marketValuePaise === null) {
-    value = valuation.pureGoldMg === null ? null : formatWeight(valuation.pureGoldMg);
+    value = holding.netWeightMg === null ? null : formatWeight(holding.netWeightMg);
   } else {
     value = formatRupees(valuation.marketValuePaise);
     if (holding.purchasePricePaise === null) {
@@ -100,7 +100,7 @@ export function holdingRowText(row: HoldingRow): HoldingRowText {
     if (below === "No cost") spoken.push("no cost");
     else if (below) spoken.push(`realised gain ${spokenRupees(below)}`);
   } else if (valuation.marketValuePaise === null) {
-    if (value) spoken.push(`pure gold ${spokenWeight(value)}`);
+    if (value) spoken.push(`weight ${spokenWeight(value)}`);
   } else {
     if (value) spoken.push(spokenRupees(value));
     if (below === "No cost") spoken.push("no cost");

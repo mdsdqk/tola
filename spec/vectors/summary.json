@@ -83,11 +83,11 @@
         "totals": {
           "holdingsCount": 4,
           "unvaluedCount": 0,
-          "pureGoldMg": 17155,
           "marketValuePaise": 19672172,
           "buybackValuePaise": 18304955,
           "costBasisPaise": 15300000,
-          "unrealizedGainPaise": 1369169
+          "unrealizedGainPaise": 1369169,
+          "netWeightMg": 19000
         },
         "byMember": [
           {
@@ -96,11 +96,11 @@
             "relation": "self",
             "holdingsCount": 3,
             "unvaluedCount": 0,
-            "pureGoldMg": 12160,
             "marketValuePaise": 14672172,
             "buybackValuePaise": 13454955,
             "costBasisPaise": 10500000,
-            "unrealizedGainPaise": 1169169
+            "unrealizedGainPaise": 1169169,
+            "netWeightMg": 14000
           },
           {
             "memberId": "ravi",
@@ -108,11 +108,11 @@
             "relation": "spouse",
             "holdingsCount": 1,
             "unvaluedCount": 0,
-            "pureGoldMg": 4995,
             "marketValuePaise": 5000000,
             "buybackValuePaise": 4850000,
             "costBasisPaise": 4800000,
-            "unrealizedGainPaise": 200000
+            "unrealizedGainPaise": 200000,
+            "netWeightMg": 5000
           }
         ],
         "byKind": [
@@ -120,31 +120,31 @@
             "kind": "jewellery",
             "holdingsCount": 2,
             "unvaluedCount": 0,
-            "pureGoldMg": 12160,
             "marketValuePaise": 12172172,
             "buybackValuePaise": 10954955,
             "costBasisPaise": 8500000,
-            "unrealizedGainPaise": 669169
+            "unrealizedGainPaise": 669169,
+            "netWeightMg": 14000
           },
           {
             "kind": "coin",
             "holdingsCount": 1,
             "unvaluedCount": 0,
-            "pureGoldMg": 4995,
             "marketValuePaise": 5000000,
             "buybackValuePaise": 4850000,
             "costBasisPaise": 4800000,
-            "unrealizedGainPaise": 200000
+            "unrealizedGainPaise": 200000,
+            "netWeightMg": 5000
           },
           {
             "kind": "manual",
             "holdingsCount": 1,
             "unvaluedCount": 0,
-            "pureGoldMg": 0,
             "marketValuePaise": 2500000,
             "buybackValuePaise": 2500000,
             "costBasisPaise": 2000000,
-            "unrealizedGainPaise": 500000
+            "unrealizedGainPaise": 500000,
+            "netWeightMg": 0
           }
         ],
         "byFineness": [
@@ -152,21 +152,18 @@
             "fineness": 999,
             "karat": "24K",
             "netWeightMg": 5000,
-            "pureGoldMg": 4995,
             "marketValuePaise": 5000000
           },
           {
             "fineness": 916,
             "karat": "22K",
             "netWeightMg": 10000,
-            "pureGoldMg": 9160,
             "marketValuePaise": 9169169
           },
           {
             "fineness": 750,
             "karat": "18K",
             "netWeightMg": 4000,
-            "pureGoldMg": 3000,
             "marketValuePaise": 3003003
           }
         ]
@@ -255,11 +252,11 @@
         "totals": {
           "holdingsCount": 4,
           "unvaluedCount": 0,
-          "pureGoldMg": 17155,
           "marketValuePaise": 19672172,
           "buybackValuePaise": 18913564,
           "costBasisPaise": 15300000,
-          "unrealizedGainPaise": 1369169
+          "unrealizedGainPaise": 1369169,
+          "netWeightMg": 19000
         },
         "byMember": [
           {
@@ -268,11 +265,11 @@
             "relation": "self",
             "holdingsCount": 3,
             "unvaluedCount": 0,
-            "pureGoldMg": 12160,
             "marketValuePaise": 14672172,
             "buybackValuePaise": 14063564,
             "costBasisPaise": 10500000,
-            "unrealizedGainPaise": 1169169
+            "unrealizedGainPaise": 1169169,
+            "netWeightMg": 14000
           },
           {
             "memberId": "ravi",
@@ -280,11 +277,11 @@
             "relation": "spouse",
             "holdingsCount": 1,
             "unvaluedCount": 0,
-            "pureGoldMg": 4995,
             "marketValuePaise": 5000000,
             "buybackValuePaise": 4850000,
             "costBasisPaise": 4800000,
-            "unrealizedGainPaise": 200000
+            "unrealizedGainPaise": 200000,
+            "netWeightMg": 5000
           }
         ],
         "byKind": [
@@ -292,31 +289,31 @@
             "kind": "jewellery",
             "holdingsCount": 2,
             "unvaluedCount": 0,
-            "pureGoldMg": 12160,
             "marketValuePaise": 12172172,
             "buybackValuePaise": 11563564,
             "costBasisPaise": 8500000,
-            "unrealizedGainPaise": 669169
+            "unrealizedGainPaise": 669169,
+            "netWeightMg": 14000
           },
           {
             "kind": "coin",
             "holdingsCount": 1,
             "unvaluedCount": 0,
-            "pureGoldMg": 4995,
             "marketValuePaise": 5000000,
             "buybackValuePaise": 4850000,
             "costBasisPaise": 4800000,
-            "unrealizedGainPaise": 200000
+            "unrealizedGainPaise": 200000,
+            "netWeightMg": 5000
           },
           {
             "kind": "manual",
             "holdingsCount": 1,
             "unvaluedCount": 0,
-            "pureGoldMg": 0,
             "marketValuePaise": 2500000,
             "buybackValuePaise": 2500000,
             "costBasisPaise": 2000000,
-            "unrealizedGainPaise": 500000
+            "unrealizedGainPaise": 500000,
+            "netWeightMg": 0
           }
         ],
         "byFineness": [
@@ -324,21 +321,18 @@
             "fineness": 999,
             "karat": "24K",
             "netWeightMg": 5000,
-            "pureGoldMg": 4995,
             "marketValuePaise": 5000000
           },
           {
             "fineness": 916,
             "karat": "22K",
             "netWeightMg": 10000,
-            "pureGoldMg": 9160,
             "marketValuePaise": 9169169
           },
           {
             "fineness": 750,
             "karat": "18K",
             "netWeightMg": 4000,
-            "pureGoldMg": 3000,
             "marketValuePaise": 3003003
           }
         ]
@@ -374,11 +368,11 @@
         "totals": {
           "holdingsCount": 0,
           "unvaluedCount": 0,
-          "pureGoldMg": 0,
           "marketValuePaise": 0,
           "buybackValuePaise": 0,
           "costBasisPaise": 0,
-          "unrealizedGainPaise": 0
+          "unrealizedGainPaise": 0,
+          "netWeightMg": 0
         },
         "byMember": [
           {
@@ -387,11 +381,11 @@
             "relation": "self",
             "holdingsCount": 0,
             "unvaluedCount": 0,
-            "pureGoldMg": 0,
             "marketValuePaise": 0,
             "buybackValuePaise": 0,
             "costBasisPaise": 0,
-            "unrealizedGainPaise": 0
+            "unrealizedGainPaise": 0,
+            "netWeightMg": 0
           },
           {
             "memberId": "ravi",
@@ -399,11 +393,11 @@
             "relation": "spouse",
             "holdingsCount": 0,
             "unvaluedCount": 0,
-            "pureGoldMg": 0,
             "marketValuePaise": 0,
             "buybackValuePaise": 0,
             "costBasisPaise": 0,
-            "unrealizedGainPaise": 0
+            "unrealizedGainPaise": 0,
+            "netWeightMg": 0
           }
         ],
         "byKind": [],
@@ -490,11 +484,11 @@
         "totals": {
           "holdingsCount": 4,
           "unvaluedCount": 3,
-          "pureGoldMg": 17155,
           "marketValuePaise": 2500000,
           "buybackValuePaise": 2500000,
           "costBasisPaise": 15300000,
-          "unrealizedGainPaise": 500000
+          "unrealizedGainPaise": 500000,
+          "netWeightMg": 19000
         },
         "byMember": [
           {
@@ -503,11 +497,11 @@
             "relation": "self",
             "holdingsCount": 3,
             "unvaluedCount": 2,
-            "pureGoldMg": 12160,
             "marketValuePaise": 2500000,
             "buybackValuePaise": 2500000,
             "costBasisPaise": 10500000,
-            "unrealizedGainPaise": 500000
+            "unrealizedGainPaise": 500000,
+            "netWeightMg": 14000
           },
           {
             "memberId": "ravi",
@@ -515,11 +509,11 @@
             "relation": "spouse",
             "holdingsCount": 1,
             "unvaluedCount": 1,
-            "pureGoldMg": 4995,
             "marketValuePaise": 0,
             "buybackValuePaise": 0,
             "costBasisPaise": 4800000,
-            "unrealizedGainPaise": 0
+            "unrealizedGainPaise": 0,
+            "netWeightMg": 5000
           }
         ],
         "byKind": [
@@ -527,31 +521,31 @@
             "kind": "manual",
             "holdingsCount": 1,
             "unvaluedCount": 0,
-            "pureGoldMg": 0,
             "marketValuePaise": 2500000,
             "buybackValuePaise": 2500000,
             "costBasisPaise": 2000000,
-            "unrealizedGainPaise": 500000
+            "unrealizedGainPaise": 500000,
+            "netWeightMg": 0
           },
           {
             "kind": "coin",
             "holdingsCount": 1,
             "unvaluedCount": 1,
-            "pureGoldMg": 4995,
             "marketValuePaise": 0,
             "buybackValuePaise": 0,
             "costBasisPaise": 4800000,
-            "unrealizedGainPaise": 0
+            "unrealizedGainPaise": 0,
+            "netWeightMg": 5000
           },
           {
             "kind": "jewellery",
             "holdingsCount": 2,
             "unvaluedCount": 2,
-            "pureGoldMg": 12160,
             "marketValuePaise": 0,
             "buybackValuePaise": 0,
             "costBasisPaise": 8500000,
-            "unrealizedGainPaise": 0
+            "unrealizedGainPaise": 0,
+            "netWeightMg": 14000
           }
         ],
         "byFineness": [
@@ -559,21 +553,18 @@
             "fineness": 999,
             "karat": "24K",
             "netWeightMg": 5000,
-            "pureGoldMg": 4995,
             "marketValuePaise": null
           },
           {
             "fineness": 916,
             "karat": "22K",
             "netWeightMg": 10000,
-            "pureGoldMg": 9160,
             "marketValuePaise": null
           },
           {
             "fineness": 750,
             "karat": "18K",
             "netWeightMg": 4000,
-            "pureGoldMg": 3000,
             "marketValuePaise": null
           }
         ]
@@ -636,11 +627,11 @@
         "totals": {
           "holdingsCount": 2,
           "unvaluedCount": 0,
-          "pureGoldMg": 1998,
           "marketValuePaise": 2000000,
           "buybackValuePaise": 1940000,
           "costBasisPaise": 0,
-          "unrealizedGainPaise": 0
+          "unrealizedGainPaise": 0,
+          "netWeightMg": 2000
         },
         "byMember": [
           {
@@ -649,11 +640,11 @@
             "relation": "self",
             "holdingsCount": 1,
             "unvaluedCount": 0,
-            "pureGoldMg": 999,
             "marketValuePaise": 1000000,
             "buybackValuePaise": 970000,
             "costBasisPaise": 0,
-            "unrealizedGainPaise": 0
+            "unrealizedGainPaise": 0,
+            "netWeightMg": 1000
           },
           {
             "memberId": "ravi",
@@ -661,11 +652,11 @@
             "relation": "spouse",
             "holdingsCount": 1,
             "unvaluedCount": 0,
-            "pureGoldMg": 999,
             "marketValuePaise": 1000000,
             "buybackValuePaise": 970000,
             "costBasisPaise": 0,
-            "unrealizedGainPaise": 0
+            "unrealizedGainPaise": 0,
+            "netWeightMg": 1000
           }
         ],
         "byKind": [
@@ -673,11 +664,11 @@
             "kind": "coin",
             "holdingsCount": 2,
             "unvaluedCount": 0,
-            "pureGoldMg": 1998,
             "marketValuePaise": 2000000,
             "buybackValuePaise": 1940000,
             "costBasisPaise": 0,
-            "unrealizedGainPaise": 0
+            "unrealizedGainPaise": 0,
+            "netWeightMg": 2000
           }
         ],
         "byFineness": [
@@ -685,7 +676,6 @@
             "fineness": 999,
             "karat": "24K",
             "netWeightMg": 2000,
-            "pureGoldMg": 1998,
             "marketValuePaise": 2000000
           }
         ]
@@ -748,11 +738,11 @@
         "totals": {
           "holdingsCount": 1,
           "unvaluedCount": 0,
-          "pureGoldMg": 4995,
           "marketValuePaise": 5000000,
           "buybackValuePaise": 4850000,
           "costBasisPaise": 4800000,
-          "unrealizedGainPaise": 200000
+          "unrealizedGainPaise": 200000,
+          "netWeightMg": 5000
         },
         "byMember": [
           {
@@ -761,11 +751,11 @@
             "relation": "spouse",
             "holdingsCount": 1,
             "unvaluedCount": 0,
-            "pureGoldMg": 4995,
             "marketValuePaise": 5000000,
             "buybackValuePaise": 4850000,
             "costBasisPaise": 4800000,
-            "unrealizedGainPaise": 200000
+            "unrealizedGainPaise": 200000,
+            "netWeightMg": 5000
           },
           {
             "memberId": "asha",
@@ -773,11 +763,11 @@
             "relation": "self",
             "holdingsCount": 0,
             "unvaluedCount": 0,
-            "pureGoldMg": 0,
             "marketValuePaise": 0,
             "buybackValuePaise": 0,
             "costBasisPaise": 0,
-            "unrealizedGainPaise": 0
+            "unrealizedGainPaise": 0,
+            "netWeightMg": 0
           }
         ],
         "byKind": [
@@ -785,11 +775,11 @@
             "kind": "coin",
             "holdingsCount": 1,
             "unvaluedCount": 0,
-            "pureGoldMg": 4995,
             "marketValuePaise": 5000000,
             "buybackValuePaise": 4850000,
             "costBasisPaise": 4800000,
-            "unrealizedGainPaise": 200000
+            "unrealizedGainPaise": 200000,
+            "netWeightMg": 5000
           }
         ],
         "byFineness": [
@@ -797,7 +787,6 @@
             "fineness": 999,
             "karat": "24K",
             "netWeightMg": 5000,
-            "pureGoldMg": 4995,
             "marketValuePaise": 5000000
           }
         ]

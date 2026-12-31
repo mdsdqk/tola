@@ -1,5 +1,5 @@
 import { daysBetween, indiaDate, summarize, valueHolding } from "@tola/core";
-import { and, asc, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull } from "drizzle-orm";
 
 import { DEFAULT_DEDUCTIONS, goldRates, holdings, members, portfolios } from "./schema";
 import type {
@@ -7,7 +7,6 @@ import type {
   Deductions,
   Holding,
   HoldingRow,
-  HoldingsFilter,
   MemberRow,
   StoredRate,
 } from "./types";
@@ -120,18 +119,8 @@ async function holdingRows(db: Db, where: ReturnType<typeof and>): Promise<Holdi
   });
 }
 
-export function listHoldings(db: Db, filter: HoldingsFilter): Promise<HoldingRow[]> {
-  const search = filter.search.trim();
-  const pattern = `%${search.replace(/[\\%_]/g, "\\$&")}%`;
-  return holdingRows(
-    db,
-    and(
-      search ? sql`${holdings.name} like ${pattern} escape '\\'` : undefined,
-      filter.memberId === null ? undefined : eq(holdings.memberId, filter.memberId),
-      filter.kinds.length ? inArray(holdings.kind, filter.kinds) : undefined,
-      filter.status === "all" ? undefined : eq(holdings.status, filter.status),
-    ),
-  );
+export function listHoldings(db: Db, status: Holding["status"]): Promise<HoldingRow[]> {
+  return holdingRows(db, eq(holdings.status, status));
 }
 
 export async function getHolding(db: Db, id: string): Promise<HoldingRow | null> {

@@ -48,7 +48,6 @@ function jewellery(overrides: Partial<HoldingRow["holding"]> = {}): HoldingRow {
     },
     valuation: {
       rateAsOf: rate.asOf,
-      pureGoldMg: 3000,
       marketValuePaise: 3_003_003,
       buybackValuePaise: 2_702_703,
       costBasisPaise: null,

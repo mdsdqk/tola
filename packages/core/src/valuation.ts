@@ -19,6 +19,17 @@ export function rateForFineness(
   );
 }
 
+/** What the metal is worth at a price per gram of 999 gold, rounded once. */
+export function weightValue(
+  piece: Pick<ValuationInput, "netWeightMg" | "fineness">,
+  pricePaisePerGram: number,
+): number {
+  return roundDiv(
+    BigInt(piece.netWeightMg ?? 0) * BigInt(piece.fineness ?? 0) * BigInt(pricePaisePerGram),
+    1000n * 999n,
+  );
+}
+
 export function valueHolding(
   holding: ValuationInput,
   rate: Rate | null,
@@ -31,29 +42,17 @@ export function valueHolding(
       : (holding.makingChargesPaise ?? 0) + (holding.gstPaise ?? 0);
 
   let rateAsOf: string | null = null;
-  let pureGoldMg: number | null = null;
   let marketValuePaise: number | null = null;
   let buybackValuePaise: number | null = null;
 
   if (holding.kind === "manual") {
     marketValuePaise = holding.currentValuePaise;
     buybackValuePaise = holding.currentValuePaise;
-  } else {
-    const mg = holding.netWeightMg ?? 0;
-    const fineness = holding.fineness ?? 0;
-    pureGoldMg = roundDiv(BigInt(mg) * BigInt(fineness), 1000n);
-    if (rate) {
-      rateAsOf = rate.asOf;
-      marketValuePaise = roundDiv(
-        BigInt(mg) * BigInt(fineness) * BigInt(rate.pricePaisePerGram),
-        1000n * 999n,
-      );
-      const bps = deductions[holding.kind];
-      buybackValuePaise = roundDiv(
-        BigInt(marketValuePaise) * BigInt(10000 - bps),
-        10000n,
-      );
-    }
+  } else if (rate) {
+    rateAsOf = rate.asOf;
+    marketValuePaise = weightValue(holding, rate.pricePaisePerGram);
+    const bps = deductions[holding.kind];
+    buybackValuePaise = roundDiv(BigInt(marketValuePaise) * BigInt(10000 - bps), 10000n);
   }
 
   const sold = holding.status === "sold";
@@ -68,7 +67,6 @@ export function valueHolding(
 
   return {
     rateAsOf,
-    pureGoldMg,
     marketValuePaise,
     buybackValuePaise,
     costBasisPaise,

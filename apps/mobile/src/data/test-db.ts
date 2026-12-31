@@ -8,9 +8,9 @@ import { createActions } from "./actions";
 
 export const migrationsFolder = fileURLToPath(new URL("../../drizzle", import.meta.url));
 
-/** A real SQLite database in memory, with the generated migration applied. */
-export async function openTestDb() {
-  const sqlite = new DatabaseSync(":memory:");
+/** A real SQLite database, in memory unless given a file, with the generated migration applied. */
+export async function openTestDb(file = ":memory:") {
+  const sqlite = new DatabaseSync(file);
   sqlite.exec("PRAGMA foreign_keys = ON");
   const db = drizzle(async (query, params, method) => {
     const statement = sqlite.prepare(query);

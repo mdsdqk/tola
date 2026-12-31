@@ -5,6 +5,7 @@ import { Alert, StyleSheet, View } from "react-native";
 
 import { addMember, removeMember, updateMember, useMembers, type MemberRow } from "@/data";
 import { fieldMessage } from "@/lib/messages";
+import { open } from "@/lib/navigate";
 import { space, useTheme } from "@/theme";
 import { Badge, Button, Card, ChipGroup, Dot, Field, Screen, TextField, Txt } from "@/ui";
 
@@ -67,7 +68,7 @@ export function MembersScreen() {
   function askRemove(member: MemberRow) {
     if (member.heldCount + member.soldCount > 0) {
       Alert.alert(stillOwnsMessage(member.name, member.heldCount, member.soldCount), undefined, [
-        { text: "Show holdings", onPress: () => showHoldings(member.id) },
+        { text: "Show holdings", onPress: () => showHoldings(member) },
         { text: "OK" },
       ]);
       return;
@@ -84,11 +85,9 @@ export function MembersScreen() {
     ]);
   }
 
-  function showHoldings(memberId: string) {
-    router.navigate({
-      pathname: "/holdings",
-      params: { memberId, status: "all" },
-    });
+  function showHoldings(member: MemberRow) {
+    if (member.heldCount > 0) router.navigate("/holdings");
+    else open("/holdings/sold");
   }
 
   async function add() {

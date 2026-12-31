@@ -17,10 +17,12 @@ import {
   type Sale,
   type WeightKind,
 } from "./types";
-import { isRealDate } from "./time";
+import { isAfterDay, isPartialDate, isRealDate } from "./time";
 
 const WEIGHT_KINDS: WeightKind[] = ["jewellery", "coin", "bar", "digital", "sgb"];
 const MAX_WEIGHT_MG = 100_000_000;
+/** ₹100 crore. Beyond it the amount is a slip. */
+const MAX_PAISE = 100_000_000_000;
 const HUID_RE = /^[A-Za-z0-9]{6}$/;
 
 function missing(value: unknown): boolean {
@@ -122,6 +124,10 @@ function checkNonNegativePaise(
     add(errors, field, "can't be negative");
     return null;
   }
+  if (n > MAX_PAISE) {
+    add(errors, field, "is too large");
+    return null;
+  }
   return n;
 }
 
@@ -191,9 +197,9 @@ export function validateHolding(
 
   let acquiredOn: string | null = null;
   if (!missing(input.acquiredOn) && input.acquiredOn !== "") {
-    if (typeof input.acquiredOn !== "string" || !isRealDate(input.acquiredOn)) {
+    if (typeof input.acquiredOn !== "string" || !isPartialDate(input.acquiredOn)) {
       add(errors, "acquiredOn", "is invalid");
-    } else if (input.acquiredOn > context.today) {
+    } else if (isAfterDay(input.acquiredOn, context.today)) {
       add(errors, "acquiredOn", "can't be in the future");
     } else {
       acquiredOn = input.acquiredOn;
@@ -208,6 +214,7 @@ export function validateHolding(
     const n = readInteger(input.purchasePricePaise);
     if (n === null) add(errors, "purchasePricePaise", "is invalid");
     else if (n <= 0) add(errors, "purchasePricePaise", "must be greater than 0");
+    else if (n > MAX_PAISE) add(errors, "purchasePricePaise", "is too large");
     else purchasePricePaise = n;
   }
 
@@ -220,7 +227,7 @@ export function validateHolding(
   const gstPaise = checkNonNegativePaise(errors, "gstPaise", input.gstPaise, false);
 
   const chargesGiven = !missing(input.makingChargesPaise) || !missing(input.gstPaise);
-  if (missing(input.purchasePricePaise) && (acquisition === "purchase" || chargesGiven)) {
+  if (missing(input.purchasePricePaise) && chargesGiven) {
     add(errors, "purchasePricePaise", "can't be blank");
   }
 
@@ -348,6 +355,7 @@ export function validateSale(
     const n = readInteger(input.salePricePaise);
     if (n === null) add(errors, "salePricePaise", "is invalid");
     else if (n < 0) add(errors, "salePricePaise", "can't be negative");
+    else if (n > MAX_PAISE) add(errors, "salePricePaise", "is too large");
     else salePricePaise = n;
   }
 

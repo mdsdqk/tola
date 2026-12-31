@@ -37,7 +37,6 @@ test("100 kg bar at Rs 20,000/g needs BigInt", () => {
     { pricePaisePerGram: 2_000_000, asOf: "2026-12-02T04:00:00.000Z" },
     { jewellery: 1000, coin: 300, bar: 200, digital: 300, sgb: 0 },
   );
-  expect(result.pureGoldMg).toBe(99_900_000);
   expect(result.marketValuePaise).toBe(200_000_000_000);
   expect(result.buybackValuePaise).toBe(196_000_000_000);
 });

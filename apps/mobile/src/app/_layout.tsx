@@ -82,6 +82,7 @@ function Routes() {
       <Stack.Protected guard={exists}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="holdings/new" options={{ presentation: "modal" }} />
+        <Stack.Screen name="holdings/sold" options={nativeHeader} />
         <Stack.Screen name="holdings/[id]/index" options={nativeHeader} />
         <Stack.Screen name="holdings/[id]/edit" options={{ presentation: "modal" }} />
         <Stack.Screen name="holdings/[id]/sale" options={sheet} />

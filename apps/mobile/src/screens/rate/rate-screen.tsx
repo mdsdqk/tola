@@ -1,8 +1,8 @@
 import { formatInstant, formatRupees, formatShortDate, indiaDate } from "@tola/core";
-import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 
 import { useLatestRate, useRateHistory } from "@/data";
+import { close } from "@/lib/navigate";
 import { space } from "@/theme";
 import { EmptyState, Notice, Row, Rows, Screen, Section, SHEET_EDGES, SheetHeader, Txt } from "@/ui";
 
@@ -10,11 +10,6 @@ import { RateTable } from "./rate-table";
 import { useRateRefresh } from "./use-rate-refresh";
 
 const DAYS = 30;
-
-function close() {
-  if (router.canGoBack()) router.back();
-  else router.replace("/");
-}
 
 export function RateScreen() {
   const rate = useLatestRate();
@@ -24,7 +19,7 @@ export function RateScreen() {
   if (rate === undefined || history === undefined) return <Screen edges={SHEET_EDGES}>{null}</Screen>;
 
   return (
-    <Screen edges={SHEET_EDGES} header={<SheetHeader title="Gold rate" onClose={close} />}>
+    <Screen edges={SHEET_EDGES} header={<SheetHeader title="Gold rate" onClose={() => close()} />}>
       {rate === null ? (
         <View style={styles.body}>
           <EmptyState

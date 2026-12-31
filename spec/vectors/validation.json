@@ -174,9 +174,6 @@
         "name": [
           "can't be blank"
         ],
-        "purchasePricePaise": [
-          "can't be blank"
-        ],
         "fineness": [
           "can't be blank"
         ],
@@ -469,6 +466,253 @@
       "errors": {
         "jewelleryType": [
           "is invalid"
+        ]
+      }
+    },
+    {
+      "name": "bought, with no price",
+      "input": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "acquisition": "purchase"
+      },
+      "normalized": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "acquisition": "purchase",
+        "acquiredOn": null,
+        "seller": null,
+        "notes": null,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "purchasePricePaise": null,
+        "currentValuePaise": null,
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "grossWeightMg": null,
+        "huid": null,
+        "jewelleryType": null
+      }
+    },
+    {
+      "name": "only the year is known",
+      "input": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "acquisition": "purchase",
+        "acquiredOn": "2012"
+      },
+      "normalized": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "acquisition": "purchase",
+        "acquiredOn": "2012",
+        "seller": null,
+        "notes": null,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "purchasePricePaise": null,
+        "currentValuePaise": null,
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "grossWeightMg": null,
+        "huid": null,
+        "jewelleryType": null
+      }
+    },
+    {
+      "name": "only the month is known",
+      "input": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "acquisition": "purchase",
+        "acquiredOn": "2012-02"
+      },
+      "normalized": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "acquisition": "purchase",
+        "acquiredOn": "2012-02",
+        "seller": null,
+        "notes": null,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "purchasePricePaise": null,
+        "currentValuePaise": null,
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "grossWeightMg": null,
+        "huid": null,
+        "jewelleryType": null
+      }
+    },
+    {
+      "name": "this year isn't in the future",
+      "input": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "acquisition": "purchase",
+        "acquiredOn": "2026"
+      },
+      "normalized": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "acquisition": "purchase",
+        "acquiredOn": "2026",
+        "seller": null,
+        "notes": null,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "purchasePricePaise": null,
+        "currentValuePaise": null,
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "grossWeightMg": null,
+        "huid": null,
+        "jewelleryType": null
+      }
+    },
+    {
+      "name": "this month isn't in the future",
+      "input": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "acquisition": "purchase",
+        "acquiredOn": "2026-12"
+      },
+      "normalized": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "acquisition": "purchase",
+        "acquiredOn": "2026-12",
+        "seller": null,
+        "notes": null,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "purchasePricePaise": null,
+        "currentValuePaise": null,
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "grossWeightMg": null,
+        "huid": null,
+        "jewelleryType": null
+      }
+    },
+    {
+      "name": "next month",
+      "input": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "acquisition": "purchase",
+        "acquiredOn": "2027-01"
+      },
+      "errors": {
+        "acquiredOn": [
+          "can't be in the future"
+        ]
+      }
+    },
+    {
+      "name": "next year",
+      "input": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "acquisition": "purchase",
+        "acquiredOn": "2027"
+      },
+      "errors": {
+        "acquiredOn": [
+          "can't be in the future"
+        ]
+      }
+    },
+    {
+      "name": "a month that doesn't exist",
+      "input": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "acquisition": "purchase",
+        "acquiredOn": "2012-13"
+      },
+      "errors": {
+        "acquiredOn": [
+          "is invalid"
+        ]
+      }
+    },
+    {
+      "name": "the highest price",
+      "input": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "acquisition": "purchase",
+        "purchasePricePaise": 100000000000
+      },
+      "normalized": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "acquisition": "purchase",
+        "acquiredOn": null,
+        "seller": null,
+        "notes": null,
+        "makingChargesPaise": null,
+        "gstPaise": null,
+        "purchasePricePaise": 100000000000,
+        "currentValuePaise": null,
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "grossWeightMg": null,
+        "huid": null,
+        "jewelleryType": null
+      }
+    },
+    {
+      "name": "over ₹100 crore",
+      "input": {
+        "memberId": "asha",
+        "kind": "jewellery",
+        "name": "Ring",
+        "fineness": 916,
+        "netWeightMg": 4000,
+        "acquisition": "purchase",
+        "purchasePricePaise": 100000000001
+      },
+      "errors": {
+        "purchasePricePaise": [
+          "is too large"
         ]
       }
     }

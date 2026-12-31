@@ -1,8 +1,9 @@
-import { router, useFocusEffect } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { useCallback } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useDashboard } from "@/data";
+import { open } from "@/lib/navigate";
 import { space } from "@/theme";
 import { Button, Screen, Txt } from "@/ui";
 
@@ -35,7 +36,7 @@ export function DashboardScreen() {
           <Txt variant="title" accessibilityRole="header" style={styles.brand}>
             Tola
           </Txt>
-          {empty ? null : <Button title="Add holding" icon="plus" onPress={() => router.push("/holdings/new")} />}
+          {empty ? null : <Button title="Add holding" icon="plus" onPress={() => open("/holdings/new")} />}
         </View>
         <Totals dashboard={dashboard} now={now} message={message} onRetry={refresh} />
         {!empty && totals.unvaluedCount === 0 ? (

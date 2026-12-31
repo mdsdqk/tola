@@ -1,0 +1,1170 @@
+{
+  "today": "2026-12-31",
+  "history": {
+    "months": {
+      "2012-04": 280000,
+      "2012-05": 285000,
+      "2012-06": 290000,
+      "2020-01": 400000,
+      "2020-02": 410000,
+      "2025-12": 1300000,
+      "2026-03": 1450000,
+      "2026-04": 1499273
+    },
+    "financialYears": {
+      "1976": 5400,
+      "2010": 191000,
+      "2011": 256000
+    }
+  },
+  "prices": [
+    {
+      "name": "no date",
+      "date": null,
+      "expected": {
+        "pricePaisePerGram": null,
+        "reason": "undated"
+      }
+    },
+    {
+      "name": "a month in the table",
+      "date": "2012-04",
+      "expected": {
+        "pricePaisePerGram": 280000
+      }
+    },
+    {
+      "name": "a day uses its month",
+      "date": "2012-05-31",
+      "expected": {
+        "pricePaisePerGram": 285000
+      }
+    },
+    {
+      "name": "first month of the table",
+      "date": "1976-04",
+      "expected": {
+        "pricePaisePerGram": 5400
+      }
+    },
+    {
+      "name": "the month before it",
+      "date": "1976-03",
+      "expected": {
+        "pricePaisePerGram": null,
+        "reason": "tooEarly"
+      }
+    },
+    {
+      "name": "the year it starts in",
+      "date": "1976",
+      "expected": {
+        "pricePaisePerGram": 5400
+      }
+    },
+    {
+      "name": "a year before it",
+      "date": "1975",
+      "expected": {
+        "pricePaisePerGram": null,
+        "reason": "tooEarly"
+      }
+    },
+    {
+      "name": "January falls in the year before",
+      "date": "2012-01",
+      "expected": {
+        "pricePaisePerGram": 256000
+      }
+    },
+    {
+      "name": "a year averages its months",
+      "date": "2012",
+      "expected": {
+        "pricePaisePerGram": 270500
+      }
+    },
+    {
+      "name": "a year with one month known",
+      "date": "2025",
+      "expected": {
+        "pricePaisePerGram": 1300000
+      }
+    },
+    {
+      "name": "last month of the table",
+      "date": "2026-04-30",
+      "expected": {
+        "pricePaisePerGram": 1499273
+      }
+    },
+    {
+      "name": "the month after it",
+      "date": "2026-05",
+      "expected": {
+        "pricePaisePerGram": null,
+        "reason": "missing"
+      }
+    },
+    {
+      "name": "a gap",
+      "date": "2015-06-01",
+      "expected": {
+        "pricePaisePerGram": null,
+        "reason": "missing"
+      }
+    }
+  ],
+  "returns": [
+    {
+      "name": "nothing",
+      "pieces": [],
+      "ratePaisePerGram": 1236826,
+      "expected": {
+        "pricedCount": 0,
+        "estimatedCount": 0,
+        "unpricedCount": 0,
+        "paidPaise": 0,
+        "returnsPaise": null,
+        "returnsBps": null,
+        "xirrBps": null,
+        "giftsPaise": 0,
+        "received": {
+          "count": 0,
+          "thenPaise": 0,
+          "nowPaise": 0
+        }
+      }
+    },
+    {
+      "name": "bought, gift and inherited",
+      "pieces": [
+        {
+          "id": "a",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 24000,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2012-04",
+          "purchasePricePaise": 7850000,
+          "status": "held"
+        },
+        {
+          "id": "b",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 16500,
+          "currentValuePaise": null,
+          "acquisition": "inheritance",
+          "acquiredOn": "2012",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "c",
+          "kind": "jewellery",
+          "fineness": 750,
+          "netWeightMg": 4000,
+          "currentValuePaise": null,
+          "acquisition": "gift",
+          "acquiredOn": null,
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "d",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 6000,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2010",
+          "purchasePricePaise": null,
+          "status": "held"
+        }
+      ],
+      "ratePaisePerGram": 1236826,
+      "expected": {
+        "pricedCount": 2,
+        "estimatedCount": 1,
+        "unpricedCount": 0,
+        "paidPaise": 8900787,
+        "returnsPaise": 25121213,
+        "returnsBps": 28224,
+        "xirrBps": 939,
+        "giftsPaise": 22426292,
+        "received": {
+          "count": 1,
+          "thenPaise": 4092429,
+          "nowPaise": 18712100
+        }
+      }
+    },
+    {
+      "name": "gifts only, with no dates",
+      "pieces": [
+        {
+          "id": "a",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 16500,
+          "currentValuePaise": null,
+          "acquisition": "inheritance",
+          "acquiredOn": null,
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "b",
+          "kind": "jewellery",
+          "fineness": 750,
+          "netWeightMg": 4000,
+          "currentValuePaise": null,
+          "acquisition": "gift",
+          "acquiredOn": null,
+          "purchasePricePaise": null,
+          "status": "held"
+        }
+      ],
+      "ratePaisePerGram": 1236826,
+      "expected": {
+        "pricedCount": 0,
+        "estimatedCount": 0,
+        "unpricedCount": 0,
+        "paidPaise": 0,
+        "returnsPaise": null,
+        "returnsBps": null,
+        "xirrBps": null,
+        "giftsPaise": 22426292,
+        "received": {
+          "count": 0,
+          "thenPaise": 0,
+          "nowPaise": 0
+        }
+      }
+    },
+    {
+      "name": "gifts only, with dates",
+      "pieces": [
+        {
+          "id": "a",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 16500,
+          "currentValuePaise": null,
+          "acquisition": "inheritance",
+          "acquiredOn": "2011-06",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "b",
+          "kind": "jewellery",
+          "fineness": 750,
+          "netWeightMg": 4000,
+          "currentValuePaise": null,
+          "acquisition": "gift",
+          "acquiredOn": "2012-04",
+          "purchasePricePaise": null,
+          "status": "held"
+        }
+      ],
+      "ratePaisePerGram": 1236826,
+      "expected": {
+        "pricedCount": 0,
+        "estimatedCount": 0,
+        "unpricedCount": 0,
+        "paidPaise": 0,
+        "returnsPaise": null,
+        "returnsBps": null,
+        "xirrBps": null,
+        "giftsPaise": 22426292,
+        "received": {
+          "count": 2,
+          "thenPaise": 4713898,
+          "nowPaise": 22426292
+        }
+      }
+    },
+    {
+      "name": "bought with a price and no date",
+      "pieces": [
+        {
+          "id": "a",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 10000,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": null,
+          "purchasePricePaise": 5000000,
+          "status": "held"
+        }
+      ],
+      "ratePaisePerGram": 1236826,
+      "expected": {
+        "pricedCount": 1,
+        "estimatedCount": 0,
+        "unpricedCount": 0,
+        "paidPaise": 5000000,
+        "returnsPaise": 6340667,
+        "returnsBps": 12681,
+        "xirrBps": null,
+        "giftsPaise": 0,
+        "received": {
+          "count": 0,
+          "thenPaise": 0,
+          "nowPaise": 0
+        }
+      }
+    },
+    {
+      "name": "bought with no price and no date",
+      "pieces": [
+        {
+          "id": "a",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 10000,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": null,
+          "purchasePricePaise": null,
+          "status": "held"
+        }
+      ],
+      "ratePaisePerGram": 1236826,
+      "expected": {
+        "pricedCount": 0,
+        "estimatedCount": 0,
+        "unpricedCount": 1,
+        "paidPaise": 0,
+        "returnsPaise": null,
+        "returnsBps": null,
+        "xirrBps": null,
+        "giftsPaise": 0,
+        "received": {
+          "count": 0,
+          "thenPaise": 0,
+          "nowPaise": 0
+        }
+      }
+    },
+    {
+      "name": "bought before the prices begin",
+      "pieces": [
+        {
+          "id": "a",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 10000,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "1970",
+          "purchasePricePaise": null,
+          "status": "held"
+        }
+      ],
+      "ratePaisePerGram": 1236826,
+      "expected": {
+        "pricedCount": 0,
+        "estimatedCount": 0,
+        "unpricedCount": 1,
+        "paidPaise": 0,
+        "returnsPaise": null,
+        "returnsBps": null,
+        "xirrBps": null,
+        "giftsPaise": 0,
+        "received": {
+          "count": 0,
+          "thenPaise": 0,
+          "nowPaise": 0
+        }
+      }
+    },
+    {
+      "name": "a price fall",
+      "pieces": [
+        {
+          "id": "a",
+          "kind": "coin",
+          "fineness": 999,
+          "netWeightMg": 10000,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2026-04-20",
+          "purchasePricePaise": null,
+          "status": "held"
+        }
+      ],
+      "ratePaisePerGram": 1236826,
+      "expected": {
+        "pricedCount": 1,
+        "estimatedCount": 1,
+        "unpricedCount": 0,
+        "paidPaise": 14992730,
+        "returnsPaise": -2624470,
+        "returnsBps": -1750,
+        "xirrBps": null,
+        "giftsPaise": 0,
+        "received": {
+          "count": 0,
+          "thenPaise": 0,
+          "nowPaise": 0
+        }
+      }
+    },
+    {
+      "name": "a loss after charges",
+      "pieces": [
+        {
+          "id": "a",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 12000,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2025-12-05",
+          "purchasePricePaise": 16500000,
+          "status": "held"
+        }
+      ],
+      "ratePaisePerGram": 1236826,
+      "expected": {
+        "pricedCount": 1,
+        "estimatedCount": 0,
+        "unpricedCount": 0,
+        "paidPaise": 16500000,
+        "returnsPaise": -2891200,
+        "returnsBps": -1752,
+        "xirrBps": -1646,
+        "giftsPaise": 0,
+        "received": {
+          "count": 0,
+          "thenPaise": 0,
+          "nowPaise": 0
+        }
+      }
+    },
+    {
+      "name": "held 364 days",
+      "pieces": [
+        {
+          "id": "a",
+          "kind": "bar",
+          "fineness": 999,
+          "netWeightMg": 10000,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2026-01-01",
+          "purchasePricePaise": 13000000,
+          "status": "held"
+        }
+      ],
+      "ratePaisePerGram": 1236826,
+      "expected": {
+        "pricedCount": 1,
+        "estimatedCount": 0,
+        "unpricedCount": 0,
+        "paidPaise": 13000000,
+        "returnsPaise": -631740,
+        "returnsBps": -486,
+        "xirrBps": null,
+        "giftsPaise": 0,
+        "received": {
+          "count": 0,
+          "thenPaise": 0,
+          "nowPaise": 0
+        }
+      }
+    },
+    {
+      "name": "held 365 days",
+      "pieces": [
+        {
+          "id": "a",
+          "kind": "bar",
+          "fineness": 999,
+          "netWeightMg": 10000,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2025-12-31",
+          "purchasePricePaise": 13000000,
+          "status": "held"
+        }
+      ],
+      "ratePaisePerGram": 1236826,
+      "expected": {
+        "pricedCount": 1,
+        "estimatedCount": 0,
+        "unpricedCount": 0,
+        "paidPaise": 13000000,
+        "returnsPaise": -631740,
+        "returnsBps": -486,
+        "xirrBps": -486,
+        "giftsPaise": 0,
+        "received": {
+          "count": 0,
+          "thenPaise": 0,
+          "nowPaise": 0
+        }
+      }
+    },
+    {
+      "name": "one piece held 11 months",
+      "pieces": [
+        {
+          "id": "a",
+          "kind": "bar",
+          "fineness": 999,
+          "netWeightMg": 10000,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2026-01-31",
+          "purchasePricePaise": 11000000,
+          "status": "held"
+        }
+      ],
+      "ratePaisePerGram": 1236826,
+      "expected": {
+        "pricedCount": 1,
+        "estimatedCount": 0,
+        "unpricedCount": 0,
+        "paidPaise": 11000000,
+        "returnsPaise": 1368260,
+        "returnsBps": 1244,
+        "xirrBps": null,
+        "giftsPaise": 0,
+        "received": {
+          "count": 0,
+          "thenPaise": 0,
+          "nowPaise": 0
+        }
+      }
+    },
+    {
+      "name": "something else counts at its entered value",
+      "pieces": [
+        {
+          "id": "a",
+          "kind": "manual",
+          "fineness": null,
+          "netWeightMg": null,
+          "currentValuePaise": 1800000,
+          "acquisition": "purchase",
+          "acquiredOn": "2020-01-08",
+          "purchasePricePaise": 1000000,
+          "status": "held"
+        },
+        {
+          "id": "b",
+          "kind": "sgb",
+          "fineness": 999,
+          "netWeightMg": 10000,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2020-02-08",
+          "purchasePricePaise": 4180000,
+          "status": "held"
+        }
+      ],
+      "ratePaisePerGram": 1236826,
+      "expected": {
+        "pricedCount": 2,
+        "estimatedCount": 0,
+        "unpricedCount": 0,
+        "paidPaise": 5180000,
+        "returnsPaise": 8988260,
+        "returnsBps": 17352,
+        "xirrBps": 1566,
+        "giftsPaise": 0,
+        "received": {
+          "count": 0,
+          "thenPaise": 0,
+          "nowPaise": 0
+        }
+      }
+    },
+    {
+      "name": "sold pieces are left out",
+      "pieces": [
+        {
+          "id": "a",
+          "kind": "coin",
+          "fineness": 999,
+          "netWeightMg": 10000,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2020-01-08",
+          "purchasePricePaise": 4000000,
+          "status": "held"
+        },
+        {
+          "id": "b",
+          "kind": "coin",
+          "fineness": 999,
+          "netWeightMg": 10000,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2020-01-08",
+          "purchasePricePaise": 4000000,
+          "status": "sold"
+        }
+      ],
+      "ratePaisePerGram": 1236826,
+      "expected": {
+        "pricedCount": 1,
+        "estimatedCount": 0,
+        "unpricedCount": 0,
+        "paidPaise": 4000000,
+        "returnsPaise": 8368260,
+        "returnsBps": 20921,
+        "xirrBps": 1754,
+        "giftsPaise": 0,
+        "received": {
+          "count": 0,
+          "thenPaise": 0,
+          "nowPaise": 0
+        }
+      }
+    },
+    {
+      "name": "41 pieces",
+      "pieces": [
+        {
+          "id": "p0",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 1000,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2025-12-05",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p1",
+          "kind": "jewellery",
+          "fineness": 999,
+          "netWeightMg": 1377,
+          "currentValuePaise": null,
+          "acquisition": "gift",
+          "acquiredOn": "2012",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p2",
+          "kind": "jewellery",
+          "fineness": 750,
+          "netWeightMg": 1754,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2020-01",
+          "purchasePricePaise": 3020014,
+          "status": "held"
+        },
+        {
+          "id": "p3",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 2131,
+          "currentValuePaise": null,
+          "acquisition": "inheritance",
+          "acquiredOn": "2011-02-28",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p4",
+          "kind": "jewellery",
+          "fineness": 999,
+          "netWeightMg": 2508,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2025-12-05",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p5",
+          "kind": "jewellery",
+          "fineness": 750,
+          "netWeightMg": 2885,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": null,
+          "purchasePricePaise": 3050035,
+          "status": "held"
+        },
+        {
+          "id": "p6",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 3262,
+          "currentValuePaise": null,
+          "acquisition": "gift",
+          "acquiredOn": "2012",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p7",
+          "kind": "jewellery",
+          "fineness": 999,
+          "netWeightMg": 3639,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2012",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p8",
+          "kind": "jewellery",
+          "fineness": 750,
+          "netWeightMg": 4016,
+          "currentValuePaise": null,
+          "acquisition": "inheritance",
+          "acquiredOn": "2011-02-28",
+          "purchasePricePaise": 3080056,
+          "status": "held"
+        },
+        {
+          "id": "p9",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 4393,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2025-12-05",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p10",
+          "kind": "jewellery",
+          "fineness": 999,
+          "netWeightMg": 4770,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": null,
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p11",
+          "kind": "jewellery",
+          "fineness": 750,
+          "netWeightMg": 5147,
+          "currentValuePaise": null,
+          "acquisition": "gift",
+          "acquiredOn": "2012",
+          "purchasePricePaise": 3110077,
+          "status": "held"
+        },
+        {
+          "id": "p12",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 5524,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2020-01",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p13",
+          "kind": "jewellery",
+          "fineness": 999,
+          "netWeightMg": 5901,
+          "currentValuePaise": null,
+          "acquisition": "inheritance",
+          "acquiredOn": "2011-02-28",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p14",
+          "kind": "jewellery",
+          "fineness": 750,
+          "netWeightMg": 6278,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2011-02-28",
+          "purchasePricePaise": 3140098,
+          "status": "held"
+        },
+        {
+          "id": "p15",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 6655,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": null,
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p16",
+          "kind": "jewellery",
+          "fineness": 999,
+          "netWeightMg": 7032,
+          "currentValuePaise": null,
+          "acquisition": "gift",
+          "acquiredOn": "2012",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p17",
+          "kind": "jewellery",
+          "fineness": 750,
+          "netWeightMg": 7409,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2020-01",
+          "purchasePricePaise": 3170119,
+          "status": "held"
+        },
+        {
+          "id": "p18",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 7786,
+          "currentValuePaise": null,
+          "acquisition": "inheritance",
+          "acquiredOn": "2011-02-28",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p19",
+          "kind": "jewellery",
+          "fineness": 999,
+          "netWeightMg": 8163,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2025-12-05",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p20",
+          "kind": "jewellery",
+          "fineness": 750,
+          "netWeightMg": 8540,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": null,
+          "purchasePricePaise": 3200140,
+          "status": "held"
+        },
+        {
+          "id": "p21",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 8917,
+          "currentValuePaise": null,
+          "acquisition": "gift",
+          "acquiredOn": null,
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p22",
+          "kind": "jewellery",
+          "fineness": 999,
+          "netWeightMg": 9294,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2020-01",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p23",
+          "kind": "jewellery",
+          "fineness": 750,
+          "netWeightMg": 9671,
+          "currentValuePaise": null,
+          "acquisition": "inheritance",
+          "acquiredOn": "2011-02-28",
+          "purchasePricePaise": 3230161,
+          "status": "held"
+        },
+        {
+          "id": "p24",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 10048,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2025-12-05",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p25",
+          "kind": "jewellery",
+          "fineness": 999,
+          "netWeightMg": 10425,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": null,
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p26",
+          "kind": "jewellery",
+          "fineness": 750,
+          "netWeightMg": 10802,
+          "currentValuePaise": null,
+          "acquisition": "gift",
+          "acquiredOn": "2012",
+          "purchasePricePaise": 3260182,
+          "status": "held"
+        },
+        {
+          "id": "p27",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 11179,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2020-01",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p28",
+          "kind": "jewellery",
+          "fineness": 999,
+          "netWeightMg": 11556,
+          "currentValuePaise": null,
+          "acquisition": "inheritance",
+          "acquiredOn": "2020-01",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p29",
+          "kind": "jewellery",
+          "fineness": 750,
+          "netWeightMg": 11933,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2025-12-05",
+          "purchasePricePaise": 3290203,
+          "status": "held"
+        },
+        {
+          "id": "p30",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 12310,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": null,
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p31",
+          "kind": "jewellery",
+          "fineness": 999,
+          "netWeightMg": 12687,
+          "currentValuePaise": null,
+          "acquisition": "gift",
+          "acquiredOn": "2012",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p32",
+          "kind": "jewellery",
+          "fineness": 750,
+          "netWeightMg": 13064,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2020-01",
+          "purchasePricePaise": 3320224,
+          "status": "held"
+        },
+        {
+          "id": "p33",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 13441,
+          "currentValuePaise": null,
+          "acquisition": "inheritance",
+          "acquiredOn": "2011-02-28",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p34",
+          "kind": "jewellery",
+          "fineness": 999,
+          "netWeightMg": 13818,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2025-12-05",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p35",
+          "kind": "jewellery",
+          "fineness": 750,
+          "netWeightMg": 14195,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2025-12-05",
+          "purchasePricePaise": 3350245,
+          "status": "held"
+        },
+        {
+          "id": "p36",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 14572,
+          "currentValuePaise": null,
+          "acquisition": "gift",
+          "acquiredOn": "2012",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p37",
+          "kind": "jewellery",
+          "fineness": 999,
+          "netWeightMg": 14949,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2020-01",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p38",
+          "kind": "jewellery",
+          "fineness": 750,
+          "netWeightMg": 15326,
+          "currentValuePaise": null,
+          "acquisition": "inheritance",
+          "acquiredOn": "2011-02-28",
+          "purchasePricePaise": 3380266,
+          "status": "held"
+        },
+        {
+          "id": "p39",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 15703,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2025-12-05",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "p40",
+          "kind": "jewellery",
+          "fineness": 999,
+          "netWeightMg": 16080,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": null,
+          "purchasePricePaise": null,
+          "status": "held"
+        }
+      ],
+      "ratePaisePerGram": 1236826,
+      "expected": {
+        "pricedCount": 20,
+        "estimatedCount": 12,
+        "unpricedCount": 5,
+        "paidPaise": 111307833,
+        "returnsPaise": 69065698,
+        "returnsBps": 6205,
+        "xirrBps": 1259,
+        "giftsPaise": 146259676,
+        "received": {
+          "count": 15,
+          "thenPaise": 36030711,
+          "nowPaise": 136147203
+        }
+      }
+    },
+    {
+      "name": "no rate yet",
+      "pieces": [
+        {
+          "id": "a",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 24000,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2012-04",
+          "purchasePricePaise": 7850000,
+          "status": "held"
+        },
+        {
+          "id": "b",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 16500,
+          "currentValuePaise": null,
+          "acquisition": "inheritance",
+          "acquiredOn": "2012",
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "c",
+          "kind": "jewellery",
+          "fineness": 750,
+          "netWeightMg": 4000,
+          "currentValuePaise": null,
+          "acquisition": "gift",
+          "acquiredOn": null,
+          "purchasePricePaise": null,
+          "status": "held"
+        },
+        {
+          "id": "d",
+          "kind": "jewellery",
+          "fineness": 916,
+          "netWeightMg": 6000,
+          "currentValuePaise": null,
+          "acquisition": "purchase",
+          "acquiredOn": "2010",
+          "purchasePricePaise": null,
+          "status": "held"
+        }
+      ],
+      "ratePaisePerGram": null,
+      "expected": {
+        "pricedCount": 2,
+        "estimatedCount": 1,
+        "unpricedCount": 0,
+        "paidPaise": 8900787,
+        "returnsPaise": null,
+        "returnsBps": null,
+        "xirrBps": null,
+        "giftsPaise": null,
+        "received": {
+          "count": 1,
+          "thenPaise": 4092429,
+          "nowPaise": null
+        }
+      }
+    }
+  ]
+}

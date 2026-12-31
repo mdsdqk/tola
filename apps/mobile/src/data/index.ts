@@ -18,11 +18,11 @@ export const usePortfolioExists: DataApi["usePortfolioExists"] = () =>
 export const useMembers: DataApi["useMembers"] = () =>
   useQuery(["members", "holdings"], () => queries.listMembers(getDb()));
 
-export const useHoldings: DataApi["useHoldings"] = (filter) =>
+export const useHoldings: DataApi["useHoldings"] = (status) =>
   useQuery(
     ["holdings", "members", "portfolios", "gold_rates"],
-    () => queries.listHoldings(getDb(), filter),
-    JSON.stringify(filter),
+    () => queries.listHoldings(getDb(), status),
+    status,
   );
 
 export const useHolding: DataApi["useHolding"] = (id) =>

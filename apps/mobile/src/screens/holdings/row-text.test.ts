@@ -57,7 +57,6 @@ function row(partial: {
     },
     valuation: {
       rateAsOf: "2026-12-02T04:00:00.000Z",
-      pureGoldMg: 9160,
       marketValuePaise: 9_169_169,
       buybackValuePaise: 8_252_252,
       costBasisPaise: 8_500_000,
@@ -121,7 +120,7 @@ test("held rows show value and gain, or No cost", () => {
   expect(noCost.belowTone).toBe("muted");
 });
 
-test("with no rate, pure gold replaces the value and nothing sits below", () => {
+test("with no rate, the weight replaces the value and nothing sits below", () => {
   const text = holdingRowText(
     row({
       valuation: {
@@ -129,11 +128,10 @@ test("with no rate, pure gold replaces the value and nothing sits below", () => 
         marketValuePaise: null,
         buybackValuePaise: null,
         gainPaise: null,
-        pureGoldMg: 9160,
       },
     }),
   );
-  expect(text.value).toBe("9.160 g");
+  expect(text.value).toBe("10.000 g");
   expect(text.below).toBeNull();
 });
 

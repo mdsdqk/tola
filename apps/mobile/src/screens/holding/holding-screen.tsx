@@ -1,9 +1,10 @@
 import { formatDate, formatExactRupees, formatGain, formatRupees, formatWeight, indiaDate, KIND_LABEL } from "@tola/core";
-import { router, Stack } from "expo-router";
+import { Stack } from "expo-router";
 import { useRef, useState } from "react";
 import { Alert, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { deleteHolding, type Deductions, type HoldingRow, useDeductions, useHolding } from "@/data";
+import { close, open } from "@/lib/navigate";
 import { space } from "@/theme";
 import {
   Badge,
@@ -26,10 +27,7 @@ import { buybackLabel, detailRows, gainTone, isCrore } from "./holding-text";
 const EDGES = ["right", "bottom", "left"] as const;
 const JEWEL = 260;
 
-function leave() {
-  if (router.canGoBack()) router.back();
-  else router.replace("/holdings");
-}
+const leave = () => close("/holdings");
 
 export function HoldingScreen({ id }: { id: string }) {
   const row = useHolding(id);
@@ -80,7 +78,7 @@ export function HoldingScreen({ id }: { id: string }) {
             <Button
               title="Edit"
               variant="ghost"
-              onPress={() => router.push({ pathname: "/holdings/[id]/edit", params: { id } })}
+              onPress={() => open({ pathname: "/holdings/[id]/edit", params: { id } })}
             />
           ),
         }}
@@ -88,7 +86,7 @@ export function HoldingScreen({ id }: { id: string }) {
       <Details
         row={shown}
         deductions={deductions}
-        onSale={() => router.push({ pathname: "/holdings/[id]/sale", params: { id } })}
+        onSale={() => open({ pathname: "/holdings/[id]/sale", params: { id } })}
         onDelete={() => confirmDelete(shown)}
         deleting={deleting}
       />
@@ -106,8 +104,8 @@ type DetailsProps = {
 
 function Details({ row: { holding, member, valuation }, deductions, deleting, onSale, onDelete }: DetailsProps) {
   const { width } = useWindowDimensions();
-  const { kind, status, purchasePricePaise, soldOn, salePricePaise } = holding;
-  const { marketValuePaise, buybackValuePaise, pureGoldMg, gainPaise, sunkChargesPaise, realizedGainPaise } = valuation;
+  const { kind, status, netWeightMg, purchasePricePaise, soldOn, salePricePaise } = holding;
+  const { marketValuePaise, buybackValuePaise, gainPaise, sunkChargesPaise, realizedGainPaise } = valuation;
   const sold = status === "sold";
 
   const pair: PairItem[] = [];
@@ -160,12 +158,12 @@ function Details({ row: { holding, member, valuation }, deductions, deleting, on
               </Txt>
             ) : null}
           </View>
-        ) : pureGoldMg !== null ? (
+        ) : netWeightMg !== null ? (
           <View accessible style={styles.figure}>
             <Txt variant="small" color="textMuted">
-              Pure gold
+              Weight
             </Txt>
-            <Txt variant="display">{formatWeight(pureGoldMg)}</Txt>
+            <Txt variant="display">{formatWeight(netWeightMg)}</Txt>
             <Txt variant="small" color="textMuted">
               Value not available yet
             </Txt>
@@ -206,7 +204,7 @@ function Details({ row: { holding, member, valuation }, deductions, deleting, on
 
       <Section title="Details">
         <Rows>
-          {detailRows(holding, valuation).map((detail) => (
+          {detailRows(holding).map((detail) => (
             <Row
               key={detail.label}
               label={detail.label}

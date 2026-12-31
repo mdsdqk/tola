@@ -30,7 +30,6 @@ const holding: Holding = {
 
 const valuation: Valuation = {
   rateAsOf: null,
-  pureGoldMg: 9_160,
   marketValuePaise: null,
   buybackValuePaise: null,
   costBasisPaise: 8_500_000,
@@ -41,11 +40,10 @@ const valuation: Valuation = {
 
 describe("detailRows", () => {
   it("lists jewellery, keeping HUID and notes when empty", () => {
-    expect(detailRows(holding, valuation).map((row) => `${row.label}: ${row.value}`)).toEqual([
+    expect(detailRows(holding).map((row) => `${row.label}: ${row.value}`)).toEqual([
       "Purity: 22K (916)",
       "Net weight: 10.000 g",
       "Gross weight: 10.500 g",
-      "Pure gold: 9.160 g",
       "HUID: None",
       "Purchased: 14 Apr 2019",
       "Notes: None",
@@ -63,7 +61,7 @@ describe("detailRows", () => {
       acquiredOn: null,
       seller: "Shop",
     };
-    expect(detailRows(manual, { ...valuation, pureGoldMg: null }).map((row) => row.label)).toEqual([
+    expect(detailRows(manual).map((row) => row.label)).toEqual([
       "Acquired by",
       "Seller",
       "Notes",

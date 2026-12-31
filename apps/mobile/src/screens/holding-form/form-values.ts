@@ -64,7 +64,7 @@ export function typedNumber(text: string, decimals: number): number | null {
   return parseDecimal(text, decimals) ?? Number.NaN;
 }
 
-const GRAMS = 3;
+export const GRAMS = 3;
 const RUPEES = 2;
 
 export function toInput(values: FormValues): HoldingInput {
@@ -122,7 +122,7 @@ export function fromHolding(holding: Holding): FormValues {
 }
 
 /** A number that is safe to value, or null while the text is half typed. */
-function usable(text: string, decimals: number): number | null {
+export function usable(text: string, decimals: number): number | null {
   const value = typedNumber(text, decimals);
   return value !== null && Number.isSafeInteger(value) ? value : null;
 }
@@ -166,12 +166,12 @@ export interface Worth {
 }
 
 /** What the save bar says about a preview. */
-export function worth(kind: Kind, valuation: Valuation | null): Worth {
+export function worth(kind: Kind, valuation: Valuation | null, netWeightMg: number | null): Worth {
   const nothing: Worth = { label: null, note: null, figure: "\u2014" };
   if (!valuation) return nothing;
-  const { marketValuePaise, buybackValuePaise, pureGoldMg } = valuation;
+  const { marketValuePaise, buybackValuePaise } = valuation;
   if (marketValuePaise === null) {
-    return pureGoldMg === null ? nothing : { label: "Pure gold", note: null, figure: formatWeight(pureGoldMg) };
+    return netWeightMg === null ? nothing : { label: "Weight", note: null, figure: formatWeight(netWeightMg) };
   }
   const note =
     kind === "manual" || buybackValuePaise === null ? null : `Buyback ${formatRupees(buybackValuePaise)}`;

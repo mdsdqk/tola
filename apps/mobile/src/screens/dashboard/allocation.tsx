@@ -1,5 +1,4 @@
 import { formatRupees, formatWeight, KIND_GROUP_LABEL } from "@tola/core";
-import { router } from "expo-router";
 import { useState } from "react";
 
 import type { Dashboard } from "@/data";
@@ -23,7 +22,6 @@ interface Part {
   note: string;
   share: number;
   color: string;
-  onPress?: () => void;
 }
 
 function useParts({ summary, members }: Dashboard, by: By): Part[] {
@@ -38,7 +36,6 @@ function useParts({ summary, members }: Dashboard, by: By): Part[] {
         note: plural(group.holdingsCount, "holding"),
         share: group.marketValuePaise,
         color: theme.memberColor(members.find((member) => member.id === group.memberId)?.index ?? 0),
-        onPress: () => router.navigate({ pathname: "/holdings", params: { memberId: group.memberId } }),
       }));
   }
 
@@ -49,7 +46,6 @@ function useParts({ summary, members }: Dashboard, by: By): Part[] {
       note: plural(group.holdingsCount, "holding"),
       share: group.marketValuePaise,
       color: theme.shareColor(position),
-      onPress: () => router.navigate({ pathname: "/holdings", params: { kind: group.kind } }),
     }));
   }
 
@@ -91,7 +87,6 @@ export function Allocation({ dashboard }: { dashboard: Dashboard }) {
             label={part.label}
             note={part.note}
             value={formatRupees(part.share)}
-            onPress={part.onPress}
           />
         ))}
       </Rows>

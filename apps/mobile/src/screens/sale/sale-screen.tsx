@@ -5,6 +5,7 @@ import { Alert, StyleSheet, View } from "react-native";
 
 import { recordSale } from "@/data";
 import { fieldMessage } from "@/lib/messages";
+import { close } from "@/lib/navigate";
 import { space } from "@/theme";
 import { Button, DateField, Screen, SHEET_EDGES, SheetHeader, TextField, Txt } from "@/ui";
 
@@ -46,7 +47,7 @@ export function SaleScreen({ id }: { id: string }) {
   }
 
   return (
-    <Screen edges={SHEET_EDGES} header={<SheetHeader title="Record sale" onClose={() => router.back()} />}>
+    <Screen edges={SHEET_EDGES} header={<SheetHeader title="Record sale" onClose={() => close()} />}>
       <View style={styles.form}>
         <Txt color="textMuted">The holding moves to your sold history and drops out of current totals.</Txt>
         <DateField

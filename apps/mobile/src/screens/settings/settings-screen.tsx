@@ -1,11 +1,11 @@
 import { KIND_GROUP_LABEL, type Errors } from "@tola/core";
 import Constants from "expo-constants";
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { saveDeductions, useDeductions, useMembers } from "@/data";
 import { fieldMessage } from "@/lib/messages";
+import { open } from "@/lib/navigate";
 import { LARGE_TEXT, space } from "@/theme";
 import { Button, Card, Row, Screen, TextField, Txt } from "@/ui";
 
@@ -20,7 +20,6 @@ import {
 const TAB_EDGES = ["top", "right", "left"] as const;
 
 export function SettingsScreen() {
-  const router = useRouter();
   const members = useMembers();
   const deductions = useDeductions();
   const stackFields = useWindowDimensions().fontScale >= LARGE_TEXT;
@@ -74,7 +73,7 @@ export function SettingsScreen() {
         </Txt>
 
         <Card>
-          <Row plain label="Members" value={names} onPress={() => router.push("/settings/members")} />
+          <Row plain label="Members" value={names} onPress={() => open("/settings/members")} />
         </Card>
 
         <Card>

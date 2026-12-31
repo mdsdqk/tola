@@ -1,11 +1,12 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import * as queries from "./queries";
 import { goldRates, holdings, members, portfolios } from "./schema";
-import { coin, setUp } from "./test-db";
-import type { HoldingsFilter } from "./types";
-
-const ALL: HoldingsFilter = { search: "", memberId: null, kinds: [], status: "all" };
+import { coin, openTestDb, setUp } from "./test-db";
 
 async function household() {
   const context = await setUp();
@@ -112,7 +113,7 @@ describe("the summary.json household", () => {
     expect(result.rate?.pricePaisePerGram).toBe(1000000);
     expect(result.members.map((member) => member.heldCount)).toEqual([3, 1]);
 
-    const rows = await queries.listHoldings(db, ALL);
+    const rows = await queries.listHoldings(db, "held");
     expect(rows.map((row) => row.holding.name)).toEqual(["ETF", "Ring", "Coin", "Necklace"]);
     expect(rows[2]?.member).toMatchObject({ name: "Ravi", index: 1 });
     expect(rows[2]?.valuation.marketValuePaise).toBe(5000000);
@@ -237,30 +238,38 @@ describe("holdings", () => {
     const id = await add(context, coin(asha));
     await actions.deleteHolding(id);
     expect(await queries.getHolding(db, id)).toBeNull();
-    expect(await queries.listHoldings(db, ALL)).toEqual([]);
+    expect(await queries.listHoldings(db, "held")).toEqual([]);
     expect((await queries.dashboard(db)).summary.totals.holdingsCount).toBe(0);
     expect(await db.select().from(holdings)).toHaveLength(1);
   });
 
-  it("searches names, treating % and _ as plain characters", async () => {
+  it("lists a sold piece apart from the ones still held", async () => {
     const context = await household();
-    const { db, asha, ravi } = context;
-    for (const name of ["Gold 100% coin", "Gold 1000 coin", "A_B", "AxB", "Back\\slash"]) {
-      await add(context, coin(asha, name));
-    }
-    await add(context, coin(ravi, "Ravi's coin"));
-    const names = async (filter: Partial<HoldingsFilter>) =>
-      (await queries.listHoldings(db, { ...ALL, ...filter })).map((row) => row.holding.name);
+    const { db, actions, asha } = context;
+    const id = await add(context, coin(asha, "Old coin"));
+    await add(context, coin(asha, "Kept coin"));
+    await actions.recordSale(id, { soldOn: "2026-12-01", salePricePaise: 5000000 });
+    const names = async (status: "held" | "sold") =>
+      (await queries.listHoldings(db, status)).map((row) => row.holding.name);
+    expect(await names("held")).toEqual(["Kept coin"]);
+    expect(await names("sold")).toEqual(["Old coin"]);
+  });
 
-    expect(await names({ search: "100%" })).toEqual(["Gold 100% coin"]);
-    expect(await names({ search: "%" })).toEqual(["Gold 100% coin"]);
-    expect(await names({ search: "a_b" })).toEqual(["A_B"]);
-    expect(await names({ search: "\\" })).toEqual(["Back\\slash"]);
-    expect(await names({ search: "GOLD" })).toHaveLength(2);
-    expect(await names({ memberId: ravi })).toEqual(["Ravi's coin"]);
-    expect(await names({ kinds: ["bar"] })).toEqual([]);
-    expect(await names({ kinds: ["bar", "coin"], status: "held" })).toHaveLength(6);
-    expect(await names({ status: "sold" })).toEqual([]);
+  it("keeps a new owner and a delete after the app restarts", async () => {
+    const context = await household();
+    const { db, sqlite, actions, asha, ravi } = context;
+    const moved = await add(context, coin(asha, "Moved"));
+    const gone = await add(context, coin(asha, "Deleted"));
+    expect((await actions.updateHolding(moved, { memberId: ravi })).ok).toBe(true);
+    await actions.deleteHolding(gone);
+
+    const file = join(mkdtempSync(join(tmpdir(), "tola-")), "copy.db");
+    sqlite.exec(`VACUUM INTO '${file.replaceAll("\\", "/")}'`);
+    const again = await openTestDb(file);
+    const rows = await queries.listHoldings(again.db, "held");
+    again.sqlite.close();
+    expect(rows.map((row) => [row.holding.name, row.member.name])).toEqual([["Moved", "Ravi"]]);
+    expect(await queries.listHoldings(db, "held")).toHaveLength(1);
   });
 });
 

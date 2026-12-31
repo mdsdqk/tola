@@ -21,14 +21,6 @@ export interface HoldingRow {
   valuation: Valuation;
 }
 
-export interface HoldingsFilter {
-  search: string;
-  memberId: string | null;
-  /** Empty means every kind. */
-  kinds: Holding["kind"][];
-  status: Holding["status"] | "all";
-}
-
 export interface Dashboard {
   summary: Summary;
   members: MemberRow[];
@@ -52,7 +44,8 @@ export type RefreshOutcome =
 export interface DataApi {
   usePortfolioExists(): boolean | undefined;
   useMembers(): MemberRow[] | undefined;
-  useHoldings(filter: HoldingsFilter): HoldingRow[] | undefined;
+  /** Newest first. */
+  useHoldings(status: Holding["status"]): HoldingRow[] | undefined;
   /** null when it doesn't exist or was deleted. */
   useHolding(id: string): HoldingRow | null | undefined;
   /** null when there has never been a rate. */

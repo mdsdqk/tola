@@ -144,7 +144,10 @@ export function formatPurity(fineness: Fineness): string {
   return `${karatLabel(fineness)} (${fineness})`;
 }
 
+/** Shows only the parts given: "14 Feb 2012", "Feb 2012" or "2012". */
 export function formatDate(isoDate: string): string {
+  const monthOnly = /^(\d{4})-(\d{2})$/.exec(isoDate);
+  if (monthOnly) return `${MONTHS[Number(monthOnly[2]) - 1] ?? ""} ${monthOnly[1]}`.trim();
   const parts = parseYmd(isoDate);
   if (!parts) return isoDate;
   const month = MONTHS[parts.month - 1] ?? "";

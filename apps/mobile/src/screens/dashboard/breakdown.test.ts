@@ -54,7 +54,7 @@ describe("deductionsNote", () => {
 
 describe("purityParts", () => {
   it("puts 999 and 995 together as 24K", () => {
-    const group = { pureGoldMg: 0, netWeightMg: 1000, marketValuePaise: 500 };
+    const group = { netWeightMg: 1000, marketValuePaise: 500 };
     expect(
       purityParts([
         { ...group, fineness: 999, karat: "24K" },

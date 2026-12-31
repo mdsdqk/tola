@@ -28,7 +28,7 @@ const WITHOUT_DATE: Record<Acquisition, string | null> = {
 };
 
 /** The Details rows. Empty ones are left out, except HUID on jewellery and notes. */
-export function detailRows(holding: Holding, valuation: Valuation): Detail[] {
+export function detailRows(holding: Holding): Detail[] {
   const rows: Detail[] = [];
   const add = (label: string, value: string | null) => {
     if (value !== null) rows.push({ label, value });
@@ -42,7 +42,6 @@ export function detailRows(holding: Holding, valuation: Valuation): Detail[] {
     add(kind === "jewellery" ? "Net weight" : kind === "sgb" ? "Units" : "Weight", formatWeight(netWeightMg));
   }
   if (grossWeightMg !== null) add("Gross weight", formatWeight(grossWeightMg));
-  if (valuation.pureGoldMg !== null) add("Pure gold", formatWeight(valuation.pureGoldMg));
   if (kind === "jewellery") expected("HUID", holding.huid);
   if (acquiredOn !== null) add(WITH_DATE[acquisition], formatDate(acquiredOn));
   else add("Acquired by", WITHOUT_DATE[acquisition]);
