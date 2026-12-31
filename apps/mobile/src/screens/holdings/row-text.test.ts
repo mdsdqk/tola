@@ -21,11 +21,11 @@ test("a bought piece shows its return, and says when it's an estimate", () => {
 test("a gift says so, and a piece without a date or price has nothing to compare with", () => {
   expect(text({ acquisition: "gift", purchasePricePaise: null }).below).toBe("Gift");
   expect(text({ acquisition: "inheritance", purchasePricePaise: null }).below).toBe("Inherited");
-  expect(text({ purchasePricePaise: null, acquiredOn: null })).toMatchObject({ below: "No price yet", belowTone: "muted" });
+  expect(text({ purchasePricePaise: null, acquiredOn: null })).toMatchObject({ below: "Price not added", belowTone: "muted" });
 });
 
-test("with no gold price, the weight takes the place of the value", () => {
-  expect(text({}, { priced: false })).toMatchObject({ value: "10 g", below: null });
+test("with no gold price, the weight is said once", () => {
+  expect(text({}, { priced: false })).toMatchObject({ value: null, below: null });
 });
 
 test("a sold piece shows the sale", () => {

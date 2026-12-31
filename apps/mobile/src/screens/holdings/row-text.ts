@@ -29,12 +29,11 @@ export function holdingMeta({ holding, member }: HoldingRow): string {
 }
 
 function heldText({ holding, valuation, returns }: HoldingRow): Pick<HoldingRowText, "value" | "below" | "belowTone"> {
-  if (valuation.marketValuePaise === null) {
-    return { value: holding.netWeightMg === null ? null : formatWeight(holding.netWeightMg), below: null, belowTone: "muted" };
-  }
+  // The weight is already under the name.
+  if (valuation.marketValuePaise === null) return { value: null, below: null, belowTone: "muted" };
   const value = formatRupees(valuation.marketValuePaise);
   if (holding.acquisition !== "purchase") return { value, below: NOT_BOUGHT[holding.acquisition], belowTone: "muted" };
-  if (returns.returnsBps === null) return { value, below: "No price yet", belowTone: "muted" };
+  if (returns.returnsBps === null) return { value, below: "Price not added", belowTone: "muted" };
   const about = returns.estimatedCount > 0 ? "about " : "";
   return { value, below: `${about}${formatReturn(returns.returnsBps)}`, belowTone: tone(returns.returnsBps) };
 }

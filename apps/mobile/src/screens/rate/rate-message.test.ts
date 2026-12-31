@@ -11,7 +11,7 @@ describe("rateMessage", () => {
   });
 
   it("says the gold is safe when there's no price at all", () => {
-    expect(rateMessage("failed", null)).toBe("Couldn't get the price. Your gold is saved.");
+    expect(rateMessage("failed", null)).toBe("Couldn't get the price. Check your internet and try again.");
   });
 
   it("says when there's nothing newer", () => {

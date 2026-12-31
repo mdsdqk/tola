@@ -45,6 +45,9 @@ export default function RootLayout() {
   );
 }
 
+// Just past the minute that refreshRate waits after a failure.
+const RETRY_AFTER = 65_000;
+
 function Routes() {
   const exists = usePortfolioExists();
   const { color } = useTheme();
@@ -55,11 +58,22 @@ function Routes() {
   }, [answered]);
 
   useEffect(() => {
-    void refreshRate();
+    let again: ReturnType<typeof setTimeout> | undefined;
+    // Once more after a failure, so that a poor connection at the start doesn't leave the app without a price.
+    async function refresh() {
+      clearTimeout(again);
+      if ((await refreshRate()) !== "failed") return;
+      clearTimeout(again);
+      again = setTimeout(() => void refreshRate(), RETRY_AFTER);
+    }
+    void refresh();
     const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "active") void refreshRate();
+      if (state === "active") void refresh();
     });
-    return () => subscription.remove();
+    return () => {
+      clearTimeout(again);
+      subscription.remove();
+    };
   }, []);
 
   if (!answered) return null;

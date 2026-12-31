@@ -9,5 +9,5 @@ export function rateMessage(
   if (outcome === "unchanged" || outcome === "skipped") return "There's no newer price yet";
   return rate
     ? `Couldn't get a newer price. Using the one from ${formatShortDate(indiaDate(rate.asOf))}.`
-    : "Couldn't get the price. Your gold is saved.";
+    : "Couldn't get the price. Check your internet and try again.";
 }
