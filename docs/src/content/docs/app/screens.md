@@ -185,7 +185,7 @@ Route `restore`. Template [restore.html](/templates/restore.html).
 
 ## Settings
 
-Route `(tabs)/settings`. Template [settings.html](/templates/settings.html). Members, backup, app lock, "What a jeweller takes off", and from stage 2 the account. It also credits the Reserve Bank of India for past prices.
+Route `(tabs)/settings`. Template [settings.html](/templates/settings.html). Members, backup, app lock, "What a jeweller takes off", and from stage 2 the account. "Privacy policy" opens tola.s3q.io/privacy in the browser; Google Play requires a link in the app. It also credits the Reserve Bank of India for past prices.
 
 ### States and behaviour
 

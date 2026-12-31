@@ -1,5 +1,6 @@
 import { KIND_GROUP_LABEL, type Errors } from "@tola/core";
 import Constants from "expo-constants";
+import { openURL } from "expo-linking";
 import { useState } from "react";
 import { Alert, StyleSheet, useWindowDimensions, View } from "react-native";
 
@@ -16,6 +17,9 @@ import {
   deductionTextsFrom,
   type DeductionTexts,
 } from "./deduction-text";
+
+// Google Play links to the same page.
+const PRIVACY_POLICY = "https://tola.s3q.io/privacy";
 
 const TAB_EDGES = ["top", "right", "left"] as const;
 
@@ -52,6 +56,14 @@ export function SettingsScreen() {
       Alert.alert("Couldn't save. Try again.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function openPrivacyPolicy() {
+    try {
+      await openURL(PRIVACY_POLICY);
+    } catch {
+      Alert.alert("Couldn't open the privacy policy", "It's at tola.s3q.io/privacy.");
     }
   }
 
@@ -108,6 +120,10 @@ export function SettingsScreen() {
               busy={saving}
             />
           </View>
+        </Card>
+
+        <Card>
+          <Row plain label="Privacy policy" onPress={() => void openPrivacyPolicy()} />
         </Card>
 
         <Txt>There's no backup in this version yet. Your records are only on this phone.</Txt>
