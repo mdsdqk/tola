@@ -10,7 +10,7 @@ import {
   type Result,
 } from "@tola/core";
 
-import { findHolding, getDeductions, getPortfolio, listMembers } from "./queries";
+import { deletedOwner, findHolding, getDeductions, getPortfolio, listMembers } from "./queries";
 import type { DataApi } from "./types";
 import { write, type Db, type Tx } from "./write";
 
@@ -30,6 +30,7 @@ export type Actions = Pick<
   | "addHolding"
   | "updateHolding"
   | "deleteHolding"
+  | "restoreHolding"
   | "recordSale"
   | "saveDeductions"
 >;
@@ -153,6 +154,14 @@ export function createActions({ db, now, newId }: ActionContext): Actions {
       }),
 
     deleteHolding: (id) => act((tx) => tx.softDelete("holdings", id)),
+
+    restoreHolding: (id) =>
+      act(async (tx) => {
+        const owner = await deletedOwner(db, id);
+        if (!owner || !(await listMembers(db)).some((member) => member.id === owner)) return false;
+        await tx.restore("holdings", id);
+        return true;
+      }),
 
     recordSale: (id, input) =>
       act(async (tx) => {

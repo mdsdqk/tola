@@ -43,12 +43,12 @@ export function TextField({
         style={[
           styles.box,
           large && styles.large,
-          { backgroundColor: color.surface, borderColor: error ? color.negative : focused ? color.selected : color.fieldBorder },
+          { backgroundColor: color.bg, borderColor: error ? color.negative : focused ? color.accent : color.fieldBorder },
         ]}
       >
         {icon ? <Icon name={icon} color="textMuted" /> : null}
         {prefix ? (
-          <Txt variant="small" color="textMuted" style={affix}>
+          <Txt color="textMuted" style={affix}>
             {prefix}
           </Txt>
         ) : null}
@@ -57,7 +57,7 @@ export function TextField({
           accessibilityLabel={optional ? `${label}, optional` : label}
           accessibilityHint={error ?? hint}
           placeholderTextColor={color.textMuted}
-          selectionColor={color.selected}
+          selectionColor={color.accent}
           {...input}
           onFocus={(event) => {
             setFocused(true);
@@ -76,7 +76,7 @@ export function TextField({
           ]}
         />
         {suffix ? (
-          <Txt variant="small" color="textMuted" style={affix}>
+          <Txt color="textMuted" style={affix}>
             {suffix}
           </Txt>
         ) : null}
@@ -87,13 +87,13 @@ export function TextField({
 
 const styles = StyleSheet.create({
   box: {
-    minHeight: 48,
+    minHeight: 52,
     flexDirection: "row",
     alignItems: "center",
     gap: space[2],
-    paddingHorizontal: space[3],
+    paddingHorizontal: 14,
     borderWidth: 1,
-    borderRadius: radius.sm,
+    borderRadius: radius.control,
   },
   large: { minHeight: 64 },
   input: {
@@ -103,9 +103,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
     paddingVertical: space[2],
     fontFamily: fonts.regular,
-    fontSize: 15,
+    fontSize: 17,
+    fontVariant: ["tabular-nums", "lining-nums"],
   },
-  largeInput: { fontFamily: fonts.display, fontSize: 30, fontVariant: ["lining-nums"] },
-  largeAffix: { fontFamily: fonts.display, fontSize: 26, lineHeight: 34 },
+  largeInput: { fontFamily: fonts.display, fontSize: 28 },
+  largeAffix: { fontFamily: fonts.display, fontSize: 24, lineHeight: 32 },
   multiline: { minHeight: 86, textAlignVertical: "top" },
 });

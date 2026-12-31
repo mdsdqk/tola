@@ -1,9 +1,10 @@
 import { Tabs } from "expo-router/js-tabs";
-import { useWindowDimensions } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { fonts, useTheme } from "@/theme";
-import { Icon, type IconName, Txt } from "@/ui";
+import { useHoldings } from "@/data";
+import { addGold } from "@/lib/add-gold";
+import { feel } from "@/lib/feel";
+import { useTheme } from "@/theme";
+import { type IconName, TabBar } from "@/ui";
 
 const TABS: { name: string; title: string; icon: IconName }[] = [
   { name: "index", title: "Dashboard", icon: "home" },
@@ -13,43 +14,41 @@ const TABS: { name: string; title: string; icon: IconName }[] = [
 
 export default function TabsLayout() {
   const { color } = useTheme();
-  const { bottom } = useSafeAreaInsets();
-  const { fontScale } = useWindowDimensions();
+  const held = useHoldings("held");
 
   return (
     <Tabs
-      screenOptions={{
-        headerShown: false,
-        sceneStyle: { backgroundColor: color.bg },
-        tabBarShowLabel: true,
-        tabBarLabelPosition: "below-icon",
-        // Room for the icon and a label at the phone's text size.
-        tabBarStyle: {
-          height: 43 + 21 * fontScale + bottom,
-          backgroundColor: color.bg,
-          borderTopColor: color.border,
-        },
+      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.bg } }}
+      tabBar={({ state, emitter, navigateToTab }) => {
+        const route = state.routes[state.index]?.name;
+        // With nothing added yet, the page itself has the one thing to do.
+        const add = held !== undefined && (held.length > 0 || route === "settings");
+        return (
+          <TabBar
+            tabs={TABS.map(({ name, title, icon }) => {
+              const tab = state.routes.find((item) => item.name === name);
+              const current = route === name;
+              return {
+                key: name,
+                title,
+                icon,
+                current,
+                onPress: () => {
+                  if (!tab) return;
+                  const event = emitter.emit({ type: "tabPress", target: tab.key, canPreventDefault: true });
+                  if (current || event.defaultPrevented) return;
+                  feel.choose();
+                  navigateToTab(tab.key);
+                },
+              };
+            })}
+            action={add ? { title: "Add gold", onPress: () => addGold() } : undefined}
+          />
+        );
       }}
     >
-      {TABS.map((tab) => (
-        <Tabs.Screen
-          key={tab.name}
-          name={tab.name}
-          options={{
-            title: tab.title,
-            tabBarIcon: ({ focused }) => <Icon name={tab.icon} color={focused ? "accent" : "textMuted"} />,
-            tabBarLabel: ({ focused }) => (
-              <Txt
-                variant="caption"
-                color={focused ? "accent" : "textMuted"}
-                numberOfLines={1}
-                style={focused && { fontFamily: fonts.semibold }}
-              >
-                {tab.title}
-              </Txt>
-            ),
-          }}
-        />
+      {TABS.map(({ name, title }) => (
+        <Tabs.Screen key={name} name={name} options={{ title }} />
       ))}
     </Tabs>
   );

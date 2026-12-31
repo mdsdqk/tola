@@ -1,13 +1,13 @@
 import { formatShortDate, indiaDate } from "@tola/core";
 
-/** What to say after a refresh the person asked for, or null when there's nothing to say. */
+/** What to say after "Try again". */
 export function rateMessage(
   outcome: "updated" | "unchanged" | "skipped" | "failed",
   rate: { asOf: string } | null,
-): string | null {
-  if (outcome === "unchanged" || outcome === "skipped") return "There's no newer rate yet.";
-  if (outcome !== "failed") return null;
+): string {
+  if (outcome === "updated") return "Got the latest price";
+  if (outcome === "unchanged" || outcome === "skipped") return "There's no newer price yet";
   return rate
-    ? `Couldn't get today's rate. Using the one from ${formatShortDate(indiaDate(rate.asOf))}.`
-    : "Couldn't get today's rate.";
+    ? `Couldn't get a newer price. Using the one from ${formatShortDate(indiaDate(rate.asOf))}.`
+    : "Couldn't get the price. Your gold is saved.";
 }

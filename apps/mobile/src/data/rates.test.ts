@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { latestRate, rateHistory } from "./queries";
+import { latestRate } from "./queries";
 import { createRefresher, type RefreshContext } from "./rates";
 import { appState, dailyRates, goldRates } from "./schema";
 import { setUp } from "./test-db";
@@ -261,8 +261,6 @@ describe("rate history", () => {
       rate("tie-old", "2026-12-02T04:00:00.000Z", "2026-12-02T04:00:00.000Z"),
       rate("tie-new", "2026-12-02T04:00:00.000Z", "2026-12-02T04:30:00.000Z"),
     ]);
-    const history = await rateHistory(db, 3, "2026-12-02T05:00:00.000Z");
-    expect(history.map((row) => row.id)).toEqual(["tie-new", "before", "first"]);
     expect((await latestRate(db))?.id).toBe("tie-new");
   });
 });

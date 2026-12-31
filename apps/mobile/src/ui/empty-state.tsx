@@ -13,7 +13,7 @@ export type EmptyStateProps = {
 export function EmptyState({ title, body, action }: EmptyStateProps) {
   return (
     <View style={styles.empty}>
-      <Txt variant="strong" accessibilityRole="header" style={styles.centre}>
+      <Txt variant="heading" accessibilityRole="header" style={styles.centre}>
         {title}
       </Txt>
       {body ? (
@@ -21,12 +21,12 @@ export function EmptyState({ title, body, action }: EmptyStateProps) {
           {body}
         </Txt>
       ) : null}
-      {action ? <Button title={action.title} onPress={action.onPress} /> : null}
+      {action ? <Button title={action.title} variant="primary" onPress={action.onPress} /> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  empty: { alignItems: "center", gap: space[3], paddingHorizontal: space[4], paddingVertical: space[7] },
+  empty: { alignItems: "center", gap: space[3], paddingHorizontal: space[4], paddingVertical: 48 },
   centre: { textAlign: "center" },
 });

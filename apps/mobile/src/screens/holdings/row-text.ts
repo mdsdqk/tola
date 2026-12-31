@@ -1,10 +1,4 @@
-import {
-  formatExactRupees,
-  formatGain,
-  formatRupees,
-  formatWeight,
-  karatLabel,
-} from "@tola/core";
+import { formatExactRupees, formatGain, formatReturn, formatRupees, formatWeight, karatLabel } from "@tola/core";
 
 import type { HoldingRow } from "@/data";
 
@@ -13,107 +7,62 @@ export type HoldingRowText = {
   meta: string;
   value: string | null;
   below: string | null;
-  belowTone: "gain" | "loss" | "muted" | null;
-  sold: boolean;
+  belowTone: "gain" | "loss" | "muted";
   accessibilityLabel: string;
 };
 
-function acquisitionSuffix(acquisition: HoldingRow["holding"]["acquisition"]): string {
-  if (acquisition === "gift") return " · Gift";
-  if (acquisition === "inheritance") return " · Inherited";
-  return "";
+const NOT_BOUGHT = { gift: "Gift", inheritance: "Inherited" } as const;
+
+function tone(change: number): HoldingRowText["belowTone"] {
+  if (change === 0) return "muted";
+  return change < 0 ? "loss" : "gain";
 }
 
-export function holdingMeta(row: HoldingRow): string {
-  const { holding, member } = row;
-  if (holding.kind === "manual") {
-    return `${member.name} · Manual${acquisitionSuffix(holding.acquisition)}`;
+export function holdingMeta({ holding, member }: HoldingRow): string {
+  return [
+    holding.netWeightMg === null ? "" : formatWeight(holding.netWeightMg),
+    holding.fineness === null ? "" : karatLabel(holding.fineness),
+    member.name,
+  ]
+    .filter((part) => part !== "")
+    .join(" · ");
+}
+
+function heldText({ holding, valuation, returns }: HoldingRow): Pick<HoldingRowText, "value" | "below" | "belowTone"> {
+  if (valuation.marketValuePaise === null) {
+    return { value: holding.netWeightMg === null ? null : formatWeight(holding.netWeightMg), below: null, belowTone: "muted" };
   }
-  const karat = holding.fineness === null ? "" : karatLabel(holding.fineness);
-  const weight = holding.netWeightMg === null ? "" : formatWeight(holding.netWeightMg);
-  const parts = [member.name, karat, weight].filter((part) => part !== "");
-  return `${parts.join(" · ")}${acquisitionSuffix(holding.acquisition)}`;
+  const value = formatRupees(valuation.marketValuePaise);
+  if (holding.acquisition !== "purchase") return { value, below: NOT_BOUGHT[holding.acquisition], belowTone: "muted" };
+  if (returns.returnsBps === null) return { value, below: "No price yet", belowTone: "muted" };
+  const about = returns.estimatedCount > 0 ? "about " : "";
+  return { value, below: `${about}${formatReturn(returns.returnsBps)}`, belowTone: tone(returns.returnsBps) };
 }
 
-function spokenRupees(formatted: string): string {
-  const negative = formatted.startsWith("\u2212") || formatted.startsWith("-");
-  const positive = formatted.startsWith("+");
-  const amount = formatted.replace(/^[+\u2212-]/, "").replace("₹", "").replace(/,/g, "");
-  if (positive) return `plus ${amount} rupees`;
-  if (negative) return `minus ${amount} rupees`;
-  return `${amount} rupees`;
+function soldText({ holding, valuation }: HoldingRow): Pick<HoldingRowText, "value" | "below" | "belowTone"> {
+  const { realizedGainPaise } = valuation;
+  return {
+    value: holding.salePricePaise === null ? null : formatExactRupees(holding.salePricePaise),
+    below: realizedGainPaise === null ? null : formatGain(realizedGainPaise),
+    belowTone: tone(realizedGainPaise ?? 0),
+  };
 }
 
-function spokenWeight(formatted: string): string {
-  return formatted.replace(" g", " grams");
-}
-
-function spokenMeta(row: HoldingRow): string {
-  const { holding, member } = row;
-  const parts = [holding.name, member.name];
-  if (holding.kind === "manual") {
-    parts.push("manual");
-  } else {
-    if (holding.fineness !== null) parts.push(karatLabel(holding.fineness).replace("K", " karat"));
-    if (holding.netWeightMg !== null) parts.push(spokenWeight(formatWeight(holding.netWeightMg)));
-  }
-  if (holding.acquisition === "gift") parts.push("gift");
-  if (holding.acquisition === "inheritance") parts.push("inherited");
-  if (holding.status === "sold") parts.push("sold");
-  return parts.join(", ");
+/** Signs and units that a screen reader skips or mispronounces, as words. */
+function spoken(text: string): string {
+  return text
+    .replaceAll("+", "up ")
+    .replaceAll("\u2212", "down ")
+    .replace(/₹([\d,.]+)/g, (_all, amount: string) => `${amount.replaceAll(",", "")} rupees`)
+    .replace(/ g\b/g, " grams")
+    .replace(/(\d)K\b/g, "$1 karat")
+    .replaceAll(" · ", ", ");
 }
 
 export function holdingRowText(row: HoldingRow): HoldingRowText {
-  const { holding, valuation } = row;
+  const sold = row.holding.status === "sold";
+  const text = sold ? soldText(row) : heldText(row);
   const meta = holdingMeta(row);
-  const sold = holding.status === "sold";
-
-  let value: string | null = null;
-  let below: string | null = null;
-  let belowTone: HoldingRowText["belowTone"] = null;
-
-  if (sold) {
-    value = holding.salePricePaise === null ? null : formatExactRupees(holding.salePricePaise);
-    if (valuation.realizedGainPaise !== null) {
-      below = formatGain(valuation.realizedGainPaise);
-      belowTone = valuation.realizedGainPaise < 0 ? "loss" : valuation.realizedGainPaise > 0 ? "gain" : "muted";
-    } else if (holding.purchasePricePaise === null) {
-      below = "No cost";
-      belowTone = "muted";
-    }
-  } else if (valuation.marketValuePaise === null) {
-    value = holding.netWeightMg === null ? null : formatWeight(holding.netWeightMg);
-  } else {
-    value = formatRupees(valuation.marketValuePaise);
-    if (holding.purchasePricePaise === null) {
-      below = "No cost";
-      belowTone = "muted";
-    } else if (valuation.gainPaise !== null) {
-      below = formatGain(valuation.gainPaise);
-      belowTone = valuation.gainPaise < 0 ? "loss" : valuation.gainPaise > 0 ? "gain" : "muted";
-    }
-  }
-
-  const spoken = [spokenMeta(row)];
-  if (sold) {
-    if (value) spoken.push(`sale price ${spokenRupees(value)}`);
-    if (below === "No cost") spoken.push("no cost");
-    else if (below) spoken.push(`realised gain ${spokenRupees(below)}`);
-  } else if (valuation.marketValuePaise === null) {
-    if (value) spoken.push(`weight ${spokenWeight(value)}`);
-  } else {
-    if (value) spoken.push(spokenRupees(value));
-    if (below === "No cost") spoken.push("no cost");
-    else if (below) spoken.push(spokenRupees(below));
-  }
-
-  return {
-    name: holding.name,
-    meta,
-    value,
-    below,
-    belowTone,
-    sold,
-    accessibilityLabel: spoken.join(", "),
-  };
+  const parts = [spoken(meta), sold ? "sold for" : "", text.value, text.below].filter(Boolean).map((part) => spoken(part ?? ""));
+  return { name: row.holding.name, meta, ...text, accessibilityLabel: [row.holding.name, ...parts].join(", ") };
 }

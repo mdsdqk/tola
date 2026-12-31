@@ -11,7 +11,7 @@ export type RowsProps = {
 
 export function Rows({ children, topRule = true }: RowsProps) {
   const { color } = useTheme();
-  return <View style={topRule && [styles.ruled, { borderTopColor: color.frame }]}>{children}</View>;
+  return <View style={topRule && [styles.ruled, { borderTopColor: color.border }]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({

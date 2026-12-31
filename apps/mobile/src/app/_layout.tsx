@@ -1,20 +1,21 @@
 import { useFonts } from "expo-font";
-import { DarkTheme, DefaultTheme, type NativeStackNavigationOptions, Stack, ThemeProvider } from "expo-router";
+import { DefaultTheme, type NativeStackNavigationOptions, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { AppState, Platform } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { DatabaseProvider, refreshRate, usePortfolioExists } from "@/data";
 import { RecoveryScreen } from "@/screens/recovery/recovery-screen";
 import { fontAssets, useTheme } from "@/theme";
+import { Toast } from "@/ui";
 
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(fontAssets);
-  const { mode, color } = useTheme();
-  const base = mode === "dark" ? DarkTheme : DefaultTheme;
+  const { color } = useTheme();
 
   // The splash screen stays up meanwhile. A failed font falls back to the system's.
   if (!fontsLoaded && !fontError) return null;
@@ -22,9 +23,9 @@ export default function RootLayout() {
   return (
     <ThemeProvider
       value={{
-        ...base,
+        ...DefaultTheme,
         colors: {
-          ...base.colors,
+          ...DefaultTheme.colors,
           primary: color.accent,
           background: color.bg,
           card: color.bg,
@@ -33,10 +34,13 @@ export default function RootLayout() {
         },
       }}
     >
-      <StatusBar style="auto" />
-      <DatabaseProvider fallback={(error, retry) => <RecoveryScreen error={error} onRetry={retry} />}>
-        <Routes />
-      </DatabaseProvider>
+      <StatusBar style="dark" />
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <DatabaseProvider fallback={(error, retry) => <RecoveryScreen error={error} onRetry={retry} />}>
+          <Routes />
+          <Toast />
+        </DatabaseProvider>
+      </GestureHandlerRootView>
     </ThemeProvider>
   );
 }
@@ -83,11 +87,10 @@ function Routes() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="holdings/new" options={{ presentation: "modal" }} />
         <Stack.Screen name="holdings/sold" options={nativeHeader} />
-        <Stack.Screen name="holdings/[id]/index" options={nativeHeader} />
+        <Stack.Screen name="holdings/[id]/index" options={{ animation: "fade", animationDuration: 200 }} />
         <Stack.Screen name="holdings/[id]/edit" options={{ presentation: "modal" }} />
         <Stack.Screen name="holdings/[id]/sale" options={sheet} />
         <Stack.Screen name="settings/members" options={nativeHeader} />
-        <Stack.Screen name="rate" options={sheet} />
       </Stack.Protected>
     </Stack>
   );

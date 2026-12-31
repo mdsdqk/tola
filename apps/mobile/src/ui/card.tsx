@@ -9,9 +9,9 @@ export type CardProps = {
 
 export function Card({ children }: CardProps) {
   const { color } = useTheme();
-  return <View style={[styles.card, { backgroundColor: color.surface, borderColor: color.border }]}>{children}</View>;
+  return <View style={[styles.card, { backgroundColor: color.bg, borderColor: color.border }]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: radius.lg, padding: space[4] },
+  card: { borderWidth: 1, borderRadius: radius.card, padding: space[4] },
 });

@@ -5,8 +5,8 @@ export const KIND_LABEL: Record<Kind, string> = {
   coin: "Coin",
   bar: "Bar",
   digital: "Digital gold",
-  sgb: "SGB",
-  manual: "Manual",
+  sgb: "Gold bond",
+  manual: "Something else",
 };
 
 export const KIND_GROUP_LABEL: Record<Kind, string> = {
@@ -14,8 +14,8 @@ export const KIND_GROUP_LABEL: Record<Kind, string> = {
   coin: "Coins",
   bar: "Bars",
   digital: "Digital gold",
-  sgb: "SGBs",
-  manual: "Manual",
+  sgb: "Gold bonds",
+  manual: "Other",
 };
 
 export const RELATION_LABEL: Record<Relation, string> = {

@@ -68,7 +68,7 @@ export function MembersScreen() {
   function askRemove(member: MemberRow) {
     if (member.heldCount + member.soldCount > 0) {
       Alert.alert(stillOwnsMessage(member.name, member.heldCount, member.soldCount), undefined, [
-        { text: "Show holdings", onPress: () => showHoldings(member) },
+        { text: "Show them", onPress: () => showHoldings(member) },
         { text: "OK" },
       ]);
       return;
@@ -86,7 +86,7 @@ export function MembersScreen() {
   }
 
   function showHoldings(member: MemberRow) {
-    if (member.heldCount > 0) router.navigate("/holdings");
+    if (member.heldCount > 0) router.dismissTo("/holdings");
     else open("/holdings/sold");
   }
 

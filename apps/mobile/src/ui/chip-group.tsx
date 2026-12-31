@@ -3,14 +3,11 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { type ColorValue, space } from "../theme";
 import { Chip } from "./chip";
 import { Dot } from "./dot";
-import { Emblem } from "./emblem";
-import type { Form } from "./form";
 import { Icon, type IconName } from "./icon";
 
 export type ChipOption<T extends string | number> = {
   value: T;
   label: string;
-  emblem?: Form;
   dot?: ColorValue;
 };
 
@@ -37,7 +34,6 @@ export function ChipGroup<T extends string | number>({ options, value, onChange,
             accessibilityRole="radio"
             accessibilityState={{ checked, selected: checked }}
           >
-            {option.emblem ? <Emblem form={option.emblem} size={24} color={checked ? "accentStrong" : "text"} /> : null}
             {option.dot ? <Dot color={option.dot} /> : null}
           </Chip>
         );

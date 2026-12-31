@@ -5,6 +5,7 @@ import { Alert, StyleSheet, View } from "react-native";
 
 import { recordSale } from "@/data";
 import { fieldMessage } from "@/lib/messages";
+import { feel } from "@/lib/feel";
 import { close } from "@/lib/navigate";
 import { space } from "@/theme";
 import { Button, DateField, Screen, SHEET_EDGES, SheetHeader, TextField, Txt } from "@/ui";
@@ -33,12 +34,13 @@ export function SaleScreen({ id }: { id: string }) {
     try {
       const result = await recordSale(id, saleInput(soldOn, price));
       if (result.ok) {
+        feel.done();
         // The lock stays on: the sheet is closing.
         router.back();
         return;
       }
       if (result.errors.soldOn || result.errors.salePricePaise) setSubmitted(true);
-      else Alert.alert("Couldn't record the sale. This holding was sold or deleted.");
+      else Alert.alert("Couldn't record the sale. This piece was sold or deleted.");
     } catch {
       Alert.alert("Couldn't record the sale. Try again.");
     }
@@ -49,7 +51,7 @@ export function SaleScreen({ id }: { id: string }) {
   return (
     <Screen edges={SHEET_EDGES} header={<SheetHeader title="Record sale" onClose={() => close()} />}>
       <View style={styles.form}>
-        <Txt color="textMuted">The holding moves to your sold history and drops out of current totals.</Txt>
+        <Txt color="textMuted">It moves to Sold, at the end of Holdings, and leaves your total.</Txt>
         <DateField
           label="Sold on"
           value={soldOn}

@@ -43,6 +43,6 @@ export function Dialog({ visible, title, onClose, children }: DialogProps) {
 
 const styles = StyleSheet.create({
   stage: { flex: 1, justifyContent: "center", paddingHorizontal: space[4] },
-  card: { flexShrink: 1, borderWidth: 1, borderRadius: radius.lg, overflow: "hidden" },
+  card: { flexShrink: 1, borderWidth: 1, borderRadius: radius.card, overflow: "hidden" },
   body: { padding: space[5], gap: space[4] },
 });

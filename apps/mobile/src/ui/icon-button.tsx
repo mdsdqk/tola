@@ -17,7 +17,7 @@ export function IconButton({ icon, label, onPress, color }: IconButtonProps) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.button, pressed && { backgroundColor: theme.color.surface2 }]}
+      style={({ pressed }) => [styles.button, pressed && { backgroundColor: theme.color.pressed }]}
     >
       <Icon name={icon} color={color} />
     </Pressable>
@@ -25,5 +25,5 @@ export function IconButton({ icon, label, onPress, color }: IconButtonProps) {
 }
 
 const styles = StyleSheet.create({
-  button: { minWidth: 48, minHeight: 48, alignItems: "center", justifyContent: "center", borderRadius: radius.sm },
+  button: { minWidth: 48, minHeight: 48, alignItems: "center", justifyContent: "center", borderRadius: radius.control },
 });

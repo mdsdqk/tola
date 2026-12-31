@@ -1,67 +1,153 @@
 import {
+  costOf,
   formatDate,
-  formatPercent,
   formatPurity,
+  formatReturn,
+  formatGain,
+  formatRupees,
   formatWeight,
+  formatYearly,
+  karatLabel,
+  priceOn,
+  rateForFineness,
   type Acquisition,
+  type Bill,
   type Holding,
-  type Valuation,
+  type PriceHistory,
 } from "@tola/core";
+
+import type { PieceDetail } from "@/data";
+import type { Stat } from "@/ui";
+
+import type { Topic } from "../explain/explain-text";
 
 export interface Detail {
   label: string;
   value: string;
-  /** Stands for a value that isn't there. */
-  missing?: boolean;
 }
 
-const WITH_DATE: Record<Acquisition, string> = {
-  purchase: "Purchased",
-  gift: "Received as a gift",
-  inheritance: "Inherited",
-};
+const GOT_IT: Record<Acquisition, string> = { purchase: "Bought", gift: "Gift", inheritance: "Inherited" };
 
-const WITHOUT_DATE: Record<Acquisition, string | null> = {
-  purchase: null,
-  gift: "Gift",
-  inheritance: "Inheritance",
-};
+/** What was entered about a piece. Anything left empty is left out. */
+export function detailRows(holding: Holding, owner: string): Detail[] {
+  const { fineness, grossWeightMg, acquisition, acquiredOn, huid, seller, notes } = holding;
+  const rows: { label: string; value: string | null }[] = [
+    { label: GOT_IT[acquisition], value: acquiredOn === null ? "Date not known" : formatDate(acquiredOn) },
+    { label: "Purity", value: fineness === null ? null : formatPurity(fineness) },
+    { label: "Belongs to", value: owner },
+    { label: "Weight with stones", value: grossWeightMg === null ? null : formatWeight(grossWeightMg) },
+    { label: "HUID", value: huid },
+    { label: "Bought from", value: seller },
+    { label: "Notes", value: notes },
+  ];
+  return rows.flatMap(({ label, value }) => (value === null ? [] : [{ label, value }]));
+}
 
-/** The Details rows. Empty ones are left out, except HUID on jewellery and notes. */
-export function detailRows(holding: Holding): Detail[] {
-  const rows: Detail[] = [];
-  const add = (label: string, value: string | null) => {
-    if (value !== null) rows.push({ label, value });
+/** What the i button on an estimated price explains. */
+export function estimateTopic(holding: Holding, history: PriceHistory): Topic | null {
+  const { acquiredOn, fineness, netWeightMg } = holding;
+  const cost = costOf(holding, history);
+  const then = priceOn(acquiredOn, history).pricePaisePerGram;
+  if (cost.costPaise === null || !cost.estimated) return null;
+  if (then === null || acquiredOn === null || fineness === null || netWeightMg === null) return null;
+  return {
+    kind: "estimate",
+    bought: holding.acquisition === "purchase",
+    acquiredOn,
+    karat: karatLabel(fineness),
+    paisePerGram: rateForFineness(then, fineness),
+    weightMg: netWeightMg,
+    estimatePaise: cost.costPaise,
   };
-  const expected = (label: string, value: string | null) =>
-    rows.push(value === null ? { label, value: "None", missing: true } : { label, value });
+}
 
-  const { kind, fineness, netWeightMg, grossWeightMg, acquisition, acquiredOn } = holding;
-  if (fineness !== null) add("Purity", formatPurity(fineness));
-  if (netWeightMg !== null) {
-    add(kind === "jewellery" ? "Net weight" : kind === "sgb" ? "Units" : "Weight", formatWeight(netWeightMg));
+const tone = (paise: number) => (paise < 0 ? "negative" : "positive");
+
+/** The figures under a piece's worth, in full rupees. Empty when nothing is known about its cost. */
+export function pieceStats(
+  { holding, returns, history }: Pick<PieceDetail, "holding" | "returns" | "history">,
+  explain: (topic: Topic) => void,
+): Stat[] {
+  const topic = estimateTopic(holding, history);
+  const estimated = topic !== null;
+  const onExplain = topic ? () => explain(topic) : undefined;
+  const { received, returnsPaise, returnsBps, xirrBps } = returns;
+
+  if (holding.acquisition !== "purchase") {
+    const { grownPaise, grownBps } = received;
+    if (grownPaise === null) return [];
+    return [
+      { label: "Value when received", value: formatRupees(received.thenPaise), estimated, onExplain },
+      {
+        label: grownPaise < 0 ? "Down by" : "Grown by",
+        value: formatGain(grownPaise),
+        below: grownBps === null ? undefined : formatReturn(grownBps),
+        estimated,
+        color: tone(grownPaise),
+      },
+    ];
   }
-  if (grossWeightMg !== null) add("Gross weight", formatWeight(grossWeightMg));
-  if (kind === "jewellery") expected("HUID", holding.huid);
-  if (acquiredOn !== null) add(WITH_DATE[acquisition], formatDate(acquiredOn));
-  else add("Acquired by", WITHOUT_DATE[acquisition]);
-  add("Seller", holding.seller);
-  expected("Notes", holding.notes);
-  return rows;
+
+  if (returnsPaise === null) return [];
+  return [
+    { label: estimated ? "Estimated" : "Originally paid", value: formatRupees(returns.paidPaise), estimated, onExplain },
+    {
+      label: "Returns",
+      value: formatGain(returnsPaise),
+      below: returnsBps === null ? undefined : formatReturn(returnsBps),
+      estimated,
+      color: tone(returnsPaise),
+    },
+    {
+      label: "XIRR",
+      value: xirrBps === null ? "–" : formatYearly(xirrBps),
+      onExplain: () => explain({ kind: "xirr", bps: xirrBps, onePiece: true }),
+    },
+  ];
 }
 
-export function buybackLabel(deductionBps: number): string {
-  return deductionBps > 0 ? `Buyback value, less ${formatPercent(deductionBps)}` : "Buyback value";
+export interface BillText {
+  lines: { label: string; amount: string; part: "gold" | "charges" }[];
+  /** In pieces, so that the figures can stand out. */
+  sentence: { text: string; strong?: boolean; tone?: "positive" | "negative" }[];
 }
 
-export function gainTone(paise: number): "positive" | "negative" | "text" {
-  if (paise > 0) return "positive";
-  return paise < 0 ? "negative" : "text";
-}
+export function billText(bill: Bill): BillText {
+  const about = bill.estimated ? "about " : "";
+  const tax = bill.gst ? "GST" : "Tax";
+  const inSentence = bill.gst ? "GST" : "tax";
+  const { makingPaise, taxPaise, goldChangePaise, changePaise } = bill;
 
-const CRORE_PAISE = 1_000_000_000;
+  const lines: BillText["lines"] = [{ label: "Gold", amount: `${about}${formatRupees(bill.goldPaise)}`, part: "gold" }];
+  if (makingPaise === null || taxPaise === null) {
+    lines.push({
+      label: `Making charges, ${inSentence} and any stones`,
+      amount: `${about}${formatRupees(bill.chargesPaise)}`,
+      part: "charges",
+    });
+  } else {
+    if (makingPaise > 0) lines.push({ label: "Making charges", amount: formatRupees(makingPaise), part: "charges" });
+    if (taxPaise > 0) lines.push({ label: tax, amount: formatRupees(taxPaise), part: "charges" });
+  }
 
-/** From ₹1 crore the main figure uses the smaller type. */
-export function isCrore(paise: number): boolean {
-  return paise >= CRORE_PAISE;
+  const took = bill.estimated
+    ? "Charges"
+    : makingPaise && taxPaise
+      ? `Making charges and ${inSentence}`
+      : makingPaise
+        ? "Making charges"
+        : tax;
+  const down = changePaise < 0;
+  return {
+    lines,
+    sentence: [
+      { text: `The gold itself ${goldChangePaise < 0 ? "fell" : "grew"} ` },
+      { text: `${about}${formatRupees(Math.abs(goldChangePaise))}`, strong: true },
+      { text: `. ${took} took ` },
+      { text: `${about}${formatRupees(bill.chargesPaise)}`, strong: true },
+      { text: down ? ", so you're " : ", which leaves you " },
+      { text: `${formatRupees(Math.abs(changePaise))} ${down ? "down" : "up"}`, strong: true, tone: tone(changePaise) },
+      { text: "." },
+    ],
+  };
 }

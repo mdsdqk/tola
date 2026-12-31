@@ -6,7 +6,7 @@ import type { Card } from "@tola/core";
 import { describe, expect, it } from "vitest";
 
 import { createCardDeck } from "./card-deck";
-import { joinHistory } from "./history";
+import { joinHistory, recentPrices } from "./history";
 import { PAST_PRICES } from "./past-prices";
 import { getHousehold, getPiece, listMembers } from "./queries";
 import { dailyRates, goldRates } from "./schema";
@@ -47,6 +47,7 @@ describe("getHousehold", () => {
     const his = await getHousehold(db, { by: "member", key: ravi.id }, clock.now());
     expect(his).toMatchObject({ everyPieceCount: 3, overview: { pieceCount: 2, weightMg: 10_000 } });
     expect(his.split.member).toHaveLength(2);
+    expect(his.choices).toMatchObject({ purity: ["24K", "18K"], kind: ["jewellery", "coin", "bar"] });
     expect(his.split.kind.map((row) => row.key).sort()).toEqual(["bar", "jewellery"]);
   });
 
@@ -134,4 +135,29 @@ it("a database from the 0.1 app opens with every piece unchanged", async () => {
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
+});
+
+describe("recentPrices", () => {
+  const rate = { pricePaisePerGram: 900, asOf: "2026-12-02T04:00:00.000Z" };
+  const now = "2026-12-02T05:00:00.000Z";
+  const day = (date: string) => ({ date, pricePaisePerGram: 100 });
+
+  it("ends with the latest price, and covers 30 days", () => {
+    const days = ["2026-11-02", "2026-11-03", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-12-01"].map(day);
+    const recent = recentPrices(days, rate, now);
+    expect(recent.map(({ date }) => date)).toEqual([...days.slice(1).map(({ date }) => date), "2026-12-02"]);
+    expect(recent.at(-1)?.pricePaisePerGram).toBe(900);
+  });
+
+  it("waits until there's a week of them", () => {
+    expect(recentPrices([day("2026-12-01")], rate, now)).toEqual([]);
+    expect(recentPrices([], null, now)).toEqual([]);
+  });
+
+  it("stops at an old price", () => {
+    const days = Array.from({ length: 9 }, (_, index) => day(`2026-11-1${index}`));
+    const recent = recentPrices(days, { ...rate, asOf: "2026-11-17T04:00:00.000Z" }, now);
+    expect(recent).toHaveLength(8);
+    expect(recent.at(-1)).toEqual({ date: "2026-11-17", pricePaisePerGram: 900 });
+  });
 });

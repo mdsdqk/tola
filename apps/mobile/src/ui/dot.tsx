@@ -12,5 +12,5 @@ export function Dot({ color }: DotProps) {
 }
 
 const styles = StyleSheet.create({
-  dot: { width: 10, height: 10, borderRadius: radius.pill },
+  dot: { width: 10, height: 10, borderRadius: radius.round },
 });

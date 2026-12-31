@@ -1,12 +1,14 @@
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { createPortfolio } from "@/data";
 import { fieldMessage } from "@/lib/messages";
-import { space } from "@/theme";
-import { Button, Card, Jewel, Screen, TextField, Txt } from "@/ui";
+import { space, useTheme } from "@/theme";
+import { BodySheet, Button, HomeJewel, homeJewelHeight, KeyboardRoom, TextField, Txt } from "@/ui";
 
 export function WelcomeScreen() {
+  const { color } = useTheme();
+  const { width, height } = useWindowDimensions();
   const [name, setName] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -26,45 +28,47 @@ export function WelcomeScreen() {
   }
 
   return (
-    <Screen>
-      <View style={styles.body}>
-        <View style={styles.jewel}>
-          <Jewel art="empty" />
-        </View>
-        <View>
-          <Txt variant="title" accessibilityRole="header" style={styles.brand}>
-            Tola
-          </Txt>
-          <Txt color="textMuted">
-            Keep track of your family's gold. It stays on this phone unless you choose otherwise.
-          </Txt>
-        </View>
-        <Card>
-          <View style={styles.form}>
-            <TextField
-              label="Your name"
-              value={name}
-              onChangeText={(text) => {
-                setName(text);
-                setError(undefined);
-              }}
-              error={error}
-              autoComplete="name"
-              autoCapitalize="words"
-              returnKeyType="done"
-              onSubmitEditing={() => void start()}
-            />
-            <Button title="Start" busyTitle="Saving…" variant="primary" busy={busy} onPress={() => void start()} />
-          </View>
-        </Card>
-      </View>
-    </Screen>
+    <View style={[styles.fill, { backgroundColor: color.bg }]}>
+      <KeyboardRoom>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
+          <HomeJewel art="empty" tint="sand" turning>
+            <Txt variant="big" accessibilityRole="header">
+              Tola
+            </Txt>
+            <Txt color="textMuted" style={styles.centre}>
+              Keep track of your family's gold
+            </Txt>
+          </HomeJewel>
+          <BodySheet minHeight={height - homeJewelHeight(width) + 30}>
+            <View style={styles.form}>
+              <TextField
+                label="Your name"
+                value={name}
+                onChangeText={(text) => {
+                  setName(text);
+                  setError(undefined);
+                }}
+                error={error}
+                autoComplete="name"
+                autoCapitalize="words"
+                returnKeyType="done"
+                onSubmitEditing={() => void start()}
+              />
+              <Button title="Start" busyTitle="Saving…" variant="primary" busy={busy} onPress={() => void start()} />
+              <Txt variant="small" color="textMuted" style={styles.centre}>
+                No account needed. What you add stays on this phone.
+              </Txt>
+            </View>
+          </BodySheet>
+        </ScrollView>
+      </KeyboardRoom>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { gap: space[5] },
-  jewel: { paddingHorizontal: 40 },
-  brand: { fontSize: 44, lineHeight: 55 },
-  form: { gap: space[4] },
+  fill: { flex: 1 },
+  page: { flexGrow: 1 },
+  centre: { textAlign: "center" },
+  form: { gap: space[4], paddingBottom: space[5] },
 });

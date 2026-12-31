@@ -11,8 +11,8 @@ export type BadgeProps = {
 export function Badge({ text, tone = "neutral" }: BadgeProps) {
   const { color } = useTheme();
   return (
-    <View style={[styles.badge, { backgroundColor: color.surface2 }]}>
-      <Txt variant="caption" color={tone === "sold" ? "negative" : "textMuted"} style={styles.text}>
+    <View style={[styles.badge, { backgroundColor: color.pressed }]}>
+      <Txt variant="label" color={tone === "sold" ? "negative" : "textMuted"} style={styles.text}>
         {text}
       </Txt>
     </View>
@@ -20,6 +20,6 @@ export function Badge({ text, tone = "neutral" }: BadgeProps) {
 }
 
 const styles = StyleSheet.create({
-  badge: { alignSelf: "flex-start", paddingHorizontal: space[2], paddingVertical: 2, borderRadius: radius.sm },
+  badge: { alignSelf: "flex-start", paddingHorizontal: space[2], paddingVertical: 2, borderRadius: radius.control },
   text: { fontFamily: fonts.semibold },
 });

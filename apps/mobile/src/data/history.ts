@@ -1,14 +1,10 @@
-import { indiaDate, type PriceHistory } from "@tola/core";
+import { addDays, indiaDate, type PriceHistory, type Rate } from "@tola/core";
 import { asc, gte } from "drizzle-orm";
 
 import { PAST_PRICES } from "./past-prices";
 import { dailyRates } from "./schema";
+import type { DayPrice } from "./types";
 import type { Db } from "./write";
-
-export interface DayPrice {
-  date: string;
-  pricePaisePerGram: number;
-}
 
 /** Oldest first. */
 export async function dayPrices(db: Db, from = ""): Promise<DayPrice[]> {
@@ -30,6 +26,22 @@ export function joinHistory(days: DayPrice[]): PriceHistory {
     months[month] = Number((sum * 2n + count) / (count * 2n));
   }
   return { months, financialYears: PAST_PRICES.financialYears };
+}
+
+const DAYS_SHOWN = 30;
+/** Fewer than this is a stub, not a trend. */
+const FEWEST_DAYS = 7;
+
+/** The last 30 days up to the latest price, oldest first. Empty until there are enough to draw. */
+export function recentPrices(days: DayPrice[], rate: Rate | null, now: string): DayPrice[] {
+  if (rate === null) return [];
+  const last = indiaDate(rate.asOf);
+  const today = indiaDate(now);
+  const until = last < today ? last : today;
+  const from = addDays(until, 1 - DAYS_SHOWN);
+  const recent = days.filter(({ date }) => date >= from && date < until);
+  if (recent.length + 1 < FEWEST_DAYS) return [];
+  return [...recent, { date: until, pricePaisePerGram: rate.pricePaisePerGram }];
 }
 
 /** The price on the day before `now` in India, and 30 days before. Null when that day isn't stored. */

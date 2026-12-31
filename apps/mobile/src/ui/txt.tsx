@@ -1,61 +1,54 @@
-import { useContext } from "react";
 import { StyleSheet, Text, type TextProps } from "react-native";
 
-import { type ColorToken, fonts, useTheme } from "../theme";
-import { BelowJewel } from "./jewel-context";
+import { type ColorValue, fonts, resolveColor, useTheme } from "../theme";
 
 export type TxtVariant =
-  | "display"
-  | "displaySmall"
+  | "big"
   | "title"
   | "heading"
   | "figure"
-  | "figureLarge"
+  | "stat"
   | "body"
   | "strong"
   | "small"
-  | "caption";
+  | "label"
+  | "scope";
 
 export type TxtProps = TextProps & {
   variant?: TxtVariant;
-  color?: ColorToken;
-  tabular?: boolean;
+  color?: ColorValue;
 };
 
-export function Txt({ variant = "body", color = "text", tabular, style, ...rest }: TxtProps) {
+export function Txt({ variant = "body", color = "text", style, ...rest }: TxtProps) {
   const theme = useTheme();
-  const below = useContext(BelowJewel);
-  const token = below && color === "jewelText" ? "text" : below && color === "jewelLabel" ? "textMuted" : color;
-  const serif = styles[variant].fontFamily === fonts.display;
   // A main figure must not break in the middle of a number.
-  const fit = variant === "display" || variant === "displaySmall";
-
+  const fit = variant === "big";
   return (
     <Text
       numberOfLines={fit ? 1 : undefined}
       adjustsFontSizeToFit={fit}
       {...rest}
-      style={[
-        styles[variant],
-        { color: theme.color[token] },
-        tabular ? styles.tabular : serif ? styles.lining : null,
-        style,
-      ]}
+      style={[styles.figures, styles[variant], { color: resolveColor(theme.color, color) }, style]}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  display: { fontFamily: fonts.display, fontSize: 46, lineHeight: 53 },
-  displaySmall: { fontFamily: fonts.display, fontSize: 36, lineHeight: 41 },
-  title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 35 },
-  heading: { fontFamily: fonts.display, fontSize: 26, lineHeight: 33 },
-  figure: { fontFamily: fonts.display, fontSize: 23, lineHeight: 30 },
-  figureLarge: { fontFamily: fonts.display, fontSize: 30, lineHeight: 38 },
-  body: { fontFamily: fonts.regular, fontSize: 17, lineHeight: 26 },
-  strong: { fontFamily: fonts.medium, fontSize: 17, lineHeight: 26 },
-  small: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22 },
-  caption: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 21 },
-  lining: { fontVariant: ["lining-nums"] },
-  tabular: { fontVariant: ["tabular-nums", "lining-nums"] },
+  figures: { fontVariant: ["tabular-nums", "lining-nums"] },
+  big: { fontFamily: fonts.display, fontSize: 52, lineHeight: 60, letterSpacing: -0.6 },
+  title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 39 },
+  heading: { fontFamily: fonts.display, fontSize: 25, lineHeight: 31 },
+  figure: { fontFamily: fonts.display, fontSize: 21, lineHeight: 27 },
+  stat: { fontFamily: fonts.semibold, fontSize: 20, lineHeight: 25 },
+  body: { fontFamily: fonts.regular, fontSize: 17, lineHeight: 24 },
+  strong: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 24 },
+  small: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 },
+  label: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 19 },
+  scope: {
+    fontFamily: fonts.semibold,
+    fontSize: 14,
+    lineHeight: 20,
+    letterSpacing: 1.8,
+    textTransform: "uppercase",
+  },
 });

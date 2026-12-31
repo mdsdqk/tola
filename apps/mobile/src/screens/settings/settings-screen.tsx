@@ -1,7 +1,7 @@
 import { KIND_GROUP_LABEL, type Errors } from "@tola/core";
 import Constants from "expo-constants";
 import { useState } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { Alert, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { saveDeductions, useDeductions, useMembers } from "@/data";
 import { fieldMessage } from "@/lib/messages";
@@ -35,7 +35,7 @@ export function SettingsScreen() {
   const texts = { ...deductionTextsFrom(deductions), ...edits };
   const dirty = deductionsChanged(texts, deductions);
   const names = members.map((member) => member.name).join(", ");
-  const version = Constants.expoConfig?.version ?? "0.1.0";
+  const version = Constants.expoConfig?.version ?? "0.1.1";
 
   async function save() {
     setSaving(true);
@@ -48,6 +48,8 @@ export function SettingsScreen() {
       setErrors({});
       setEdits({});
       setSaved(true);
+    } catch {
+      Alert.alert("Couldn't save. Try again.");
     } finally {
       setSaving(false);
     }
@@ -79,10 +81,10 @@ export function SettingsScreen() {
         <Card>
           <View style={styles.card}>
             <Txt variant="heading" accessibilityRole="header">
-              Buyback deductions
+              What a jeweller takes off
             </Txt>
             <Txt color="textMuted">
-              What a jeweller is likely to deduct when you sell or exchange. Used for buyback value.
+              When you sell or exchange. Tola uses it for the "A jeweller might pay" line on each piece.
             </Txt>
             <View style={[styles.fields, stackFields && styles.fieldsStacked]}>
               {DEDUCTION_KINDS.map((kind) => (
@@ -99,7 +101,7 @@ export function SettingsScreen() {
               ))}
             </View>
             <Button
-              title={saved && !dirty ? "Saved" : "Save deductions"}
+              title={saved && !dirty ? "Saved" : "Save"}
               onPress={() => void save()}
               variant="primary"
               disabled={!dirty}
@@ -109,7 +111,10 @@ export function SettingsScreen() {
         </Card>
 
         <Txt>There's no backup in this version yet. Your records are only on this phone.</Txt>
-        <Txt variant="caption" color="textMuted">
+        <Txt variant="small" color="textMuted">
+          Past prices: Reserve Bank of India, and our own from May 2026.
+        </Txt>
+        <Txt variant="small" color="textMuted">
           Tola {version} alpha
         </Txt>
       </View>

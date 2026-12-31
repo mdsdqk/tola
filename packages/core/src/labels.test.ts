@@ -13,16 +13,16 @@ test("kind, relation and acquisition labels", () => {
     coin: "Coin",
     bar: "Bar",
     digital: "Digital gold",
-    sgb: "SGB",
-    manual: "Manual",
+    sgb: "Gold bond",
+    manual: "Something else",
   });
   expect(KIND_GROUP_LABEL).toEqual({
     jewellery: "Jewellery",
     coin: "Coins",
     bar: "Bars",
     digital: "Digital gold",
-    sgb: "SGBs",
-    manual: "Manual",
+    sgb: "Gold bonds",
+    manual: "Other",
   });
   expect(RELATION_LABEL).toEqual({
     self: "You",

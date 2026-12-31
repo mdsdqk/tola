@@ -1,21 +1,22 @@
 import {
-  ACQUISITION_LABEL,
-  ACQUISITIONS,
   FINENESSES,
+  formatPurity,
   indiaDate,
   JEWELLERY_TYPE_LABEL,
-  JEWELLERY_TYPES,
   karatLabel,
-  validateHolding,
-  type Deductions,
-  type Errors,
+  KIND_LABEL,
+  type Acquisition,
   type Fineness,
+  type Holding,
+  type PriceHistory,
+  validateHolding,
 } from "@tola/core";
 import { router, usePreventRemove } from "expo-router";
 import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   Alert,
+  BackHandler,
   Keyboard,
   type ScrollView,
   StyleSheet,
@@ -23,17 +24,19 @@ import {
   View,
 } from "react-native";
 
-import { addHolding, type MemberRow, type StoredRate, updateHolding } from "@/data";
-import { fieldMessage } from "@/lib/messages";
+import { addHolding, type MemberRow, updateHolding } from "@/data";
+import { feel } from "@/lib/feel";
+import { setLanded } from "@/lib/landing";
 import { close } from "@/lib/navigate";
 import { OPENING_MS } from "@/lib/once";
+import { showToast } from "@/lib/toast";
 import { LARGE_TEXT, space, useTheme } from "@/theme";
 import {
+  Button,
   ChipGroup,
-  DateField,
   Field,
   formOf,
-  KindPicker,
+  PiecePicture,
   Screen,
   Segmented,
   SheetHeader,
@@ -43,55 +46,47 @@ import {
 } from "@/ui";
 
 import { AddMemberModal } from "./add-member-modal";
+import { estimateText } from "./estimate";
+import { EstimateBox } from "./estimate-box";
 import {
-  changeKind,
+  CHARGE_FIELDS,
+  choosePiece,
+  errorTexts,
+  type FieldErrors,
   type FieldKey,
   firstError,
-  GRAMS,
   type FormValues,
-  hasMoreValue,
+  hasCharges,
   type InputKey,
   inputOrder,
-  isDirty,
   MORE_FIELDS,
   nextValues,
-  pickType,
-  preview,
+  settle,
   toInput,
-  usable,
-  worth,
+  typedDate,
+  wouldLose,
 } from "./form-values";
-import { MoreDetails } from "./more-details";
+import { JewelleryStep, KindStep } from "./piece-steps";
 import { SaveBar } from "./save-bar";
+import { WhenFields } from "./when-fields";
 
 export type HoldingFormProps = {
-  /** Set when editing. */
-  id?: string;
+  /** The piece being edited, or null for a new one. */
+  stored: Holding | null;
   start: FormValues;
   members: MemberRow[];
-  rate: StoredRate | null;
-  deductions: Deductions;
+  history: PriceHistory;
 };
+
+type Step = "kind" | "jewellery" | "form";
 
 const COMMON_PURITIES: Fineness[] = [999, 916, 750, 585];
 const DIGITAL_PURITIES: Fineness[] = [999, 995];
-
-const LABELS: Record<FieldKey, string> = {
-  netWeightMg: "Net gold weight",
-  currentValuePaise: "Current value",
-  fineness: "Purity",
-  name: "Name",
-  memberId: "Owner",
-  acquisition: "Acquired by",
-  purchasePricePaise: "Price",
-  acquiredOn: "Date",
-  grossWeightMg: "Gross weight",
-  huid: "HUID",
-  makingChargesPaise: "Making charges",
-  gstPaise: "GST",
-  seller: "Seller",
-  notes: "Notes",
-};
+const HOW: { value: Acquisition; label: string }[] = [
+  { value: "purchase", label: "Bought" },
+  { value: "gift", label: "Gift" },
+  { value: "inheritance", label: "Inherited" },
+];
 
 const todayInIndia = () => indiaDate(new Date().toISOString());
 
@@ -108,24 +103,25 @@ function useKeyboardOpen(): boolean {
   return open;
 }
 
-export function HoldingForm({ id, start, members, rate, deductions }: HoldingFormProps) {
-  const editing = id !== undefined;
-  const theme = useTheme();
+export function HoldingForm({ stored, start, members, history }: HoldingFormProps) {
+  const editing = stored !== null;
+  const { memberColor } = useTheme();
   const stacked = useWindowDimensions().fontScale >= LARGE_TEXT;
   const typing = useKeyboardOpen();
+  const today = todayInIndia();
 
-  const [initial, setInitial] = useState(start);
+  const [step, setStep] = useState<Step>(editing ? "form" : "kind");
   const [values, setValues] = useState(start);
-  /** Fields that failed a save. They are checked again as they change. */
-  const [flagged, setFlagged] = useState<string[]>([]);
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [saving, setSaving] = useState<"save" | "another" | null>(null);
   const [added, setAdded] = useState(0);
-  const [moreOpen, setMoreOpen] = useState(() => editing && hasMoreValue(start));
+  const [chargesOpen, setChargesOpen] = useState(start.makingCharges !== "" || start.gst !== "");
+  const [moreOpen, setMoreOpen] = useState([start.grossWeight, start.huid, start.seller, start.notes].some(Boolean));
   const [allPurities, setAllPurities] = useState(false);
   const [addingMember, setAddingMember] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [reveal, setReveal] = useState<{ field: FieldKey } | null>(null);
+  const [reveal, setReveal] = useState<{ field: FieldKey; focus: boolean } | null>(null);
 
   const lock = useRef(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -135,40 +131,52 @@ export function HoldingForm({ id, start, members, rate, deductions }: HoldingFor
   const focused = useRef<InputKey | null>(null);
 
   const { kind } = values;
-  const errors: Errors = {};
-  if (flagged.length > 0) {
-    const checked = validateHolding(toInput(values), {
-      today: todayInIndia(),
-      memberIds: members.map((member) => member.id),
-    });
-    if (!checked.ok) {
-      for (const field of flagged) {
-        const messages = checked.errors[field];
-        if (messages) errors[field] = messages;
-      }
-    }
-  }
-  const message = (field: FieldKey) => fieldMessage(errors, field);
+  const bought = values.acquisition === "purchase";
+  const owner = members.find((member) => member.id === values.memberId)?.index ?? 0;
+  const showCharges = chargesOpen || CHARGE_FIELDS.some((field) => errors[field]);
   const showMore = moreOpen || MORE_FIELDS.some((field) => errors[field]);
+  const estimate = estimateText(values, history, today);
 
-  usePreventRemove(!saved && !leaving && isDirty(values, initial), ({ repeat }) => {
-    Alert.alert(editing ? "Discard your changes?" : "Discard this holding?", undefined, [
-      { text: "Keep editing", style: "cancel" },
-      {
-        text: "Discard",
-        style: "destructive",
-        onPress: () => {
-          setLeaving(true);
-          repeat();
+  usePreventRemove(!saved && !leaving && wouldLose(values, start, editing), ({ repeat }) => {
+    Alert.alert(
+      editing ? "Leave without saving?" : "Leave this piece?",
+      editing ? "Your changes to it will be lost." : "What you've typed will be lost.",
+      [
+        { text: "Keep editing", style: "cancel" },
+        {
+          text: "Leave",
+          style: "destructive",
+          onPress: () => {
+            setLeaving(true);
+            repeat();
+          },
         },
-      },
-    ]);
+      ],
+    );
   });
 
   // Leaves only after the render that lifts the guard above.
   useEffect(() => {
-    if (saved) router.back();
-  }, [saved]);
+    if (!saved) return;
+    if (editing) router.back();
+    else router.dismissTo("/holdings");
+  }, [saved, editing]);
+
+  // Android's Back goes through the steps before it leaves. Nothing typed is lost on the way.
+  useEffect(() => {
+    const previous: Step | null =
+      step === "jewellery" ? (editing ? "form" : "kind") : step === "form" && !editing ? stepBefore(values) : null;
+    if (previous === null) return;
+    const back = BackHandler.addEventListener("hardwareBackPress", () => {
+      setStep(previous);
+      return true;
+    });
+    return () => back.remove();
+  }, [step, editing, values]);
+
+  useEffect(() => {
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [step]);
 
   function scrollTo(field: FieldKey) {
     const node = places.current[field];
@@ -178,14 +186,20 @@ export function HoldingForm({ id, start, members, rate, deductions }: HoldingFor
 
   useEffect(() => {
     if (!reveal) return;
-    // A frame later, so "More details" has been laid out if it just opened.
-    const frame = requestAnimationFrame(() => scrollTo(reveal.field));
+    // A frame later, so that fields which just opened have been laid out.
+    const frame = requestAnimationFrame(() => {
+      const { field, focus } = reveal;
+      const input = inputs.current[field as InputKey];
+      if (focus && input) input.focus();
+      else Keyboard.dismiss();
+      scrollTo(field);
+    });
     return () => cancelAnimationFrame(frame);
   }, [reveal]);
 
   useEffect(() => {
     if (!typing) return;
-    // The save bar shrinks as the keyboard opens, and Android has scrolled the label out of sight by then.
+    // The buttons shrink as the keyboard opens, and Android has scrolled the label out of sight by then.
     const settled = setTimeout(() => {
       if (focused.current) scrollTo(focused.current);
     }, 100);
@@ -194,63 +208,89 @@ export function HoldingForm({ id, start, members, rate, deductions }: HoldingFor
 
   function set(changes: Partial<FormValues>) {
     setValues((current) => ({ ...current, ...changes }));
+    setErrors((current) => settle(current, changes));
+  }
+
+  function choose(...piece: [kind: FormValues["kind"], type: FormValues["jewelleryType"]]) {
+    feel.choose();
+    setValues((current) => choosePiece(current, ...piece));
+    setErrors({});
+    setAllPurities(false);
+    setStep("form");
+  }
+
+  function showErrors(found: FieldErrors) {
+    const first = firstError(found);
+    if (!first) return;
+    feel.wrong();
+    setErrors(found);
+    setReveal({ field: first, focus: true });
+    AccessibilityInfo.announceForAccessibility(found[first] ?? "");
+  }
+
+  function check(): FieldErrors {
+    const checked = validateHolding(toInput(values, stored), { today, memberIds: members.map((member) => member.id) });
+    const found = checked.ok ? {} : errorTexts(checked.errors, values);
+    const when = typedDate(values);
+    return "error" in when ? { ...found, acquiredOn: when.error } : found;
   }
 
   async function save(another: boolean) {
     if (lock.current) return;
+    const found = check();
+    if (firstError(found)) {
+      showErrors(found);
+      return;
+    }
     lock.current = true;
     setSaving(another ? "another" : "save");
-    let stored = false;
+    let done = false;
     try {
-      const input = toInput(values);
-      const result = id === undefined ? await addHolding(input) : await updateHolding(id, input);
-
-      if (!result.ok) {
-        const first = firstError(result.errors);
-        if (!first) {
-          Alert.alert("Couldn't save. This holding isn't here any more.");
+      const input = toInput(values, stored);
+      let id = stored?.id;
+      if (id === undefined) {
+        const result = await addHolding(input);
+        if (!result.ok) return showErrors(errorTexts(result.errors, values));
+        id = result.value.id;
+      } else {
+        const result = await updateHolding(id, input);
+        if (!result.ok) {
+          const texts = errorTexts(result.errors, values);
+          if (firstError(texts)) showErrors(texts);
+          else Alert.alert("Couldn't save. This piece isn't here any more.");
           return;
         }
-        setFlagged(Object.keys(result.errors));
-        if (MORE_FIELDS.some((field) => result.errors[field])) setMoreOpen(true);
-        setReveal({ field: first });
-        AccessibilityInfo.announceForAccessibility(`${LABELS[first]}: ${fieldMessage(result.errors, first)}`);
-        return;
       }
 
-      stored = true;
+      done = true;
+      feel.done();
+      showToast(`${values.name.trim()} saved`, { raised: another });
       if (!another) {
+        if (!editing) setLanded(id);
         setSaved(true);
         return;
       }
-      const next = nextValues(values);
-      setInitial(next);
-      setValues(next);
-      setFlagged([]);
+      Keyboard.dismiss();
+      setValues(nextValues(values));
+      setErrors({});
+      setChargesOpen(false);
       setMoreOpen(false);
       setAdded((count) => count + 1);
-      scroll.current?.scrollTo({ y: 0, animated: false });
-      requestAnimationFrame(() => {
-        const input = inputs.current[kind === "manual" ? "currentValuePaise" : "netWeightMg"];
-        // Android won't reopen the keyboard for a field that still has focus.
-        input?.blur();
-        input?.focus();
-      });
+      setStep("kind");
     } catch {
       Alert.alert("Couldn't save. Try again.");
     } finally {
       setSaving(null);
       // A second tap still holds the old values, and would store the same piece again.
-      if (!stored) lock.current = false;
+      if (!done) lock.current = false;
       else if (another) setTimeout(() => (lock.current = false), OPENING_MS);
     }
   }
 
-  function next() {
-    const order = inputOrder(kind, showMore);
-    const at = focused.current ? order.indexOf(focused.current) : -1;
-    const following = order[at + 1];
-    if (at < 0 || !following) {
+  function next(from: InputKey) {
+    const order = inputOrder(values, { charges: showCharges, more: showMore });
+    const following = order[order.indexOf(from) + 1];
+    if (!following) {
       Keyboard.dismiss();
       return;
     }
@@ -271,110 +311,103 @@ export function HoldingForm({ id, start, members, rate, deductions }: HoldingFor
     </View>
   );
 
-  const textProps = (field: InputKey) => ({
+  const inputProps = (field: InputKey) => ({
     ref: (node: TextFieldRef | null) => {
       inputs.current[field] = node;
     },
     onFocus: () => {
       focused.current = field;
     },
-    error: message(field),
+    returnKeyType: "next" as const,
+    submitBehavior: "submit" as const,
+    onSubmitEditing: () => next(field),
   });
+  const textProps = (field: InputKey) => ({ ...inputProps(field), error: errors[field] });
+
+  if (step !== "form") {
+    const first = step === "kind";
+    return (
+      <Screen
+        scrollRef={scroll}
+        header={
+          first ? (
+            <SheetHeader title="Add gold" onClose={() => close()} />
+          ) : (
+            <View style={styles.header}>
+              <Button
+                title="Back"
+                icon="back"
+                variant="ghost"
+                flush="left"
+                onPress={() => setStep(editing ? "form" : "kind")}
+              />
+              <Button title="Close" variant="ghost" onPress={() => close()} />
+            </View>
+          )
+        }
+      >
+        {first && added > 0 ? (
+          <Txt variant="small" color="textMuted" accessibilityLiveRegion="polite" style={styles.added}>
+            {`${added} added`}
+          </Txt>
+        ) : null}
+        {first ? (
+          <KindStep
+            owner={owner}
+            onPick={(picked) => {
+              if (picked !== "jewellery") return choose(picked, null);
+              feel.choose();
+              setStep("jewellery");
+            }}
+          />
+        ) : (
+          <JewelleryStep owner={owner} onPick={(type) => choose("jewellery", type)} />
+        )}
+      </Screen>
+    );
+  }
 
   const expanded = allPurities || (values.fineness !== null && !COMMON_PURITIES.includes(values.fineness));
-  const purities = kind === "digital" ? DIGITAL_PURITIES : expanded ? [...FINENESSES] : COMMON_PURITIES;
+  const piece =
+    values.jewelleryType !== null
+      ? JEWELLERY_TYPE_LABEL[values.jewelleryType]
+      : kind === "jewellery"
+        ? "Other jewellery"
+        : KIND_LABEL[kind];
 
   return (
     <Screen
       scrollRef={scroll}
-      header={
-        <View style={[styles.header, { borderBottomColor: theme.color.frame }]}>
-          <SheetHeader title={editing ? "Edit holding" : "Add holding"} onClose={() => close()} />
-          {added > 0 ? (
-            <Txt variant="small" color="textMuted" accessibilityLiveRegion="polite" style={styles.added}>
-              {`${added} added`}
-            </Txt>
-          ) : null}
-        </View>
-      }
+      header={<SheetHeader title={editing ? "Edit" : "Add gold"} onClose={() => close()} />}
       footer={
         <SaveBar
-          form={formOf(values)}
-          worth={worth(kind, preview(values, rate, deductions), usable(values.netWeight, GRAMS))}
           editing={editing}
           typing={typing}
           saving={saving}
-          onNext={next}
           onSave={() => void save(false)}
           onSaveAnother={() => void save(true)}
         />
       }
     >
       <View ref={content} collapsable={false} style={styles.form}>
-        {editing ? null : (
-          <KindPicker value={kind} onChange={(picked) => setValues((current) => changeKind(current, picked))} />
-        )}
-
-        {kind === "manual" ? (
-          place(
-            "currentValuePaise",
-            <TextField
-              {...textProps("currentValuePaise")}
-              label="Current value"
-              prefix="₹"
-              large
-              keyboardType="decimal-pad"
-              value={values.currentValue}
-              onChangeText={(currentValue) => set({ currentValue })}
-            />,
-          )
-        ) : (
-          place(
-            "netWeightMg",
-            <TextField
-              {...textProps("netWeightMg")}
-              label={kind === "jewellery" ? "Net gold weight" : kind === "sgb" ? "Units" : "Weight"}
-              hint={
-                kind === "jewellery"
-                  ? 'Excludes stones. Shown as "Net wt" on bills.'
-                  : kind === "sgb"
-                    ? "1 unit is 1 gram"
-                    : undefined
-              }
-              suffix={kind === "sgb" ? undefined : "g"}
-              large
-              keyboardType="decimal-pad"
-              value={values.netWeight}
-              onChangeText={(netWeight) => set({ netWeight })}
-            />,
-          )
-        )}
-
-        {kind === "manual" || kind === "sgb"
-          ? null
-          : place(
-              "fineness",
-              <Field label="Purity" error={message("fineness")}>
-                <Segmented
-                  label="Purity"
-                  options={purities.map((value) => ({ value, label: karatLabel(value), sub: String(value) }))}
-                  value={values.fineness}
-                  onChange={(fineness) => set({ fineness })}
-                  trailing={
-                    kind === "digital" || expanded ? undefined : { title: "More", onPress: () => setAllPurities(true) }
-                  }
-                />
-              </Field>,
+        <View style={styles.picked}>
+          <PiecePicture form={formOf(values)} owner={owner} size={76} />
+          <View style={styles.column}>
+            <Txt variant="heading" accessibilityRole="header">
+              {piece}
+            </Txt>
+            {editing && kind !== "jewellery" ? null : (
+              <Button
+                title="Change"
+                variant="ghost"
+                flush="left"
+                accessibilityLabel="Change what it is"
+                onPress={() => setStep(kind === "jewellery" ? "jewellery" : "kind")}
+              />
             )}
-
-        {kind === "jewellery" ? (
-          <ChipGroup
-            label="Type of jewellery"
-            options={JEWELLERY_TYPES.map((value) => ({ value, label: JEWELLERY_TYPE_LABEL[value], emblem: value }))}
-            value={values.jewelleryType}
-            onChange={(type) => setValues((current) => pickType(current, type))}
-          />
-        ) : null}
+          </View>
+          {added > 0 ? <Txt variant="small" color="textMuted">{`${added} added`}</Txt> : null}
+        </View>
 
         {place(
           "name",
@@ -382,23 +415,93 @@ export function HoldingForm({ id, start, members, rate, deductions }: HoldingFor
             {...textProps("name")}
             label="Name"
             autoCapitalize="sentences"
+            maxLength={120}
             value={values.name}
             onChangeText={(name) => set({ name })}
           />,
         )}
 
+        {kind === "manual"
+          ? place(
+              "currentValuePaise",
+              <TextField
+                {...textProps("currentValuePaise")}
+                label="What it's worth now"
+                prefix="₹"
+                large
+                keyboardType="decimal-pad"
+                value={values.currentValue}
+                onChangeText={(currentValue) => set({ currentValue })}
+              />,
+            )
+          : place(
+              "netWeightMg",
+              <TextField
+                {...textProps("netWeightMg")}
+                label={kind === "sgb" ? "Units" : "Weight"}
+                hint={
+                  kind === "jewellery"
+                    ? 'Gold only, without stones. Bills call it "Net wt".'
+                    : kind === "sgb"
+                      ? "1 unit is 1 gram"
+                      : undefined
+                }
+                suffix={kind === "sgb" ? undefined : "g"}
+                large
+                keyboardType="decimal-pad"
+                value={values.netWeight}
+                onChangeText={(netWeight) => set({ netWeight })}
+              />,
+            )}
+
+        {kind === "manual" || kind === "sgb"
+          ? null
+          : place(
+              "fineness",
+              <Field label="Purity" error={errors.fineness}>
+                {expanded && kind !== "digital" ? (
+                  <ChipGroup
+                    label="Purity"
+                    options={FINENESSES.map((value) => ({ value, label: formatPurity(value) }))}
+                    value={values.fineness}
+                    onChange={(fineness) => set({ fineness })}
+                  />
+                ) : (
+                  <Segmented
+                    label="Purity"
+                    options={(kind === "digital" ? DIGITAL_PURITIES : COMMON_PURITIES).map((value) => ({
+                      value,
+                      label: karatLabel(value),
+                      sub: String(value),
+                    }))}
+                    value={values.fineness}
+                    onChange={(fineness) => {
+                      feel.choose();
+                      set({ fineness });
+                    }}
+                  />
+                )}
+                {expanded || kind === "digital" ? null : (
+                  <Button title="Other purities" variant="ghost" flush="left" onPress={() => setAllPurities(true)} />
+                )}
+              </Field>,
+            )}
+
         {place(
           "memberId",
-          <Field label="Owner" error={message("memberId")}>
+          <Field label="Whose is it?" error={errors.memberId}>
             <ChipGroup
-              label="Owner"
+              label="Whose is it?"
               options={members.map((member) => ({
                 value: member.id,
                 label: member.name,
-                dot: theme.memberColor(member.index),
+                dot: memberColor(member.index),
               }))}
               value={values.memberId}
-              onChange={(memberId) => set({ memberId })}
+              onChange={(memberId) => {
+                feel.choose();
+                set({ memberId });
+              }}
               trailing={{ title: "Add member", icon: "plus", onPress: () => setAddingMember(true) }}
             />
           </Field>,
@@ -406,75 +509,49 @@ export function HoldingForm({ id, start, members, rate, deductions }: HoldingFor
 
         {place(
           "acquisition",
-          <Field label="Acquired by" error={message("acquisition")}>
+          <Field label="How did you get it?" error={errors.acquisition}>
             <Segmented
-              label="Acquired by"
-              options={ACQUISITIONS.map((value) => ({ value, label: ACQUISITION_LABEL[value] }))}
+              label="How did you get it?"
+              options={HOW}
               value={values.acquisition}
-              onChange={(acquisition) => set({ acquisition })}
+              onChange={(acquisition) => {
+                feel.choose();
+                set({ acquisition });
+              }}
             />
           </Field>,
         )}
 
-        <View style={[styles.pair, stacked && styles.stacked]}>
-          {place(
-            "purchasePricePaise",
-            <TextField
-              {...textProps("purchasePricePaise")}
-              label="Price"
-              optional
-              prefix="₹"
-              keyboardType="decimal-pad"
-              value={values.price}
-              onChangeText={(price) => set({ price })}
-            />,
-            !stacked,
-          )}
-          {place(
-            "acquiredOn",
-            <DateField
-              label="Date"
-              optional
-              value={values.acquiredOn}
-              onChange={(acquiredOn) => set({ acquiredOn })}
-              max={todayInIndia()}
-              error={message("acquiredOn")}
-            />,
-            !stacked,
-          )}
-        </View>
+        {place(
+          "acquiredOn",
+          <WhenFields
+            values={values}
+            onChange={set}
+            today={today}
+            error={errors.acquiredOn}
+            yearInput={inputProps("acquiredOn")}
+          />,
+        )}
 
-        <MoreDetails
-          open={showMore}
-          summary={kind === "jewellery" ? "Making charges, GST, HUID, seller" : "Seller, notes"}
-          onToggle={() => setMoreOpen(!showMore)}
-        >
-          {kind === "jewellery" ? (
-            <>
-              {place(
-                "grossWeightMg",
-                <TextField
-                  {...textProps("grossWeightMg")}
-                  label="Gross weight"
-                  suffix="g"
-                  keyboardType="decimal-pad"
-                  value={values.grossWeight}
-                  onChangeText={(grossWeight) => set({ grossWeight })}
-                />,
-              )}
-              {place(
-                "huid",
-                <TextField
-                  {...textProps("huid")}
-                  label="HUID"
-                  hint="Six characters on the hallmark and the bill."
-                  autoCapitalize="characters"
-                  autoCorrect={false}
-                  maxLength={6}
-                  value={values.huid}
-                  onChangeText={(huid) => set({ huid: huid.toUpperCase() })}
-                />,
-              )}
+        {bought
+          ? place(
+              "purchasePricePaise",
+              <TextField
+                {...textProps("purchasePricePaise")}
+                label="What did you pay?"
+                optional
+                hint="The full amount on the bill"
+                prefix="₹"
+                keyboardType="decimal-pad"
+                value={values.price}
+                onChangeText={(price) => set({ price })}
+              />,
+            )
+          : null}
+
+        {bought && hasCharges(kind) ? (
+          showCharges ? (
+            <View style={[styles.pair, stacked && styles.stacked]}>
               {place(
                 "makingChargesPaise",
                 <TextField
@@ -485,40 +562,107 @@ export function HoldingForm({ id, start, members, rate, deductions }: HoldingFor
                   value={values.makingCharges}
                   onChangeText={(makingCharges) => set({ makingCharges })}
                 />,
+                !stacked,
               )}
               {place(
                 "gstPaise",
                 <TextField
                   {...textProps("gstPaise")}
-                  label="GST"
+                  label="GST or tax"
                   prefix="₹"
                   keyboardType="decimal-pad"
                   value={values.gst}
                   onChangeText={(gst) => set({ gst })}
                 />,
+                !stacked,
               )}
-            </>
-          ) : null}
-          {place(
-            "seller",
-            <TextField
-              {...textProps("seller")}
-              label="Seller"
-              value={values.seller}
-              onChangeText={(seller) => set({ seller })}
-            />,
-          )}
-          {place(
-            "notes",
-            <TextField
-              {...textProps("notes")}
-              label="Notes"
-              multiline
-              value={values.notes}
-              onChangeText={(notes) => set({ notes })}
-            />,
-          )}
-        </MoreDetails>
+            </View>
+          ) : (
+            <Button
+              title="Add making charges and GST"
+              icon="plus"
+              variant="ghost"
+              flush="left"
+              onPress={() => {
+                setChargesOpen(true);
+                setReveal({ field: "makingChargesPaise", focus: true });
+              }}
+            />
+          )
+        ) : null}
+
+        {estimate ? <EstimateBox {...estimate} /> : null}
+
+        {showMore ? (
+          <>
+            {kind === "jewellery" ? (
+              <>
+                {place(
+                  "grossWeightMg",
+                  <TextField
+                    {...textProps("grossWeightMg")}
+                    label="Weight with stones"
+                    optional
+                    hint={'Bills call it "Gross wt".'}
+                    suffix="g"
+                    keyboardType="decimal-pad"
+                    value={values.grossWeight}
+                    onChangeText={(grossWeight) => set({ grossWeight })}
+                  />,
+                )}
+                {place(
+                  "huid",
+                  <TextField
+                    {...textProps("huid")}
+                    label="HUID"
+                    optional
+                    hint="Six characters on the hallmark and the bill."
+                    autoCapitalize="characters"
+                    autoCorrect={false}
+                    maxLength={6}
+                    value={values.huid}
+                    onChangeText={(huid) => set({ huid: huid.toUpperCase() })}
+                  />,
+                )}
+              </>
+            ) : null}
+            {place(
+              "seller",
+              <TextField
+                {...textProps("seller")}
+                label="Bought from"
+                optional
+                value={values.seller}
+                onChangeText={(seller) => set({ seller })}
+              />,
+            )}
+            {place(
+              "notes",
+              <TextField
+                {...textProps("notes")}
+                label="Notes"
+                optional
+                multiline
+                returnKeyType="default"
+                submitBehavior="newline"
+                onSubmitEditing={undefined}
+                value={values.notes}
+                onChangeText={(notes) => set({ notes })}
+              />,
+            )}
+          </>
+        ) : (
+          <Button
+            title={kind === "jewellery" ? "Add HUID, seller or notes" : "Add seller or notes"}
+            icon="plus"
+            variant="ghost"
+            flush="left"
+            onPress={() => {
+              setMoreOpen(true);
+              setReveal({ field: kind === "jewellery" ? "grossWeightMg" : "seller", focus: false });
+            }}
+          />
+        )}
       </View>
 
       {addingMember ? (
@@ -534,11 +678,16 @@ export function HoldingForm({ id, start, members, rate, deductions }: HoldingFor
   );
 }
 
+function stepBefore(values: FormValues): Step {
+  return values.kind === "jewellery" ? "jewellery" : "kind";
+}
+
 const styles = StyleSheet.create({
-  header: { borderBottomWidth: 1, paddingBottom: space[1] },
-  added: { paddingHorizontal: space[4] },
-  form: { gap: space[4] },
-  pair: { flexDirection: "row", alignItems: "flex-start", gap: space[3] },
+  header: { flexDirection: "row", justifyContent: "space-between", paddingLeft: space[4], paddingTop: space[2] },
+  added: { marginBottom: space[2] },
+  form: { gap: 22 },
+  picked: { flexDirection: "row", alignItems: "center", gap: 14 },
+  pair: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   stacked: { flexDirection: "column", alignItems: "stretch" },
   column: { flex: 1 },
 });

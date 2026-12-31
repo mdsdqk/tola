@@ -17,6 +17,8 @@ export interface Tx {
   /** Pass only the fields that changed. */
   update<N extends TableName>(table: N, id: string, changes: Changes<N>): Promise<void>;
   softDelete(table: TableName, id: string): Promise<void>;
+  /** Brings back a row that was soft-deleted. */
+  restore(table: TableName, id: string): Promise<void>;
 }
 
 let queue: Promise<unknown> = Promise.resolve();
@@ -80,6 +82,10 @@ export function write<T>(
       },
       async softDelete(name, id) {
         await change(name, id, { deletedAt: at });
+      },
+      async restore(name, id) {
+        const table = tableNamed(name);
+        await db.update(table).set({ deletedAt: null, updatedAt: at }).where(eq(table.id, id));
       },
     });
   });

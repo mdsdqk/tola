@@ -1,68 +1,79 @@
-import { formatDate, formatExactRupees, formatGain, formatRupees, formatWeight, indiaDate, KIND_LABEL } from "@tola/core";
-import { Stack } from "expo-router";
-import { useRef, useState } from "react";
-import { Alert, StyleSheet, useWindowDimensions, View } from "react-native";
-
-import { deleteHolding, type Deductions, type HoldingRow, useDeductions, useHolding } from "@/data";
-import { close, open } from "@/lib/navigate";
-import { space } from "@/theme";
 import {
-  Badge,
+  formatDate,
+  formatExactRupees,
+  formatGain,
+  formatRupees,
+  formatWeight,
+  indiaDate,
+  karatLabel,
+  whereMoneyWent,
+} from "@tola/core";
+import { useRef, useState } from "react";
+import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { deleteHolding, type PieceDetail, restoreHolding, usePiece } from "@/data";
+import { feel } from "@/lib/feel";
+import { setLanded } from "@/lib/landing";
+import { close, open } from "@/lib/navigate";
+import { showToast } from "@/lib/toast";
+import { space, useTheme } from "@/theme";
+import {
+  BodySheet,
   Button,
+  CountUp,
+  DashedLine,
   EmptyState,
   formOf,
-  HoldingJewel,
-  Pair,
-  type PairItem,
-  Row,
-  Rows,
+  RateNotice,
   Screen,
   Section,
+  Stats,
+  Tint,
   Txt,
 } from "@/ui";
 
-import { buybackLabel, detailRows, gainTone, isCrore } from "./holding-text";
-
-/** The native header covers the top. */
-const EDGES = ["right", "bottom", "left"] as const;
-const JEWEL = 260;
+import { ExplainSheet } from "../explain/explain-sheet";
+import type { Topic } from "../explain/explain-text";
+import { useRateRefresh } from "../rate/use-rate-refresh";
+import { HeroPicture } from "./hero-picture";
+import { detailRows, pieceStats } from "./holding-text";
+import { MoneyWent } from "./money-went";
 
 const leave = () => close("/holdings");
 
+async function undoDelete(id: string) {
+  setLanded(id);
+  const back = await restoreHolding(id).catch(() => false);
+  if (!back) showToast("Couldn't bring it back");
+}
+
 export function HoldingScreen({ id }: { id: string }) {
-  const row = useHolding(id);
-  const deductions = useDeductions();
-  /** What was there when "Delete" was confirmed, shown while the screen closes. */
-  const [deleted, setDeleted] = useState<HoldingRow | null>(null);
+  const piece = usePiece(id);
+  /** What was there when "Delete" was tapped, shown while the screen closes. */
+  const [deleted, setDeleted] = useState<PieceDetail | null>(null);
   const lock = useRef(false);
-  const deleting = deleted !== null;
-  const shown = deleted ?? row;
+  const { color } = useTheme();
+  const shown = deleted ?? piece;
 
-  if (shown === undefined || deductions === undefined) return <Screen edges={EDGES}>{null}</Screen>;
-
+  if (shown === undefined) return <View style={[styles.fill, { backgroundColor: color.bg }]} />;
   if (shown === null) {
     return (
-      <Screen edges={EDGES}>
-        <Stack.Screen options={{ headerRight: undefined }} />
-        <EmptyState title="This holding isn't here any more." action={{ title: "Back to holdings", onPress: leave }} />
+      <Screen>
+        <EmptyState title="This piece isn't here any more." action={{ title: "Back to holdings", onPress: leave }} />
       </Screen>
     );
   }
 
-  function confirmDelete(current: HoldingRow) {
-    Alert.alert(`Delete ${current.holding.name}?`, "This can't be undone.", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Delete", style: "destructive", onPress: () => void remove(current) },
-    ]);
-  }
-
-  async function remove(current: HoldingRow) {
+  async function remove(current: PieceDetail) {
     if (lock.current) return;
     lock.current = true;
     setDeleted(current);
     try {
       await deleteHolding(id);
+      feel.done();
       leave();
+      showToast(`${current.holding.name} deleted`, { undo: () => void undoDelete(id) });
     } catch {
       lock.current = false;
       setDeleted(null);
@@ -70,171 +81,168 @@ export function HoldingScreen({ id }: { id: string }) {
     }
   }
 
+  return <Page piece={shown} onDelete={() => void remove(shown)} />;
+}
+
+function Page({ piece, onDelete }: { piece: PieceDetail; onDelete: () => void }) {
+  const { color, memberTint } = useTheme();
+  const { top, bottom } = useSafeAreaInsets();
+  const [topic, setTopic] = useState<Topic | null>(null);
+  const { refreshing, refresh } = useRateRefresh(piece.rate);
+
+  const { holding, member, valuation, rate, history } = piece;
+  const { id, kind, name, netWeightMg, fineness, soldOn, salePricePaise } = holding;
+  const { marketValuePaise, buybackValuePaise, realizedGainPaise } = valuation;
+  const sold = holding.status === "sold";
+  const worthPaise = sold ? salePricePaise : marketValuePaise;
+  const waiting = !sold && worthPaise === null;
+
+  const stats = sold || waiting ? [] : pieceStats(piece, setTopic);
+  const bill = sold || !rate ? null : whereMoneyWent(holding, rate, history);
+  // Nothing to say when the jeweller would take nothing off.
+  const offer = !sold && buybackValuePaise !== null && buybackValuePaise !== marketValuePaise ? buybackValuePaise : null;
+
+  const facts = [
+    netWeightMg !== null && !waiting ? formatWeight(netWeightMg) : "",
+    fineness === null ? "" : karatLabel(fineness),
+  ].filter((fact) => fact !== "");
+
   return (
-    <Screen edges={EDGES}>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
+    <View style={[styles.fill, { backgroundColor: color.bg }]}>
+      <ScrollView contentContainerStyle={{ paddingBottom: bottom + space[5] }}>
+        <View style={[styles.top, { paddingTop: top + space[1] }]}>
+          <Tint from={memberTint(member.index)} />
+          <View style={styles.bar}>
+            <Button title="Back" icon="back" variant="ghost" flush="left" onPress={leave} />
             <Button
               title="Edit"
               variant="ghost"
+              flush="right"
               onPress={() => open({ pathname: "/holdings/[id]/edit", params: { id } })}
             />
-          ),
-        }}
-      />
-      <Details
-        row={shown}
-        deductions={deductions}
-        onSale={() => open({ pathname: "/holdings/[id]/sale", params: { id } })}
-        onDelete={() => confirmDelete(shown)}
-        deleting={deleting}
-      />
-    </Screen>
-  );
-}
-
-type DetailsProps = {
-  row: HoldingRow;
-  deductions: Deductions;
-  deleting: boolean;
-  onSale: () => void;
-  onDelete: () => void;
-};
-
-function Details({ row: { holding, member, valuation }, deductions, deleting, onSale, onDelete }: DetailsProps) {
-  const { width } = useWindowDimensions();
-  const { kind, status, netWeightMg, purchasePricePaise, soldOn, salePricePaise } = holding;
-  const { marketValuePaise, buybackValuePaise, gainPaise, sunkChargesPaise, realizedGainPaise } = valuation;
-  const sold = status === "sold";
-
-  const pair: PairItem[] = [];
-  if (!sold && buybackValuePaise !== null) {
-    pair.push({
-      label: kind === "manual" ? "Buyback value" : buybackLabel(deductions[kind]),
-      value: formatRupees(buybackValuePaise),
-    });
-  }
-  if (gainPaise !== null) {
-    pair.push({ label: "Unrealised gain", value: formatGain(gainPaise), color: gainTone(gainPaise) });
-  }
-
-  return (
-    <View style={styles.stack}>
-      <View style={styles.hero}>
-        <HoldingJewel form={formOf(holding)} size={Math.min(JEWEL, width - space[4] * 2)} />
-        <Txt variant="title" accessibilityRole="header" style={styles.centre}>
-          {holding.name}
-        </Txt>
-        <Txt color="textMuted" style={styles.centre}>
-          {`${member.name} · ${KIND_LABEL[kind]}`}
-        </Txt>
-        {sold ? (
-          <View style={styles.badge}>
-            <Badge text="Sold" tone="sold" />
           </View>
-        ) : null}
+          <HeroPicture id={id} form={formOf(holding)} owner={member.index} />
+          <Txt variant="scope" color="textMuted" accessibilityRole="header" style={styles.centre}>
+            {name}
+          </Txt>
+          {worthPaise !== null ? (
+            <CountUp variant="big" value={worthPaise} format={sold ? formatExactRupees : formatRupees} />
+          ) : netWeightMg !== null ? (
+            <Txt variant="big">{formatWeight(netWeightMg)}</Txt>
+          ) : null}
+          <Txt variant="strong">{facts.length > 0 ? facts.join(" · ") : member.name}</Txt>
+          {sold && soldOn !== null ? <Txt color="textMuted">{`Sold on ${formatDate(soldOn)}`}</Txt> : null}
+          {kind === "manual" && !sold ? (
+            <Txt variant="small" color="textMuted">{`Entered on ${formatDate(indiaDate(holding.updatedAt))}`}</Txt>
+          ) : null}
+        </View>
 
-        {sold ? (
-          salePricePaise !== null ? (
-            <View accessible style={styles.figure}>
-              <Txt variant="small" color="textMuted">
-                Sale price
-              </Txt>
-              <Txt variant={isCrore(salePricePaise) ? "displaySmall" : "display"}>{formatRupees(salePricePaise)}</Txt>
+        <BodySheet>
+          <View style={styles.sections}>
+            <View>
+              {waiting ? (
+                <RateNotice
+                  title="No gold price yet"
+                  body="Tola needs the internet once to get it. Your gold is saved."
+                  busy={refreshing}
+                  onRetry={refresh}
+                />
+              ) : sold ? (
+                realizedGainPaise === null ? null : (
+                  <Stats
+                    items={[
+                      { label: "Originally paid", value: formatExactRupees(holding.purchasePricePaise ?? 0) },
+                      {
+                        label: realizedGainPaise < 0 ? "You lost" : "You made",
+                        value: formatGain(realizedGainPaise),
+                        color: realizedGainPaise < 0 ? "negative" : "positive",
+                      },
+                    ]}
+                  />
+                )
+              ) : stats.length > 0 ? (
+                <Stats items={stats} />
+              ) : (
+                <Txt color="textMuted" style={styles.centre}>
+                  {kind === "manual"
+                    ? "Add what you paid to see how it has grown"
+                    : holding.acquiredOn === null
+                      ? "Add when you got it to see how it has grown. The year is enough."
+                      : "We don't have a gold price from then, so there's nothing to compare with."}
+                </Txt>
+              )}
             </View>
-          ) : null
-        ) : marketValuePaise !== null ? (
-          <View accessible style={styles.figure}>
-            <Txt variant="small" color="textMuted">
-              Market value
-            </Txt>
-            <Txt variant={isCrore(marketValuePaise) ? "displaySmall" : "display"}>
-              {formatRupees(marketValuePaise)}
-            </Txt>
-            {kind === "manual" ? (
-              <Txt variant="small" color="textMuted">
-                {`Last updated ${formatDate(indiaDate(holding.updatedAt))}`}
-              </Txt>
-            ) : null}
-          </View>
-        ) : netWeightMg !== null ? (
-          <View accessible style={styles.figure}>
-            <Txt variant="small" color="textMuted">
-              Weight
-            </Txt>
-            <Txt variant="display">{formatWeight(netWeightMg)}</Txt>
-            <Txt variant="small" color="textMuted">
-              Value not available yet
-            </Txt>
-          </View>
-        ) : null}
-      </View>
 
-      {pair.length > 0 ? <Pair items={pair} /> : null}
-
-      {sold ? (
-        <Section title="Sale">
-          <Rows>
-            {soldOn !== null ? <Row label="Sold on" value={formatDate(soldOn)} /> : null}
-            {salePricePaise !== null ? <Row label="Sale price" value={formatExactRupees(salePricePaise)} /> : null}
-            {realizedGainPaise !== null ? (
-              <Row label="Realised gain" value={formatGain(realizedGainPaise)} valueColor={gainTone(realizedGainPaise)} />
-            ) : null}
-          </Rows>
-        </Section>
-      ) : (
-        <Section title="Cost">
-          <Rows>
-            {purchasePricePaise !== null ? (
-              <Row label="Total price" value={formatExactRupees(purchasePricePaise)} />
-            ) : (
-              <Row label={<Txt color="textMuted">No price recorded. Add one to see your gain.</Txt>} />
-            )}
-            {sunkChargesPaise !== null ? (
-              <Row
-                label="Making charges and GST"
-                note="Not recoverable on sale"
-                value={formatExactRupees(sunkChargesPaise)}
+            {bill ? (
+              <MoneyWent
+                bill={bill}
+                paidPaise={holding.purchasePricePaise ?? 0}
+                onExplain={() =>
+                  setTopic({
+                    kind: "bill",
+                    acquiredOn: holding.acquiredOn ?? "",
+                    paidPaise: holding.purchasePricePaise ?? 0,
+                    goldPaise: bill.goldPaise,
+                    chargesPaise: bill.chargesPaise,
+                  })
+                }
               />
             ) : null}
-          </Rows>
-        </Section>
-      )}
 
-      <Section title="Details">
-        <Rows>
-          {detailRows(holding).map((detail) => (
-            <Row
-              key={detail.label}
-              label={detail.label}
-              value={detail.value}
-              valueColor={detail.missing ? "textMuted" : undefined}
-            />
-          ))}
-        </Rows>
-      </Section>
+            <Section title="Details">
+              {detailRows(holding, member.name).map(({ label, value }) => (
+                <View key={label}>
+                  <View accessible style={styles.detail}>
+                    <Txt variant="small" color="textMuted">
+                      {label}
+                    </Txt>
+                    <Txt selectable style={styles.value}>
+                      {value}
+                    </Txt>
+                  </View>
+                  <DashedLine />
+                </View>
+              ))}
+              {offer === null ? null : (
+                <Txt variant="small" color="textMuted" style={styles.offer}>
+                  {`A jeweller might pay about ${formatRupees(offer)} for it today.`}
+                </Txt>
+              )}
+            </Section>
 
-      <View style={styles.actions}>
-        {sold ? null : (
-          <View style={styles.action}>
-            <Button title="Record sale" onPress={onSale} disabled={deleting} />
+            <View style={styles.actions}>
+              {sold ? null : (
+                <Button
+                  title="Record sale"
+                  onPress={() => open({ pathname: "/holdings/[id]/sale", params: { id } })}
+                />
+              )}
+              <Button title="Delete" variant="ghostDanger" onPress={onDelete} />
+            </View>
           </View>
-        )}
-        <View style={styles.action}>
-          <Button title="Delete" variant="danger" onPress={onDelete} disabled={deleting} />
-        </View>
-      </View>
+        </BodySheet>
+      </ScrollView>
+      {topic ? <ExplainSheet topic={topic} onClose={() => setTopic(null)} /> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  stack: { gap: space[5] },
-  hero: { alignItems: "center", gap: space[1] },
+  fill: { flex: 1 },
+  top: { alignItems: "center", paddingHorizontal: space[4], paddingBottom: 54 },
+  bar: { alignSelf: "stretch", flexDirection: "row", justifyContent: "space-between" },
   centre: { textAlign: "center" },
-  badge: { alignItems: "center" },
-  figure: { alignItems: "center", alignSelf: "stretch", marginTop: space[2] },
-  actions: { flexDirection: "row", gap: space[2] },
-  action: { flex: 1 },
+  sections: { gap: space[6] },
+  detail: {
+    minHeight: 46,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    columnGap: space[4],
+    paddingVertical: 10,
+  },
+  value: { flexShrink: 1, textAlign: "right", marginLeft: "auto" },
+  offer: { marginTop: 18 },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: space[2] },
 });

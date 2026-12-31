@@ -1,5 +1,6 @@
 import type { Fineness } from "./types";
 import { indiaTime, isRealDate } from "./time";
+import { divRoundHalfUp } from "./valuation";
 
 function parseYmd(text: string): { year: number; month: number; day: number } | null {
   if (!isRealDate(text)) return null;
@@ -94,12 +95,33 @@ export function formatGain(paise: number): string {
   return formatWholeRupees(rupees);
 }
 
+/** Up to 3 decimals and no trailing zeros: "10.5 g". */
 export function formatWeight(mg: number): string {
-  const sign = mg < 0 ? MINUS : "";
-  const abs = Math.abs(mg);
-  const whole = Math.trunc(abs / 1000);
-  const frac = String(abs % 1000).padStart(3, "0");
-  return `${sign}${groupIndian(String(whole))}.${frac} g`;
+  return `${mg < 0 ? MINUS : ""}${formatGramsInput(mg)} g`;
+}
+
+const LAKH_PAISE = 1_00_000_00;
+const CRORE_PAISE = 100 * LAKH_PAISE;
+
+function formatShortSize(paise: number): string {
+  const abs = Math.abs(paise);
+  if (abs < LAKH_PAISE) return formatRupees(abs);
+  const inHundredths = (unit: number) => Number(divRoundHalfUp(BigInt(abs) * 100n, BigInt(unit)));
+  const lakhs = inHundredths(LAKH_PAISE);
+  const [hundredths, suffix] = lakhs < 100_00 ? [lakhs, "L"] : [inHundredths(CRORE_PAISE), "Cr"];
+  const whole = groupIndian(String(Math.trunc(hundredths / 100)));
+  return `₹${whole}.${String(hundredths % 100).padStart(2, "0")}${suffix}`;
+}
+
+/** For small spaces: "₹2.08L" or "₹1.38Cr" from a lakh up. Never for a total. */
+export function formatShortRupees(paise: number): string {
+  return `${paise < 0 ? MINUS : ""}${formatShortSize(paise)}`;
+}
+
+export function formatShortGain(paise: number): string {
+  const size = formatShortSize(paise);
+  if (size === "₹0") return size;
+  return `${paise < 0 ? MINUS : "+"}${size}`;
 }
 
 export function formatRupeesInput(paise: number): string {
@@ -130,6 +152,30 @@ function trimPercent(bps: number): string {
 export function formatPercent(bps: number): string {
   const sign = bps < 0 ? MINUS : "";
   return `${sign}${trimPercent(bps)}%`;
+}
+
+/** For shares of a whole, where decimals don't help: "46%", "Under 1%". */
+export function formatPercentWhole(bps: number): string {
+  if (bps > 0 && bps < 100) return "Under 1%";
+  return `${Math.trunc((bps + 50) / 100)}%`;
+}
+
+/** One decimal below 100%, whole from there: "15.2%", "207%". */
+export function formatYearly(bps: number): string {
+  const abs = Math.abs(bps);
+  const tenths = Math.trunc((abs + 5) / 10);
+  if (tenths === 0) return "0%";
+  const size =
+    tenths < 1000
+      ? `${Math.trunc(tenths / 10)}.${tenths % 10}`
+      : groupIndian(String(Math.trunc((abs + 50) / 100)));
+  return `${bps < 0 ? MINUS : ""}${size}%`;
+}
+
+/** The same, always signed: "+15.2%". */
+export function formatReturn(bps: number): string {
+  const text = formatYearly(bps);
+  return bps > 0 && text !== "0%" ? `+${text}` : text;
 }
 
 export function formatPercentInput(bps: number): string {

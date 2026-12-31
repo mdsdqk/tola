@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Pressable, type PressableProps, StyleSheet } from "react-native";
 
-import { radius, space, useTheme } from "../theme";
+import { fonts, radius, space, useTheme } from "../theme";
 import { Txt } from "./txt";
 
 export type ChipProps = Pick<PressableProps, "onPress" | "accessibilityRole" | "accessibilityState"> & {
@@ -19,13 +19,13 @@ export function Chip({ title, checked = false, children, ...press }: ChipProps) 
       style={({ pressed }) => [
         styles.chip,
         {
-          borderColor: checked ? color.selected : color.fieldBorder,
-          backgroundColor: checked ? color.accentSoft : pressed ? color.surface2 : color.surface,
+          borderColor: checked ? color.accent : color.fieldBorder,
+          backgroundColor: checked ? color.accentSoft : pressed ? color.pressed : color.bg,
         },
       ]}
     >
       {children}
-      <Txt color={checked ? "accentStrong" : "text"} style={styles.title}>
+      <Txt color={checked ? "accentStrong" : "text"} style={[styles.title, checked && styles.checked]}>
         {title}
       </Txt>
     </Pressable>
@@ -37,11 +37,12 @@ const styles = StyleSheet.create({
     minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
-    gap: 7,
-    paddingHorizontal: space[3],
+    gap: 8,
+    paddingHorizontal: 14,
     paddingVertical: space[1],
     borderWidth: 1,
-    borderRadius: radius.md,
+    borderRadius: radius.control,
   },
   title: { flexShrink: 1 },
+  checked: { fontFamily: fonts.semibold },
 });

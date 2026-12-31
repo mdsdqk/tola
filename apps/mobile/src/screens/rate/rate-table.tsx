@@ -12,7 +12,7 @@ export function RateTable({ pricePaisePerGram }: { pricePaisePerGram: number }) 
   const rule = { borderBottomColor: color.border };
 
   return (
-    <View style={[styles.table, { borderTopColor: color.frame }]}>
+    <View style={styles.table}>
       {stack ? null : (
         // Each row's label says which figure is which, so the headings aren't read.
         <View
@@ -39,16 +39,16 @@ export function RateTable({ pricePaisePerGram }: { pricePaisePerGram: number }) 
           <View
             key={fineness}
             accessible
-            accessibilityLabel={`${karat}, ${fineness}. 1 gram ${one}. 10 grams ${ten}.`}
+            accessibilityLabel={`${karat}. 1 gram ${one}. 10 grams ${ten}.`}
             style={[styles.row, stack && styles.stacked, rule]}
           >
             <Txt style={!stack && styles.cell}>
-              {karat} <Txt color="textMuted">{fineness}</Txt>
+              {karat}
             </Txt>
-            <Txt tabular style={!stack && [styles.cell, styles.right]}>
+            <Txt style={!stack && [styles.cell, styles.right]}>
               {stack ? `1 gram ${one}` : one}
             </Txt>
-            <Txt tabular style={!stack && [styles.cell, styles.right]}>
+            <Txt style={!stack && [styles.cell, styles.right]}>
               {stack ? `10 grams ${ten}` : ten}
             </Txt>
           </View>
@@ -59,7 +59,7 @@ export function RateTable({ pricePaisePerGram }: { pricePaisePerGram: number }) 
 }
 
 const styles = StyleSheet.create({
-  table: { borderTopWidth: 1 },
+  table: { marginTop: space[2] },
   row: { flexDirection: "row", gap: space[2], paddingVertical: space[3], borderBottomWidth: 1 },
   head: { paddingVertical: space[2] },
   stacked: { flexDirection: "column", gap: space[1] },

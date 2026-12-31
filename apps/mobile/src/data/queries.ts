@@ -1,20 +1,19 @@
 import {
-  daysBetween,
+  FINENESSES,
+  KINDS,
   indiaDate,
   isRateStale,
   karatLabel,
   overview,
   returns,
   splitBy,
-  summarize,
   valueHolding,
 } from "@tola/core";
-import { and, asc, count, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNotNull, isNull } from "drizzle-orm";
 
-import { dayPrices, earlierPrices, joinHistory } from "./history";
+import { dayPrices, earlierPrices, joinHistory, recentPrices } from "./history";
 import { DEFAULT_DEDUCTIONS, goldRates, holdings, members, portfolios } from "./schema";
 import type {
-  Dashboard,
   GoldFilter,
   Household,
   PieceDetail,
@@ -100,22 +99,7 @@ export async function latestRate(db: Db): Promise<StoredRate | null> {
   return rows[0] ?? null;
 }
 
-/** The last rate of each day in India, newest first. Today counts as one of the `days`. */
-export async function rateHistory(db: Db, days: number, now: string): Promise<StoredRate[]> {
-  const rows = await db
-    .select(rateColumns)
-    .from(goldRates)
-    .orderBy(desc(goldRates.asOf), desc(goldRates.createdAt));
-  const today = indiaDate(now);
-  const lastOfDay = new Map<string, StoredRate>();
-  for (const rate of rows) {
-    const day = indiaDate(rate.asOf);
-    if (daysBetween(day, today) < days && !lastOfDay.has(day)) lastOfDay.set(day, rate);
-  }
-  return [...lastOfDay.values()];
-}
-
-async function holdingRows(db: Db, where: ReturnType<typeof and>): Promise<HoldingRow[]> {
+async function holdingRows(db: Db, where: ReturnType<typeof and>, now: string): Promise<HoldingRow[]> {
   const rows = await db
     .select()
     .from(holdings)
@@ -124,21 +108,30 @@ async function holdingRows(db: Db, where: ReturnType<typeof and>): Promise<Holdi
   const owners = new Map((await listMembers(db)).map((member) => [member.id, member]));
   const rate = await latestRate(db);
   const deductions = await getDeductions(db);
+  const history = joinHistory(await dayPrices(db));
+  const today = indiaDate(now);
 
   return rows.flatMap((row) => {
     const member = owners.get(row.memberId);
     if (!member) return [];
     const holding = toHolding(row);
-    return [{ holding, member, valuation: valueHolding(holding, rate, deductions) }];
+    return [
+      {
+        holding,
+        member,
+        valuation: valueHolding(holding, rate, deductions),
+        returns: returns([holding], rate, history, today),
+      },
+    ];
   });
 }
 
-export function listHoldings(db: Db, status: Holding["status"]): Promise<HoldingRow[]> {
-  return holdingRows(db, eq(holdings.status, status));
+export function listHoldings(db: Db, status: Holding["status"], now: string): Promise<HoldingRow[]> {
+  return holdingRows(db, eq(holdings.status, status), now);
 }
 
-export async function getHolding(db: Db, id: string): Promise<HoldingRow | null> {
-  const rows = await holdingRows(db, eq(holdings.id, id));
+export async function getHolding(db: Db, id: string, now: string): Promise<HoldingRow | null> {
+  const rows = await holdingRows(db, eq(holdings.id, id), now);
   return rows[0] ?? null;
 }
 
@@ -151,24 +144,13 @@ export async function findHolding(db: Db, id: string): Promise<Holding | undefin
   return rows[0] ? toHolding(rows[0]) : undefined;
 }
 
-export async function dashboard(db: Db): Promise<Dashboard> {
-  const held = (
-    await db
-      .select()
-      .from(holdings)
-      .where(and(isNull(holdings.deletedAt), eq(holdings.status, "held")))
-  ).map(toHolding);
-  const memberRows = await listMembers(db);
-  const rate = await latestRate(db);
-  const deductions = await getDeductions(db);
-
-  return {
-    summary: summarize(held, memberRows, rate, deductions),
-    members: memberRows,
-    rate,
-    deductions,
-    noCostCount: held.filter((holding) => holding.purchasePricePaise === null).length,
-  };
+/** Who owned a piece that has been deleted. */
+export async function deletedOwner(db: Db, id: string): Promise<string | undefined> {
+  const rows = await db
+    .select({ memberId: holdings.memberId })
+    .from(holdings)
+    .where(and(eq(holdings.id, id), isNotNull(holdings.deletedAt)));
+  return rows[0]?.memberId;
 }
 
 /** What a piece counts under in each split. Both kinds of 24K gold are one purity here. */
@@ -180,7 +162,7 @@ export function splitKey(holding: Holding, by: GoldFilter["by"]): string {
 
 /** Everything on the dashboard, for all the gold or for one person, purity or type. */
 export async function getHousehold(db: Db, filter: GoldFilter | null, now: string): Promise<Household> {
-  const rows = await listHoldings(db, "held");
+  const rows = await listHoldings(db, "held", now);
   const rate = await latestRate(db);
   const days = await dayPrices(db);
   const memberRows = await listMembers(db);
@@ -196,24 +178,37 @@ export async function getHousehold(db: Db, filter: GoldFilter | null, now: strin
   const split = (by: GoldFilter["by"]) =>
     splitBy(filter?.by === by ? everything : pieces, (piece) => splitKey(piece, by), rate);
 
+  // In a steady order, so a chip doesn't move when the price does.
+  const has = (by: GoldFilter["by"], keys: string[]) => {
+    const used = new Set(everything.map((piece) => splitKey(piece, by)));
+    return keys.filter((key) => used.has(key));
+  };
+
   return {
     everyPieceCount: everything.length,
     pieces,
     members: memberRows,
     rate,
+    rateIsToday: fromToday,
+    rateChangePaise: fromToday && earlier.yesterday !== null ? rate.pricePaisePerGram - earlier.yesterday : null,
     stale,
+    recentPrices: recentPrices(days, rate, now),
     overview: overview(pieces, rate, fromToday ? earlier.yesterday : null, history, today),
     priceThirtyDaysAgo: stale ? null : earlier.thirtyDaysAgo,
     split: { member: split("member"), purity: split("purity"), kind: split("kind") },
+    choices: {
+      member: has("member", memberRows.map((member) => member.id)),
+      purity: has("purity", [...new Set(FINENESSES.map(karatLabel)), "none"]),
+      kind: has("kind", [...KINDS]),
+    },
     history,
     today,
   };
 }
 
-/** One piece with its own returns. A sold piece has none, only its sale. */
+/** One piece, with what its page needs to explain the figures. */
 export async function getPiece(db: Db, id: string, now: string): Promise<PieceDetail | null> {
-  const row = await getHolding(db, id);
+  const row = await getHolding(db, id, now);
   if (!row) return null;
-  const history = joinHistory(await dayPrices(db));
-  return { ...row, history, returns: returns([row.holding], await latestRate(db), history, indiaDate(now)) };
+  return { ...row, history: joinHistory(await dayPrices(db)), rate: await latestRate(db) };
 }

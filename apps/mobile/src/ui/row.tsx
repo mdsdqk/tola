@@ -28,7 +28,7 @@ export function Row({ label, note, value, valueColor, total = false, onPress, ri
     styles.row,
     stack && styles.stacked,
     !stack && (right || onPress || dot) ? styles.centred : null,
-    { borderBottomColor: total ? color.frame : color.border },
+    { borderBottomColor: total ? color.border : color.border },
     plain && styles.plain,
   ];
 
@@ -48,7 +48,7 @@ export function Row({ label, note, value, valueColor, total = false, onPress, ri
         </View>
       </View>
       {value !== undefined ? (
-        <Txt variant={variant} color={valueColor} tabular style={!stack && styles.value}>
+        <Txt variant={variant} color={valueColor} style={!stack && styles.value}>
           {value}
         </Txt>
       ) : null}
@@ -66,7 +66,7 @@ export function Row({ label, note, value, valueColor, total = false, onPress, ri
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      style={({ pressed }) => [style, pressed && { backgroundColor: color.surface2 }]}
+      style={({ pressed }) => [style, pressed && { backgroundColor: color.pressed }]}
     >
       {content}
     </Pressable>

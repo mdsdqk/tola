@@ -33,16 +33,16 @@ function show(value: string): string {
   return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
 }
 
-export function DateField({ label, optional, hint, error, value, onChange, max }: DateFieldProps) {
-  const { color, mode } = useTheme();
+export function DateField({ label, labelHidden, optional, hint, error, value, onChange, max }: DateFieldProps) {
+  const { color } = useTheme();
   const [open, setOpen] = useState(false);
   const text = value ? show(value) : "Choose a date";
   const maximum = max ? toDate(max) : undefined;
   const ios = Platform.OS === "ios";
 
   return (
-    <Field label={label} optional={optional} hint={hint} error={error}>
-      <View style={[styles.box, { backgroundColor: color.surface, borderColor: error ? color.negative : color.fieldBorder }]}>
+    <Field label={label} labelHidden={labelHidden} optional={optional} hint={hint} error={error}>
+      <View style={[styles.box, { backgroundColor: color.bg, borderColor: error ? color.negative : color.fieldBorder }]}>
         <Pressable
           onPress={() => {
             Keyboard.dismiss();
@@ -51,9 +51,9 @@ export function DateField({ label, optional, hint, error, value, onChange, max }
           accessibilityRole="button"
           accessibilityLabel={`${label}, ${text}`}
           accessibilityHint={error ?? hint}
-          style={({ pressed }) => [styles.value, pressed && { backgroundColor: color.surface2 }]}
+          style={({ pressed }) => [styles.value, pressed && { backgroundColor: color.pressed }]}
         >
-          <Txt variant="small" color={value ? "text" : "textMuted"}>
+          <Txt color={value ? "text" : "textMuted"}>
             {text}
           </Txt>
         </Pressable>
@@ -76,7 +76,7 @@ export function DateField({ label, optional, hint, error, value, onChange, max }
             display={ios ? "inline" : "default"}
             value={value ? toDate(value) : (maximum ?? new Date())}
             maximumDate={maximum}
-            themeVariant={mode}
+            themeVariant="light"
             accentColor={color.accent}
             onValueChange={(_event, date) => {
               // Android's picker is a dialog that has closed by now.
@@ -93,6 +93,6 @@ export function DateField({ label, optional, hint, error, value, onChange, max }
 }
 
 const styles = StyleSheet.create({
-  box: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderRadius: radius.sm, overflow: "hidden" },
-  value: { flex: 1, minHeight: 48, justifyContent: "center", paddingHorizontal: space[3], paddingVertical: space[2] },
+  box: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderRadius: radius.control, overflow: "hidden" },
+  value: { flex: 1, minHeight: 52, justifyContent: "center", paddingHorizontal: 14, paddingVertical: space[2] },
 });

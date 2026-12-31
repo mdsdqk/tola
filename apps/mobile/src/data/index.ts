@@ -3,6 +3,7 @@ import { randomUUID } from "expo-crypto";
 import { createActions } from "./actions";
 import { createCardDeck } from "./card-deck";
 import { getDb } from "./database";
+import { dayPrices, joinHistory } from "./history";
 import * as queries from "./queries";
 import { createRefresher } from "./rates";
 import type { DataApi } from "./types";
@@ -13,6 +14,8 @@ export type * from "./types";
 
 const now = () => new Date().toISOString();
 
+const HOUSEHOLD_TABLES = ["holdings", "members", "portfolios", "gold_rates", "daily_rates"];
+
 export const usePortfolioExists: DataApi["usePortfolioExists"] = () =>
   useQuery(["portfolios"], () => queries.portfolioExists(getDb()));
 
@@ -20,32 +23,10 @@ export const useMembers: DataApi["useMembers"] = () =>
   useQuery(["members", "holdings"], () => queries.listMembers(getDb()));
 
 export const useHoldings: DataApi["useHoldings"] = (status) =>
-  useQuery(
-    ["holdings", "members", "portfolios", "gold_rates"],
-    () => queries.listHoldings(getDb(), status),
-    status,
-  );
-
-export const useHolding: DataApi["useHolding"] = (id) =>
-  useQuery(
-    ["holdings", "members", "portfolios", "gold_rates"],
-    () => queries.getHolding(getDb(), id),
-    id,
-  );
-
-export const useLatestRate: DataApi["useLatestRate"] = () =>
-  useQuery(["gold_rates"], () => queries.latestRate(getDb()));
-
-export const useRateHistory: DataApi["useRateHistory"] = (days) =>
-  useQuery(["gold_rates"], () => queries.rateHistory(getDb(), days, now()), String(days));
+  useQuery(HOUSEHOLD_TABLES, () => queries.listHoldings(getDb(), status, now()), status);
 
 export const useDeductions: DataApi["useDeductions"] = () =>
   useQuery(["portfolios"], () => queries.getDeductions(getDb()));
-
-export const useDashboard: DataApi["useDashboard"] = () =>
-  useQuery(["holdings", "members", "portfolios", "gold_rates"], () => queries.dashboard(getDb()));
-
-const HOUSEHOLD_TABLES = ["holdings", "members", "portfolios", "gold_rates", "daily_rates"];
 
 export const useHousehold: DataApi["useHousehold"] = (filter) =>
   useQuery(
@@ -56,6 +37,9 @@ export const useHousehold: DataApi["useHousehold"] = (filter) =>
 
 export const usePiece: DataApi["usePiece"] = (id) =>
   useQuery(HOUSEHOLD_TABLES, () => queries.getPiece(getDb(), id, now()), id);
+
+export const usePriceHistory: DataApi["usePriceHistory"] = () =>
+  useQuery(["daily_rates"], async () => joinHistory(await dayPrices(getDb())));
 
 // Kept for the life of the app: a new one would move on to the next set.
 let deck: ReturnType<typeof createCardDeck> | null = null;
@@ -74,6 +58,7 @@ export const removeMember: DataApi["removeMember"] = (id) => actions().removeMem
 export const addHolding: DataApi["addHolding"] = (input) => actions().addHolding(input);
 export const updateHolding: DataApi["updateHolding"] = (id, input) => actions().updateHolding(id, input);
 export const deleteHolding: DataApi["deleteHolding"] = (id) => actions().deleteHolding(id);
+export const restoreHolding: DataApi["restoreHolding"] = (id) => actions().restoreHolding(id);
 export const recordSale: DataApi["recordSale"] = (id, input) => actions().recordSale(id, input);
 export const saveDeductions: DataApi["saveDeductions"] = (input) => actions().saveDeductions(input);
 

@@ -132,7 +132,9 @@
         "received": {
           "count": 0,
           "thenPaise": 0,
-          "nowPaise": 0
+          "nowPaise": 0,
+          "grownPaise": null,
+          "grownBps": null
         }
       }
     },
@@ -197,7 +199,9 @@
         "received": {
           "count": 1,
           "thenPaise": 4092429,
-          "nowPaise": 18712100
+          "nowPaise": 18712100,
+          "grownPaise": 14619671,
+          "grownBps": 35724
         }
       }
     },
@@ -240,7 +244,9 @@
         "received": {
           "count": 0,
           "thenPaise": 0,
-          "nowPaise": 0
+          "nowPaise": 0,
+          "grownPaise": null,
+          "grownBps": null
         }
       }
     },
@@ -283,7 +289,9 @@
         "received": {
           "count": 2,
           "thenPaise": 4713898,
-          "nowPaise": 22426292
+          "nowPaise": 22426292,
+          "grownPaise": 17712394,
+          "grownBps": 37575
         }
       }
     },
@@ -315,7 +323,9 @@
         "received": {
           "count": 0,
           "thenPaise": 0,
-          "nowPaise": 0
+          "nowPaise": 0,
+          "grownPaise": null,
+          "grownBps": null
         }
       }
     },
@@ -347,7 +357,9 @@
         "received": {
           "count": 0,
           "thenPaise": 0,
-          "nowPaise": 0
+          "nowPaise": 0,
+          "grownPaise": null,
+          "grownBps": null
         }
       }
     },
@@ -379,7 +391,9 @@
         "received": {
           "count": 0,
           "thenPaise": 0,
-          "nowPaise": 0
+          "nowPaise": 0,
+          "grownPaise": null,
+          "grownBps": null
         }
       }
     },
@@ -411,7 +425,9 @@
         "received": {
           "count": 0,
           "thenPaise": 0,
-          "nowPaise": 0
+          "nowPaise": 0,
+          "grownPaise": null,
+          "grownBps": null
         }
       }
     },
@@ -443,7 +459,9 @@
         "received": {
           "count": 0,
           "thenPaise": 0,
-          "nowPaise": 0
+          "nowPaise": 0,
+          "grownPaise": null,
+          "grownBps": null
         }
       }
     },
@@ -475,7 +493,9 @@
         "received": {
           "count": 0,
           "thenPaise": 0,
-          "nowPaise": 0
+          "nowPaise": 0,
+          "grownPaise": null,
+          "grownBps": null
         }
       }
     },
@@ -507,7 +527,9 @@
         "received": {
           "count": 0,
           "thenPaise": 0,
-          "nowPaise": 0
+          "nowPaise": 0,
+          "grownPaise": null,
+          "grownBps": null
         }
       }
     },
@@ -539,7 +561,9 @@
         "received": {
           "count": 0,
           "thenPaise": 0,
-          "nowPaise": 0
+          "nowPaise": 0,
+          "grownPaise": null,
+          "grownBps": null
         }
       }
     },
@@ -582,7 +606,9 @@
         "received": {
           "count": 0,
           "thenPaise": 0,
-          "nowPaise": 0
+          "nowPaise": 0,
+          "grownPaise": null,
+          "grownBps": null
         }
       }
     },
@@ -625,7 +651,9 @@
         "received": {
           "count": 0,
           "thenPaise": 0,
-          "nowPaise": 0
+          "nowPaise": 0,
+          "grownPaise": null,
+          "grownBps": null
         }
       }
     },
@@ -1097,7 +1125,9 @@
         "received": {
           "count": 15,
           "thenPaise": 36030711,
-          "nowPaise": 136147203
+          "nowPaise": 136147203,
+          "grownPaise": 100116492,
+          "grownBps": 27786
         }
       }
     },
@@ -1162,7 +1192,9 @@
         "received": {
           "count": 1,
           "thenPaise": 4092429,
-          "nowPaise": null
+          "nowPaise": null,
+          "grownPaise": null,
+          "grownBps": null
         }
       }
     }

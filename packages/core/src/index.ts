@@ -31,6 +31,8 @@ export type {
 
 export { parseDecimal } from "./parse";
 export { divRoundHalfUp, rateForFineness, valueHolding } from "./valuation";
+export { whereMoneyWent } from "./bill";
+export type { Bill } from "./bill";
 export { cardsFor } from "./cards";
 export type { Card, CardPiece, CardsInput, SeenCards } from "./cards";
 export { overview, splitBy } from "./overview";
@@ -57,14 +59,19 @@ export {
   formatInstant,
   formatPercent,
   formatPercentInput,
+  formatPercentWhole,
   formatPurity,
+  formatReturn,
   formatRupees,
   formatRupeesInput,
   formatShortDate,
+  formatShortGain,
+  formatShortRupees,
   formatWeight,
+  formatYearly,
   karatLabel,
 } from "./format";
-export { daysBetween, indiaDate, isRateStale, isRealDate, rateAge } from "./time";
+export { addDays, daysBetween, indiaDate, isAfterDay, isRateStale, isRealDate, rateAge } from "./time";
 export {
   ACQUISITION_LABEL,
   JEWELLERY_TYPE_LABEL,

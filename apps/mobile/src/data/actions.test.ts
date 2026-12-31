@@ -8,6 +8,8 @@ import * as queries from "./queries";
 import { goldRates, holdings, members, portfolios } from "./schema";
 import { coin, openTestDb, setUp } from "./test-db";
 
+const NOW = "2026-12-02T05:00:00.000Z";
+
 async function household() {
   const context = await setUp();
   await context.actions.createPortfolio("Asha");
@@ -33,7 +35,7 @@ describe("first run", () => {
     expect(await queries.portfolioExists(db)).toBe(false);
     expect(await queries.listMembers(db)).toEqual([]);
     expect(await queries.latestRate(db)).toBeNull();
-    expect(await queries.getHolding(db, "nothing")).toBeNull();
+    expect(await queries.getHolding(db, "nothing", NOW)).toBeNull();
     expect(await queries.getDeductions(db)).toEqual({
       jewellery: 1000,
       coin: 300,
@@ -41,7 +43,7 @@ describe("first run", () => {
       digital: 300,
       sgb: 0,
     });
-    expect((await queries.dashboard(db)).summary.totals.holdingsCount).toBe(0);
+    expect((await queries.getHousehold(db, null, NOW)).everyPieceCount).toBe(0);
   });
 
   it("creates one portfolio with a self member, once", async () => {
@@ -103,17 +105,13 @@ describe("the summary.json household", () => {
       createdAt: context.clock.now(),
     });
 
-    const result = await queries.dashboard(db);
-    expect(result.summary.totals).toMatchObject({
-      marketValuePaise: 19672172,
-      buybackValuePaise: 18304955,
-      unrealizedGainPaise: 1369169,
-    });
-    expect(result.noCostCount).toBe(1);
+    const result = await queries.getHousehold(db, null, NOW);
+    expect(result.overview.valuePaise).toBe(19672172);
+    expect(result.overview.returns).toMatchObject({ returnsPaise: 1369169, unpricedCount: 0 });
     expect(result.rate?.pricePaisePerGram).toBe(1000000);
     expect(result.members.map((member) => member.heldCount)).toEqual([3, 1]);
 
-    const rows = await queries.listHoldings(db, "held");
+    const rows = await queries.listHoldings(db, "held", NOW);
     expect(rows.map((row) => row.holding.name)).toEqual(["ETF", "Ring", "Coin", "Necklace"]);
     expect(rows[2]?.member).toMatchObject({ name: "Ravi", index: 1 });
     expect(rows[2]?.valuation.marketValuePaise).toBe(5000000);
@@ -227,8 +225,8 @@ describe("holdings", () => {
       ok: false,
       errors: { status: ["is already sold"] },
     });
-    expect((await queries.getHolding(db, id))?.holding).toMatchObject({ status: "sold", ...sale });
-    expect((await queries.dashboard(db)).summary.totals.holdingsCount).toBe(0);
+    expect((await queries.getHolding(db, id, NOW))?.holding).toMatchObject({ status: "sold", ...sale });
+    expect((await queries.getHousehold(db, null, NOW)).everyPieceCount).toBe(0);
     expect((await queries.listMembers(db))[0]).toMatchObject({ heldCount: 0, soldCount: 1 });
   });
 
@@ -237,10 +235,31 @@ describe("holdings", () => {
     const { db, actions, asha } = context;
     const id = await add(context, coin(asha));
     await actions.deleteHolding(id);
-    expect(await queries.getHolding(db, id)).toBeNull();
-    expect(await queries.listHoldings(db, "held")).toEqual([]);
-    expect((await queries.dashboard(db)).summary.totals.holdingsCount).toBe(0);
+    expect(await queries.getHolding(db, id, NOW)).toBeNull();
+    expect(await queries.listHoldings(db, "held", NOW)).toEqual([]);
+    expect((await queries.getHousehold(db, null, NOW)).everyPieceCount).toBe(0);
     expect(await db.select().from(holdings)).toHaveLength(1);
+  });
+
+  it("brings a deleted holding back as it was, unless its owner has gone", async () => {
+    const context = await household();
+    const { db, actions, asha } = context;
+    const id = await add(context, coin(asha));
+    const before = (await queries.getHolding(db, id, NOW))?.holding;
+    await actions.deleteHolding(id);
+    expect(await actions.restoreHolding(id)).toBe(true);
+    const after = (await queries.getHolding(db, id, NOW))?.holding;
+    expect({ ...after, updatedAt: "" }).toEqual({ ...before, updatedAt: "" });
+    // It isn't deleted any more, so there's nothing to undo.
+    expect(await actions.restoreHolding(id)).toBe(false);
+
+    const ravi = await actions.addMember({ name: "Kabir", relation: "child" });
+    if (!ravi.ok) throw new Error("setup failed");
+    const his = await add(context, coin(ravi.value.id));
+    await actions.deleteHolding(his);
+    await actions.removeMember(ravi.value.id);
+    expect(await actions.restoreHolding(his)).toBe(false);
+    expect(await queries.getHolding(db, his, NOW)).toBeNull();
   });
 
   it("lists a sold piece apart from the ones still held", async () => {
@@ -250,7 +269,7 @@ describe("holdings", () => {
     await add(context, coin(asha, "Kept coin"));
     await actions.recordSale(id, { soldOn: "2026-12-01", salePricePaise: 5000000 });
     const names = async (status: "held" | "sold") =>
-      (await queries.listHoldings(db, status)).map((row) => row.holding.name);
+      (await queries.listHoldings(db, status, NOW)).map((row) => row.holding.name);
     expect(await names("held")).toEqual(["Kept coin"]);
     expect(await names("sold")).toEqual(["Old coin"]);
   });
@@ -266,10 +285,10 @@ describe("holdings", () => {
     const file = join(mkdtempSync(join(tmpdir(), "tola-")), "copy.db");
     sqlite.exec(`VACUUM INTO '${file.replaceAll("\\", "/")}'`);
     const again = await openTestDb(file);
-    const rows = await queries.listHoldings(again.db, "held");
+    const rows = await queries.listHoldings(again.db, "held", NOW);
     again.sqlite.close();
     expect(rows.map((row) => [row.holding.name, row.member.name])).toEqual([["Moved", "Ravi"]]);
-    expect(await queries.listHoldings(db, "held")).toHaveLength(1);
+    expect(await queries.listHoldings(db, "held", NOW)).toHaveLength(1);
   });
 });
 
@@ -280,6 +299,6 @@ describe("deductions", () => {
     expect((await actions.saveDeductions({ ...next, sgb: 10001 })).ok).toBe(false);
     expect((await actions.saveDeductions(next)).ok).toBe(true);
     expect(await queries.getDeductions(db)).toEqual(next);
-    expect((await queries.dashboard(db)).deductions).toEqual(next);
+    expect(await queries.getDeductions(db)).toEqual(next);
   });
 });

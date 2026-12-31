@@ -6,20 +6,20 @@ import { rateMessage } from "./rate-message";
 const rate = { asOf: "2026-11-30T20:00:00.000Z" };
 
 describe("rateMessage", () => {
-  it("names the day of the rate still in use", () => {
-    expect(rateMessage("failed", rate)).toBe("Couldn't get today's rate. Using the one from 1 Dec.");
+  it("names the day of the price still in use", () => {
+    expect(rateMessage("failed", rate)).toBe("Couldn't get a newer price. Using the one from 1 Dec.");
   });
 
-  it("says only that it failed when there's no rate", () => {
-    expect(rateMessage("failed", null)).toBe("Couldn't get today's rate.");
+  it("says the gold is safe when there's no price at all", () => {
+    expect(rateMessage("failed", null)).toBe("Couldn't get the price. Your gold is saved.");
   });
 
   it("says when there's nothing newer", () => {
-    expect(rateMessage("unchanged", rate)).toBe("There's no newer rate yet.");
-    expect(rateMessage("skipped", rate)).toBe("There's no newer rate yet.");
+    expect(rateMessage("unchanged", rate)).toBe("There's no newer price yet");
+    expect(rateMessage("skipped", rate)).toBe("There's no newer price yet");
   });
 
-  it("is quiet after a success", () => {
-    expect(rateMessage("updated", rate)).toBeNull();
+  it("confirms a new one", () => {
+    expect(rateMessage("updated", rate)).toBe("Got the latest price");
   });
 });

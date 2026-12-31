@@ -10,11 +10,10 @@ import type {
   Result,
   Returns,
   Share,
-  Summary,
   Valuation,
 } from "@tola/core";
 
-export type { Deductions, Holding, Member, Rate, Result, Summary, Valuation };
+export type { Deductions, Holding, Member, Rate, Result, Valuation };
 
 export interface StoredRate extends Rate {
   id: string;
@@ -33,15 +32,13 @@ export interface HoldingRow {
   holding: Holding;
   member: MemberRow;
   valuation: Valuation;
+  /** Its own. A sold piece has none, only its sale. */
+  returns: Returns;
 }
 
-export interface Dashboard {
-  summary: Summary;
-  members: MemberRow[];
-  rate: StoredRate | null;
-  deductions: Deductions;
-  /** Held holdings with no purchase price. */
-  noCostCount: number;
+export interface DayPrice {
+  date: string;
+  pricePaisePerGram: number;
 }
 
 /** One person's gold, one purity ("22K", or "none") or one kind. */
@@ -56,18 +53,25 @@ export interface Household {
   pieces: Holding[];
   members: MemberRow[];
   rate: StoredRate | null;
+  rateIsToday: boolean;
+  /** Per gram of 24K since yesterday. Null when either day's price isn't known. */
+  rateChangePaise: number | null;
   stale: boolean;
+  /** Up to 30 days, oldest first. Empty until there are enough to draw. */
+  recentPrices: DayPrice[];
   overview: Overview;
   priceThirtyDaysAgo: number | null;
   split: Record<GoldFilter["by"], Share[]>;
+  /** Everything there is to filter by, whatever is chosen. */
+  choices: Record<GoldFilter["by"], string[]>;
   /** For the graph and for estimates. */
   history: PriceHistory;
   today: string;
 }
 
 export interface PieceDetail extends HoldingRow {
-  returns: Returns;
   history: PriceHistory;
+  rate: StoredRate | null;
 }
 
 export type RefreshOutcome =
@@ -86,14 +90,9 @@ export interface DataApi {
   useMembers(): MemberRow[] | undefined;
   /** Newest first. */
   useHoldings(status: Holding["status"]): HoldingRow[] | undefined;
-  /** null when it doesn't exist or was deleted. */
-  useHolding(id: string): HoldingRow | null | undefined;
-  /** null when there has never been a rate. */
-  useLatestRate(): StoredRate | null | undefined;
-  /** The last rate of each day in India, newest first. */
-  useRateHistory(days: number): StoredRate[] | undefined;
   useDeductions(): Deductions | undefined;
-  useDashboard(): Dashboard | undefined;
+  /** For estimating what a piece cost. */
+  usePriceHistory(): PriceHistory | undefined;
   /** The dashboard's figures, for all the gold or for what the filter picks. */
   useHousehold(filter: GoldFilter | null): Household | undefined;
   /** null when it doesn't exist or was deleted. */
@@ -110,6 +109,8 @@ export interface DataApi {
   /** Writes only the fields that changed. Kind can't change. */
   updateHolding(id: string, input: HoldingInput): Promise<Result<null>>;
   deleteHolding(id: string): Promise<void>;
+  /** Undoes a delete. False when its owner has been removed since. */
+  restoreHolding(id: string): Promise<boolean>;
   recordSale(id: string, input: { soldOn: unknown; salePricePaise: unknown }): Promise<Result<null>>;
   saveDeductions(input: Record<keyof Deductions, unknown>): Promise<Result<null>>;
   /** Asks the server only when it has something newer. force shortens the wait after a failure. Never throws. */

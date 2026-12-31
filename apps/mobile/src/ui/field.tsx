@@ -23,7 +23,7 @@ export function Field({ label, labelHidden = false, optional, hint, error, child
   return (
     <View style={styles.field}>
       {labelHidden ? null : (
-        <Txt variant="small" style={styles.label}>
+        <Txt style={styles.label}>
           {label}
           {optional ? (
             <Txt variant="small" color="textMuted">
@@ -34,12 +34,12 @@ export function Field({ label, labelHidden = false, optional, hint, error, child
       )}
       {children}
       {hint ? (
-        <Txt variant="caption" color="textMuted">
+        <Txt variant="small" color="textMuted">
           {hint}
         </Txt>
       ) : null}
       {error ? (
-        <Txt variant="caption" color="negative" accessibilityRole="alert" accessibilityLiveRegion="polite">
+        <Txt variant="small" color="negative" accessibilityRole="alert" accessibilityLiveRegion="polite">
           {error}
         </Txt>
       ) : null}
@@ -48,6 +48,6 @@ export function Field({ label, labelHidden = false, optional, hint, error, child
 }
 
 const styles = StyleSheet.create({
-  field: { gap: space[1] },
-  label: { fontFamily: fonts.semibold },
+  field: { gap: space[2] },
+  label: { fontFamily: fonts.medium },
 });

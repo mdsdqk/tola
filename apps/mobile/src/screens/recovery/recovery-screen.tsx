@@ -18,7 +18,7 @@ export function RecoveryScreen({ error, onRetry }: { error: Error; onRetry: () =
           Your data is still on this phone. Tola couldn't open it.
         </Txt>
         <Button title="Try again" variant="primary" onPress={onRetry} />
-        <Txt variant="caption" color="textMuted" selectable>
+        <Txt variant="small" color="textMuted" selectable>
           {error.message}
         </Txt>
       </View>
@@ -27,5 +27,5 @@ export function RecoveryScreen({ error, onRetry }: { error: Error; onRetry: () =
 }
 
 const styles = StyleSheet.create({
-  body: { gap: space[5], paddingTop: space[7] },
+  body: { gap: space[5], paddingTop: space[6] },
 });

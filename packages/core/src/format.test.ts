@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { describe, expect, it, test } from "vitest";
 import {
   formatDate,
   formatExactRupees,
@@ -7,11 +7,16 @@ import {
   formatInstant,
   formatPercent,
   formatPercentInput,
+  formatPercentWhole,
   formatPurity,
+  formatReturn,
   formatRupees,
   formatRupeesInput,
   formatShortDate,
+  formatShortGain,
+  formatShortRupees,
   formatWeight,
+  formatYearly,
   karatLabel,
 } from "./format";
 import { parseDecimal } from "./parse";
@@ -38,8 +43,8 @@ test("formatGain examples", () => {
 });
 
 test("formatWeight examples", () => {
-  expect(formatWeight(10500)).toBe("10.500 g");
-  expect(formatWeight(100_000_000)).toBe("1,00,000.000 g");
+  expect(formatWeight(10500)).toBe("10.5 g");
+  expect(formatWeight(100_000_000)).toBe("1,00,000 g");
 });
 
 test("input formatters and round trips", () => {
@@ -74,4 +79,46 @@ test("dates and instants", () => {
   expect(formatInstant("2026-12-02T04:00:00.000Z")).toBe("2 Dec 2026, 9:30 am");
   expect(formatInstant("2026-12-02T18:29:00.000Z")).toBe("2 Dec 2026, 11:59 pm");
   expect(formatInstant("2026-12-02T18:31:00.000Z")).toBe("3 Dec 2026, 12:01 am");
+});
+
+describe("figures for small spaces", () => {
+  it("shortens from a lakh up", () => {
+    expect(formatShortRupees(99_999_00)).toBe("₹99,999");
+    expect(formatShortRupees(1_00_000_00)).toBe("₹1.00L");
+    expect(formatShortRupees(2_08_400_00)).toBe("₹2.08L");
+    expect(formatShortRupees(1_38_00_000_00)).toBe("₹1.38Cr");
+    expect(formatShortRupees(12_345_00_00_000_00)).toBe("₹12,345.00Cr");
+    expect(formatShortRupees(99_99_999_00)).toBe("₹1.00Cr");
+  });
+
+  it("signs a gain", () => {
+    expect(formatShortGain(2_08_400_00)).toBe("+₹2.08L");
+    expect(formatShortGain(-2_08_400_00)).toBe("−₹2.08L");
+    expect(formatShortGain(-500_00)).toBe("−₹500");
+    expect(formatShortGain(20)).toBe("₹0");
+  });
+
+  it("rounds a share, but never to nothing", () => {
+    expect([4649, 4650, 100, 99, 1, 0, 10_000].map(formatPercentWhole)).toEqual([
+      "46%",
+      "47%",
+      "1%",
+      "Under 1%",
+      "Under 1%",
+      "0%",
+      "100%",
+    ]);
+  });
+
+  it("gives a return one decimal below 100%", () => {
+    expect([1524, 9994, 9995, 20_650, 123_456_00].map(formatReturn)).toEqual([
+      "+15.2%",
+      "+99.9%",
+      "+100%",
+      "+207%",
+      "+1,23,456%",
+    ]);
+    expect([-1524, 4, 0, -4].map(formatReturn)).toEqual(["−15.2%", "0%", "0%", "0%"]);
+    expect(formatYearly(1240)).toBe("12.4%");
+  });
 });

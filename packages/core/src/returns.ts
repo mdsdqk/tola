@@ -18,7 +18,13 @@ export interface Returns {
   /** What gifts and inheritance are worth now. */
   giftsPaise: number | null;
   /** Gifts and inheritance whose value when received is known. */
-  received: { count: number; thenPaise: number; nowPaise: number | null };
+  received: {
+    count: number;
+    thenPaise: number;
+    nowPaise: number | null;
+    grownPaise: number | null;
+    grownBps: number | null;
+  };
 }
 
 const DAYS_IN_YEAR = 365;
@@ -73,6 +79,9 @@ export function returns(pieces: ReturnsPiece[], rate: Rate | null, history: Pric
   const paidPaise = sum(paid, (item) => item.paise);
   const paidWorth = worth(paid.map((item) => item.piece));
   const datedWorth = worth(dated.map((item) => item.piece));
+  const receivedPaise = sum(received, (item) => item.paise);
+  const receivedWorth = worth(received.map((item) => item.piece));
+  const grownPaise = receivedWorth === null || received.length === 0 ? null : receivedWorth - receivedPaise;
   const returnsPaise = paidWorth === null || paid.length === 0 ? null : paidWorth - paidPaise;
 
   return {
@@ -86,8 +95,10 @@ export function returns(pieces: ReturnsPiece[], rate: Rate | null, history: Pric
     giftsPaise: worth(given),
     received: {
       count: received.length,
-      thenPaise: sum(received, (item) => item.paise),
-      nowPaise: worth(received.map((item) => item.piece)),
+      thenPaise: receivedPaise,
+      nowPaise: receivedWorth,
+      grownPaise,
+      grownBps: grownPaise === null || receivedPaise === 0 ? null : ratioBps(grownPaise, receivedPaise),
     },
   };
 }
