@@ -35,7 +35,7 @@ export function SettingsScreen() {
   const texts = { ...deductionTextsFrom(deductions), ...edits };
   const dirty = deductionsChanged(texts, deductions);
   const names = members.map((member) => member.name).join(", ");
-  const version = Constants.expoConfig?.version ?? "0.1.1";
+  const version = Constants.expoConfig?.version ?? "0.1.2";
 
   async function save() {
     setSaving(true);

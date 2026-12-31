@@ -3,19 +3,19 @@
     "name": "Tola",
     "slug": "tola",
     "scheme": "tola",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.tola.mobile",
+      "bundleIdentifier": "com.s3q.tola",
       "config": {
         "usesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "app.tola.mobile",
+      "package": "com.s3q.tola",
       "adaptiveIcon": {
         "backgroundColor": "#0c0c0d",
         "foregroundImage": "./assets/android-icon-foreground.png",
