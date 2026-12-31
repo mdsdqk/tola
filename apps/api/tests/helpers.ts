@@ -1,17 +1,27 @@
 import { rateId, type RateFetch } from "../src/rate";
-import type { RateStore, StoredRate } from "../src/store";
+import type { DailyPrices, RateStore, StoredRate } from "../src/store";
 
 export const NOW = new Date("2026-12-25T07:18:00.000Z");
 export const CONFIG = { goldDutyBps: "1500", rateProvider: "gold-api" };
 
-export function memoryStore(initial: StoredRate | null = null): RateStore & { rate: StoredRate | null } {
+export function memoryStore(
+  initial: StoredRate | null = null,
+  days: DailyPrices | null = {},
+): RateStore & { rate: StoredRate | null; days: DailyPrices | null } {
   return {
     rate: initial,
+    days,
     async read() {
       return this.rate;
     },
     async save(rate) {
       this.rate = rate;
+    },
+    async readDays() {
+      return this.days;
+    },
+    async saveDays(next) {
+      this.days = next;
     },
   };
 }

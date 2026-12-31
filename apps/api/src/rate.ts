@@ -1,5 +1,7 @@
 import { divRoundHalfUp } from "@tola/core";
 
+import { recordDay } from "./history";
+import { validTillRun } from "./schedule";
 import type { RateStore, StoredRate } from "./store";
 
 // 31.1034768 grams, times 10,000,000.
@@ -15,6 +17,8 @@ const MAX_FUTURE_MS = 5 * 60 * 1000;
 // Gold was about 330,000 in December 2026. This is the only check on the first rate, so widen it if gold gets near.
 const MIN_RUPEES_PER_OUNCE = 200_000;
 const MAX_RUPEES_PER_OUNCE = 1_000_000;
+/** ₹10,000 a gram, for local work. */
+export const FIXTURE_PRICE = 1_000_000;
 
 /** The feed's price to the nearest millionth of a rupee, as a whole number. */
 export function toMicroRupees(rupees: number): bigint {
@@ -46,11 +50,15 @@ export type PublicRate = {
   asOf: string;
   source: "scheduled";
   stale: boolean;
+  /** When the next rate should be ready. Asking sooner gives the same answer. */
+  validTill: string;
 };
+
+export type ServerError = { status: 500; body: { errors: { server: ["had a problem"] } } };
 
 export type LatestRateResult =
   | { status: 200; body: { rate: PublicRate } }
-  | { status: 500; body: { errors: { server: ["had a problem"] } } }
+  | ServerError
   | { status: 503; body: { errors: { rate: ["is not available"] } } };
 
 export type ReadParams = {
@@ -68,7 +76,7 @@ export type UpdateOutcome =
   | "refused" // too far from the saved rate
   | "skipped"; // the fixture needs no storage
 
-const SERVER_ERROR: LatestRateResult = {
+export const SERVER_ERROR: ServerError = {
   status: 500,
   body: { errors: { server: ["had a problem"] } },
 };
@@ -98,7 +106,7 @@ function parseDutyBps(raw: string | undefined): number | null {
 
 type Settings = { dutyBps: number; provider: "gold-api" | "fixture" };
 
-function readSettings(config: RateConfig): Settings | null {
+export function readSettings(config: RateConfig): Settings | null {
   const dutyBps = parseDutyBps(config.goldDutyBps);
   if (dutyBps === null) {
     console.error("GOLD_DUTY_BP is missing or is not a whole number from 0 to 5000");
@@ -124,6 +132,7 @@ function toPublic(stored: StoredRate, now: Date): PublicRate {
     asOf: stored.asOf,
     source: "scheduled",
     stale: isStale(stored.asOf, now),
+    validTill: validTillRun(now),
   };
 }
 
@@ -206,9 +215,16 @@ async function fetchGoldApi(fetchFn: RateFetch, now: Date): Promise<GoldApiRead>
 
 async function fixtureRate(now: Date): Promise<PublicRate> {
   const asOf = hourFloorIso(now);
-  const pricePaisePerGram = 1_000_000;
-  const id = await rateId(asOf, pricePaisePerGram);
-  return { id, fineness: 999, pricePaisePerGram, asOf, source: "scheduled", stale: false };
+  const id = await rateId(asOf, FIXTURE_PRICE);
+  return {
+    id,
+    fineness: 999,
+    pricePaisePerGram: FIXTURE_PRICE,
+    asOf,
+    source: "scheduled",
+    stale: false,
+    validTill: validTillRun(now),
+  };
 }
 
 /** More than 20% either way. */
@@ -258,6 +274,8 @@ export async function updateRate({ config, now, fetch, store }: UpdateParams): P
     source: "scheduled",
     fetchedAt: now.toISOString(),
   });
+  // After the latest rate, so that trouble with the history never holds it back.
+  await recordDay(store, asOf, pricePaisePerGram);
   return "saved";
 }
 

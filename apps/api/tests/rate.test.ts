@@ -180,7 +180,7 @@ describe("the latest rate", () => {
   test("is the saved one, without the time it was saved", async () => {
     const { fetchedAt: _fetchedAt, ...rate } = await saved();
     const result = await getLatestRate({ config: CONFIG, now: NOW, store: memoryStore(await saved()) });
-    expect(result).toEqual({ status: 200, body: { rate: { ...rate, stale: false } } });
+    expect(result).toEqual({ status: 200, body: { rate: { ...rate, stale: false, validTill: "2026-12-25T07:32:00.000Z" } } });
   });
 
   test.each([
