@@ -11,7 +11,7 @@ import { takeLanded } from "@/lib/landing";
 import { close, open } from "@/lib/navigate";
 import { plural } from "@/lib/plural";
 import { MAX_WIDTH, space, useTheme } from "@/theme";
-import { BodySheet, ChipGroup, CountUp, EmptyState, KeyboardRoom, Row, Screen, TextField, Tint, Txt } from "@/ui";
+import { BodySheet, ChipGroup, CountUp, EmptyState, KeyboardRoom, Row, Screen, StatusStrip, TextField, Tint, Txt, useStatusStrip } from "@/ui";
 
 import { EVERYONE, filterAfterChange, type ListFilter, showsSearch, visibleRows } from "./filter";
 import { HoldingListRow } from "./holding-list-row";
@@ -26,6 +26,7 @@ export function HoldingsScreen() {
   const [chosen, setFilter] = useState<ListFilter>(EVERYONE);
   const [landing, setLanding] = useState<string | null>(null);
   const before = useRef<HoldingRow[] | undefined>(undefined);
+  const strip = useStatusStrip();
   const list = useRef<FlatList<HoldingRow>>(null);
 
   const all = useHoldings("held");
@@ -80,6 +81,8 @@ export function HoldingsScreen() {
           keyExtractor={(item) => item.holding.id}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
+          onScroll={strip.onScroll}
+          scrollEventThrottle={32}
           renderItem={({ item }) => (
             <View style={styles.page}>
               <HoldingListRow row={item} landing={item.holding.id === landing} onPress={openHolding} />
@@ -168,6 +171,7 @@ export function HoldingsScreen() {
           contentContainerStyle={styles.list}
         />
       </KeyboardRoom>
+      <StatusStrip shown={strip.under} />
     </View>
   );
 }
@@ -209,6 +213,6 @@ const styles = StyleSheet.create({
   page: { width: "100%", maxWidth: MAX_WIDTH, alignSelf: "center" },
   top: { alignItems: "center", paddingHorizontal: space[4], paddingBottom: 54 },
   heading: { marginBottom: space[1] },
-  tools: { gap: space[3], paddingBottom: space[1] },
+  tools: { gap: space[3], paddingBottom: space[3] },
   sold: { paddingHorizontal: space[4] },
 });

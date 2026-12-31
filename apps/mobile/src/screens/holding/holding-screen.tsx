@@ -16,7 +16,7 @@ import { deleteHolding, type PieceDetail, restoreHolding, usePiece } from "@/dat
 import { feel } from "@/lib/feel";
 import { setLanded } from "@/lib/landing";
 import { close, open } from "@/lib/navigate";
-import { showToast } from "@/lib/toast";
+import { isolate, showToast } from "@/lib/toast";
 import { space, useTheme } from "@/theme";
 import {
   BodySheet,
@@ -29,8 +29,10 @@ import {
   Screen,
   Section,
   Stats,
+  StatusStrip,
   Tint,
   Txt,
+  useStatusStrip,
 } from "@/ui";
 
 import { ExplainSheet } from "../explain/explain-sheet";
@@ -73,7 +75,7 @@ export function HoldingScreen({ id }: { id: string }) {
       await deleteHolding(id);
       feel.done();
       leave();
-      showToast(`${current.holding.name} deleted`, { undo: () => void undoDelete(id) });
+      showToast(`${isolate(current.holding.name)} deleted`, { undo: () => void undoDelete(id) });
     } catch {
       lock.current = false;
       setDeleted(null);
@@ -87,6 +89,7 @@ export function HoldingScreen({ id }: { id: string }) {
 function Page({ piece, onDelete }: { piece: PieceDetail; onDelete: () => void }) {
   const { color, memberTint } = useTheme();
   const { top, bottom } = useSafeAreaInsets();
+  const strip = useStatusStrip();
   const [topic, setTopic] = useState<Topic | null>(null);
   const { refreshing, refresh } = useRateRefresh(piece.rate);
 
@@ -109,7 +112,7 @@ function Page({ piece, onDelete }: { piece: PieceDetail; onDelete: () => void })
 
   return (
     <View style={[styles.fill, { backgroundColor: color.bg }]}>
-      <ScrollView contentContainerStyle={{ paddingBottom: bottom + space[5] }}>
+      <ScrollView onScroll={strip.onScroll} scrollEventThrottle={32} contentContainerStyle={{ paddingBottom: bottom + space[5] }}>
         <View style={[styles.top, { paddingTop: top + space[1] }]}>
           <Tint from={memberTint(member.index)} />
           <View style={styles.bar}>
@@ -217,11 +220,12 @@ function Page({ piece, onDelete }: { piece: PieceDetail; onDelete: () => void })
                   onPress={() => open({ pathname: "/holdings/[id]/sale", params: { id } })}
                 />
               )}
-              <Button title="Delete" variant="ghostDanger" onPress={onDelete} />
+              <Button title="Delete" variant="ghostDanger" flush={sold ? "left" : undefined} onPress={onDelete} />
             </View>
           </View>
         </BodySheet>
       </ScrollView>
+      <StatusStrip shown={strip.under} />
       {topic ? <ExplainSheet topic={topic} onClose={() => setTopic(null)} /> : null}
     </View>
   );

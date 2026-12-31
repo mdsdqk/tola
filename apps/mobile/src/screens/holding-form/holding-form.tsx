@@ -29,7 +29,7 @@ import { feel } from "@/lib/feel";
 import { setLanded } from "@/lib/landing";
 import { close } from "@/lib/navigate";
 import { OPENING_MS } from "@/lib/once";
-import { showToast } from "@/lib/toast";
+import { isolate, showToast } from "@/lib/toast";
 import { LARGE_TEXT, space, useTheme } from "@/theme";
 import {
   Button,
@@ -264,7 +264,7 @@ export function HoldingForm({ stored, start, members, history }: HoldingFormProp
 
       done = true;
       feel.done();
-      showToast(`${values.name.trim()} saved`, { raised: another });
+      showToast(`${isolate(values.name.trim())} saved`);
       if (!another) {
         if (!editing) setLanded(id);
         setSaved(true);
@@ -341,7 +341,7 @@ export function HoldingForm({ stored, start, members, history }: HoldingFormProp
                 flush="left"
                 onPress={() => setStep(editing ? "form" : "kind")}
               />
-              <Button title="Close" variant="ghost" onPress={() => close()} />
+              <Button title="Close" variant="ghost" flush="right" onPress={() => close()} />
             </View>
           )
         }
@@ -683,7 +683,7 @@ function stepBefore(values: FormValues): Step {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: "row", justifyContent: "space-between", paddingLeft: space[4], paddingTop: space[2] },
+  header: { flexDirection: "row", justifyContent: "space-between", paddingHorizontal: space[4], paddingTop: space[2] },
   added: { marginBottom: space[2] },
   form: { gap: 22 },
   picked: { flexDirection: "row", alignItems: "center", gap: 14 },

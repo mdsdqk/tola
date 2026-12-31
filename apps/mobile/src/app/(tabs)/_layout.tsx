@@ -22,7 +22,7 @@ export default function TabsLayout() {
       tabBar={({ state, emitter, navigateToTab }) => {
         const route = state.routes[state.index]?.name;
         // With nothing added yet, the page itself has the one thing to do.
-        const add = held !== undefined && (held.length > 0 || route === "settings");
+        const add = held === undefined || held.length > 0 || route === "settings";
         return (
           <TabBar
             tabs={TABS.map(({ name, title, icon }) => {

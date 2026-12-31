@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   },
   stacked: { flexWrap: "wrap" },
   lead: { flex: 1, minWidth: 0 },
-  name: { fontFamily: fonts.semibold, lineHeight: 23 },
+  name: { fontFamily: fonts.semibold, lineHeight: 24 },
   strong: { fontFamily: fonts.semibold },
   trail: { alignItems: "flex-end" },
   trailStacked: { alignItems: "flex-start", width: "100%" },

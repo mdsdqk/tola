@@ -37,7 +37,8 @@ export function Figures({ returns, pieceCount, onExplain }: FiguresProps) {
         onExplain: () => onExplain({ kind: "xirr", bps: returns.xirrBps, onePiece: false }),
       },
     ];
-    const estimates = `${estimatedCount} of ${pricedCount} ${pricedCount === 1 ? "price is" : "prices are"} estimated`;
+    const estimates =
+      pricedCount === 1 ? "The price is estimated" : `${estimatedCount} of ${pricedCount} prices ${estimatedCount === 1 ? "is" : "are"} estimated`;
     return (
       <View>
         <Stats items={items} />

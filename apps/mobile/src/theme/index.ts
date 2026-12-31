@@ -102,7 +102,7 @@ export const fontAssets = {
 export const LARGE_TEXT = 1.5;
 
 /** Wider than this, the page is centred and stops growing. */
-export const MAX_WIDTH = 440;
+export const MAX_WIDTH = 480;
 
 /** Fast at first and then settling, for things that arrive. */
 export const EASE_OUT = [0.2, 0.8, 0.2, 1] as const;

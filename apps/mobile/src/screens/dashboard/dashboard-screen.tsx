@@ -2,7 +2,8 @@ import { formatPercent, formatRupees, formatShortDate, formatWeight, indiaDate }
 import { useFocusEffect, useIsFocused } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import Animated, { useAnimatedReaction, useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
+import Animated, { useAnimatedReaction, useAnimatedScrollHandler, useSharedValue, withTiming } from "react-native-reanimated";
+import { useSafeAreaFrame } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 
 import { type GoldFilter, type Household, useHousehold } from "@/data";
@@ -55,7 +56,7 @@ type Opened = { sheet: "filter" | "rate" } | { sheet: "explain"; topic: Topic };
 
 function Home({ household, filter, onFilter }: HomeProps) {
   const { color, memberColor, memberTint } = useTheme();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useSafeAreaFrame();
   const focused = useIsFocused();
   const [opened, setOpened] = useState<Opened | null>(null);
   const [past, setPast] = useState(false);
@@ -65,13 +66,16 @@ function Home({ household, filter, onFilter }: HomeProps) {
 
   const page = Math.min(width, MAX_WIDTH);
   const scrollY = useSharedValue(0);
+  const bar = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollY.value = event.contentOffset.y;
   });
   useAnimatedReaction(
     () => scrollY.value > page * BAR_FROM,
     (now, before) => {
-      if (before !== null && now !== before) scheduleOnRN(setPast, now);
+      if (before === null || now === before) return;
+      bar.value = withTiming(now ? 1 : 0, { duration: 260 });
+      scheduleOnRN(setPast, now);
     },
   );
 
@@ -178,7 +182,7 @@ function Home({ household, filter, onFilter }: HomeProps) {
       </Animated.ScrollView>
 
       {empty ? null : (
-        <StickyBar shown={past}>
+        <StickyBar shown={past} down={bar}>
           <ScopeHeading {...heading} />
           <Txt variant="figure" numberOfLines={1} adjustsFontSizeToFit style={styles.barTotal}>
             {valuePaise === null ? formatWeight(overview.weightMg) : formatRupees(valuePaise)}

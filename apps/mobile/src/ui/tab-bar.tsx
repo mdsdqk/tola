@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   bar: { borderTopWidth: StyleSheet.hairlineWidth },
   row: { minHeight: 72, flexDirection: "row", alignItems: "center" },
   spaced: { paddingLeft: space[1], paddingRight: 14 },
-  above: { paddingHorizontal: space[4], paddingTop: space[2] },
+  above: { paddingHorizontal: space[4], paddingVertical: space[2] },
   tabs: { flexDirection: "row", alignSelf: "stretch" },
   wide: { flex: 1 },
   tab: { alignItems: "center", justifyContent: "center", gap: 3 },

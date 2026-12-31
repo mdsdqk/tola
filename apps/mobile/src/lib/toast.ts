@@ -3,9 +3,10 @@ export interface ToastMessage {
   text: string;
   /** Gives it an Undo button, and more time. */
   undo?: () => void;
-  /** Above the form's two buttons. */
-  raised?: boolean;
 }
+
+/** Keeps a name in Urdu from turning the words after it around. */
+export const isolate = (name: string) => `\u2068${name}\u2069`;
 
 let current: ToastMessage | null = null;
 let count = 0;
@@ -16,7 +17,7 @@ function set(message: ToastMessage | null) {
   for (const listener of listeners) listener();
 }
 
-export function showToast(text: string, options: Pick<ToastMessage, "undo" | "raised"> = {}): void {
+export function showToast(text: string, options: Pick<ToastMessage, "undo"> = {}): void {
   count += 1;
   set({ id: count, text, ...options });
 }

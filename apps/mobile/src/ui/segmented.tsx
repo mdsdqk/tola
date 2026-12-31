@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
   },
   equal: { flex: 1, paddingHorizontal: 2 },
   fitted: { flexGrow: 1, paddingHorizontal: space[3] },
-  label: { fontSize: 16, lineHeight: 20, textAlign: "center" },
+  label: { fontSize: 16, lineHeight: 23, textAlign: "center" },
   sub: { fontFamily: fonts.regular, lineHeight: 16, textAlign: "center" },
   checked: { fontFamily: fonts.medium },
 });

@@ -16,7 +16,7 @@ export function SheetHeader({ title, onClose, closeTitle = "Close" }: SheetHeade
       <Txt variant="heading" accessibilityRole="header" style={styles.title}>
         {title}
       </Txt>
-      <Button title={closeTitle} onPress={onClose} variant="ghost" />
+      <Button title={closeTitle} onPress={onClose} variant="ghost" flush="right" />
     </View>
   );
 }

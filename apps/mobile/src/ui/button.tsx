@@ -71,7 +71,7 @@ export function Button({
       ]}
     >
       {icon ? <Icon name={icon} color={INK[variant]} /> : null}
-      <Txt variant="small" color={INK[variant]} style={styles.title}>
+      <Txt variant="small" color={INK[variant]} style={[styles.title, flush === "left" && styles.titleLeft]}>
         {busy ? (busyTitle ?? title) : title}
       </Txt>
     </Pressable>
@@ -93,6 +93,7 @@ const styles = StyleSheet.create({
   flushLeft: { paddingLeft: 0, borderLeftWidth: 0, alignSelf: "flex-start" },
   flushRight: { paddingRight: 0, borderRightWidth: 0 },
   title: { fontFamily: fonts.semibold, fontSize: 16, textAlign: "center", flexShrink: 1 },
+  titleLeft: { textAlign: "left" },
   pressed: { opacity: 0.6 },
   blocked: { opacity: 0.5 },
 });

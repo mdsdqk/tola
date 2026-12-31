@@ -34,9 +34,9 @@ export function Toast() {
   }, [message]);
 
   if (!message) return null;
-  const { id, text, undo, raised } = message;
+  const { id, text, undo } = message;
   return (
-    <View style={[styles.place, { bottom: bottom + (raised ? 144 : 92) }]} pointerEvents="box-none">
+    <View style={[styles.place, { bottom: bottom + 92 }]} pointerEvents="box-none">
       <Animated.View
         key={id}
         entering={FadeInDown.duration(260)}

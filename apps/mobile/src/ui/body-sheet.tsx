@@ -12,7 +12,7 @@ export type BodySheetProps = {
 export function BodySheet({ children, minHeight }: BodySheetProps) {
   const { color } = useTheme();
   return (
-    <View style={[styles.sheet, { backgroundColor: color.bg, shadowColor: color.text, minHeight }]}>
+    <View style={[styles.sheet, { backgroundColor: color.bg, minHeight }]}>
       <View style={styles.inner}>{children}</View>
     </View>
   );
@@ -25,10 +25,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[4],
     borderTopLeftRadius: radius.sheet,
     borderTopRightRadius: radius.sheet,
-    shadowOffset: { width: 0, height: -8 },
-    shadowOpacity: 0.08,
-    shadowRadius: 20,
-    elevation: 8,
+    // Upwards only, so that nothing shows below a page shorter than the screen.
+    boxShadow: "0 -12px 14px -4px rgba(29, 42, 44, 0.09)",
   },
   inner: { width: "100%", maxWidth: MAX_WIDTH, alignSelf: "center" },
 });

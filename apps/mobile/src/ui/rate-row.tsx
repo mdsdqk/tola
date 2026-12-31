@@ -1,6 +1,6 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 
-import { fonts, radius, space } from "../theme";
+import { fonts, LARGE_TEXT, radius, space } from "../theme";
 import { Icon } from "./icon";
 import { PriceLine } from "./price-line";
 import { Tint } from "./tint";
@@ -15,6 +15,8 @@ export type RateRowProps = {
 };
 
 export function RateRow({ label, price, recent, onPress }: RateRowProps) {
+  // The price needs the whole width then.
+  const roomy = useWindowDimensions().fontScale < LARGE_TEXT;
   return (
     <Pressable
       onPress={onPress}
@@ -35,7 +37,7 @@ export function RateRow({ label, price, recent, onPress }: RateRowProps) {
           </Txt>
         </Txt>
       </View>
-      {recent.length > 1 ? (
+      {roomy && recent.length > 1 ? (
         <View style={styles.line}>
           <PriceLine values={recent} height={36} color="rateLine" />
         </View>

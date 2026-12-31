@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { useSafeAreaFrame } from "react-native-safe-area-context";
 
 import { createPortfolio } from "@/data";
 import { fieldMessage } from "@/lib/messages";
@@ -8,7 +9,7 @@ import { BodySheet, Button, HomeJewel, homeJewelHeight, KeyboardRoom, TextField,
 
 export function WelcomeScreen() {
   const { color } = useTheme();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useSafeAreaFrame();
   const [name, setName] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);

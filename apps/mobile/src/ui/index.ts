@@ -31,6 +31,7 @@ export { ShareBar, type ShareBarProps, type SharePart } from "./share-bar";
 export { Sheet, type SheetProps } from "./sheet";
 export { SheetHeader, type SheetHeaderProps } from "./sheet-header";
 export { type Stat, Stats, type StatsProps } from "./stats";
+export { StatusStrip, type StatusStripProps, useStatusStrip } from "./status-strip";
 export { TabBar, type TabBarProps } from "./tab-bar";
 export { TextField, type TextFieldProps, type TextFieldRef } from "./text-field";
 export { Tint, type TintProps } from "./tint";

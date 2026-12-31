@@ -1,23 +1,22 @@
-import { type ReactNode, useEffect } from "react";
+import type { ReactNode } from "react";
 import { StyleSheet } from "react-native";
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { EASE_OUT, space, useTheme } from "@/theme";
+import { space, useTheme } from "@/theme";
 
 export type StickyBarProps = {
+  /** For taps and screen readers. Follows `down`, a moment later. */
   shown: boolean;
+  /** 0 is out of sight and 1 in place. Moved without waiting for React, or a fast scroll passes it. */
+  down: SharedValue<number>;
   children: ReactNode;
 };
 
 /** Comes down once the jewel has scrolled away. */
-export function StickyBar({ shown, children }: StickyBarProps) {
+export function StickyBar({ shown, down, children }: StickyBarProps) {
   const { color } = useTheme();
   const { top } = useSafeAreaInsets();
-  const down = useSharedValue(0);
-  useEffect(() => {
-    down.value = withTiming(shown ? 1 : 0, { duration: 260, easing: Easing.bezier(...EASE_OUT) });
-  }, [down, shown]);
   const place = useAnimatedStyle(() => ({ transform: [{ translateY: `${(down.value - 1) * 102}%` }] }));
 
   return (

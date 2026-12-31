@@ -1,6 +1,6 @@
 import { JEWELLERY_TYPE_LABEL, JEWELLERY_TYPES, KIND_LABEL, KINDS, type JewelleryType, type Kind } from "@tola/core";
 import { Pressable, StyleSheet, View } from "react-native";
-import Animated, { FadeInDown, ZoomIn } from "react-native-reanimated";
+import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { fonts, radius, space, useTheme } from "@/theme";
 import { Icon, PiecePicture, Txt } from "@/ui";
@@ -72,7 +72,7 @@ export function JewelleryStep({ owner, onPick }: JewelleryStepProps) {
         {[...JEWELLERY_TYPES, null].map((type, index) => (
           <Animated.View
             key={type ?? "other"}
-            entering={ZoomIn.duration(400).delay(index * STAGGER)}
+            entering={FadeInDown.duration(400).delay(index * STAGGER)}
             style={styles.cell}
           >
             <Pressable
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
   },
   words: { flex: 1 },
-  name: { fontFamily: fonts.semibold, fontSize: 19, lineHeight: 24 },
+  name: { fontFamily: fonts.semibold, fontSize: 19, lineHeight: 27 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   cell: { flexGrow: 1, flexBasis: "40%" },
   tile: { alignItems: "center", gap: space[2], paddingTop: 14, paddingBottom: space[3], borderWidth: 1, borderRadius: radius.card },

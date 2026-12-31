@@ -1,11 +1,11 @@
 import { type ReactNode, useEffect, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from "react-native-gesture-handler";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { EASE_OUT, MAX_WIDTH, radius, space, useTheme } from "../theme";
+import { EASE_OUT, radius, space, useTheme } from "../theme";
 import { Button } from "./button";
 import { Txt } from "./txt";
 
@@ -21,6 +21,7 @@ const OPEN_MS = 380;
 const CLOSE_MS = 220;
 const FAR_ENOUGH = 90;
 const FAST_ENOUGH = 700;
+const SIDEWAYS: [number, number] = [-24, 24];
 
 /**
  * As tall as its content, closed by dragging it down, a tap outside, Back or Close.
@@ -29,7 +30,8 @@ const FAST_ENOUGH = 700;
 export function Sheet({ title, onClose, children }: SheetProps) {
   const { color } = useTheme();
   const { bottom } = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  // On some Android versions the window's own height, and so a Modal's, leaves out the system bars.
+  const { height } = useSafeAreaFrame();
   const [room, setRoom] = useState(0);
   const [content, setContent] = useState(0);
   // Content that scrolls needs the drag itself, so only the title can pull that sheet down.
@@ -51,28 +53,37 @@ export function Sheet({ title, onClose, children }: SheetProps) {
     });
   }
 
-  const drag = {
+  function follow(event: { translationY: number }) {
+    "worklet";
+    away.value = Math.max(0, event.translationY);
+  }
+  function release(event: { translationY: number; velocityY: number }) {
+    "worklet";
+    if (event.translationY > FAR_ENOUGH || event.velocityY > FAST_ENOUGH) leave();
+    else away.value = withTiming(0, { duration: CLOSE_MS });
+  }
+  // Written out twice: the worklets plugin can't read a spread here.
+  const whole = usePanGesture({
     activeOffsetY: 8,
-    failOffsetX: [-24, 24] as [number, number],
-    onUpdate: (event: { translationY: number }) => {
-      "worklet";
-      away.value = Math.max(0, event.translationY);
-    },
-    onDeactivate: (event: { translationY: number; velocityY: number }) => {
-      "worklet";
-      if (event.translationY > FAR_ENOUGH || event.velocityY > FAST_ENOUGH) leave();
-      else away.value = withTiming(0, { duration: CLOSE_MS });
-    },
-  };
-  const whole = usePanGesture({ ...drag, enabled: !scrolls });
-  const top = usePanGesture({ ...drag, enabled: scrolls });
+    failOffsetX: SIDEWAYS,
+    enabled: !scrolls,
+    onUpdate: follow,
+    onDeactivate: release,
+  });
+  const top = usePanGesture({
+    activeOffsetY: 8,
+    failOffsetX: SIDEWAYS,
+    enabled: scrolls,
+    onUpdate: follow,
+    onDeactivate: release,
+  });
 
   const panel = useAnimatedStyle(() => ({ transform: [{ translateY: away.value }] }));
   const veil = useAnimatedStyle(() => ({ opacity: dim.value }));
 
   return (
     <Modal visible transparent statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={leave}>
-      <GestureHandlerRootView style={styles.stage}>
+      <GestureHandlerRootView style={[styles.stage, { minHeight: height }]}>
         <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: color.scrim }, veil]}>
           <Pressable style={styles.stage} onPress={leave} accessible={false} />
         </Animated.View>
@@ -111,7 +122,7 @@ const styles = StyleSheet.create({
   stage: { flex: 1, justifyContent: "flex-end" },
   panel: {
     width: "100%",
-    maxWidth: MAX_WIDTH,
+    maxWidth: 560,
     alignSelf: "center",
     borderTopLeftRadius: radius.sheet,
     borderTopRightRadius: radius.sheet,
