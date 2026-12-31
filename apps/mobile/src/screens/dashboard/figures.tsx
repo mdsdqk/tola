@@ -1,4 +1,4 @@
-import { formatReturn, formatShortGain, formatShortRupees, formatYearly, type Returns } from "@tola/core";
+import { formatReturn, formatShortGain, formatShortRupees, formatYearly, type Holding, type Returns } from "@tola/core";
 import { View } from "react-native";
 
 import { plural } from "@/lib/plural";
@@ -6,17 +6,18 @@ import { fonts } from "@/theme";
 import { NoteRow, type Stat, Stats, Txt } from "@/ui";
 
 import type { Topic } from "../explain/explain-text";
+import { noReturnsText } from "./no-returns-text";
 
 export type FiguresProps = {
   returns: Returns;
-  pieceCount: number;
+  pieces: Holding[];
   onExplain: (topic: Topic) => void;
 };
 
 const tone = (paise: number) => (paise < 0 ? "negative" : "positive");
 
 /** Paid, Returns and XIRR. For gifts alone, their value when received and how much they've grown. */
-export function Figures({ returns, pieceCount, onExplain }: FiguresProps) {
+export function Figures({ returns, pieces, onExplain }: FiguresProps) {
   const { pricedCount, estimatedCount, unpricedCount, returnsPaise, giftsPaise, received } = returns;
 
   if (pricedCount > 0 && returnsPaise !== null) {
@@ -55,7 +56,7 @@ export function Figures({ returns, pieceCount, onExplain }: FiguresProps) {
         ) : null}
         {unpricedCount > 0 ? (
           <NoteRow>
-            {`${plural(unpricedCount, "piece")} ${unpricedCount === 1 ? "has no price or date, so it's" : "have no price or date, so they're"} not in returns`}
+            {`We don't know the price of ${plural(unpricedCount, "piece")}, so ${unpricedCount === 1 ? "it's" : "they're"} not in returns`}
           </NoteRow>
         ) : null}
       </View>
@@ -86,9 +87,7 @@ export function Figures({ returns, pieceCount, onExplain }: FiguresProps) {
 
   return (
     <Txt color="textMuted" style={{ paddingBottom: 8 }}>
-      {pieceCount === 1
-        ? "Add when you got it to see how much it has grown. The year is enough."
-        : "Add when you got these pieces to see how much they've grown. The year is enough."}
+      {noReturnsText(pieces)}
     </Txt>
   );
 }

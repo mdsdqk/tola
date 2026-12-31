@@ -1,6 +1,7 @@
 import {
   costOf,
   formatDate,
+  formatExactRupees,
   formatPurity,
   formatReturn,
   formatGain,
@@ -62,6 +63,23 @@ export function estimateTopic(holding: Holding, history: PriceHistory): Topic | 
 }
 
 const tone = (paise: number) => (paise < 0 ? "negative" : "positive");
+
+/** What a sale made. Empty when what was paid, or the value when received, isn't stored. */
+export function saleStats({ holding, valuation }: Pick<PieceDetail, "holding" | "valuation">): Stat[] {
+  const { purchasePricePaise, acquisition } = holding;
+  const change = valuation.realizedGainPaise;
+  if (change === null || purchasePricePaise === null) return [];
+  const bought = acquisition === "purchase";
+  const down = change < 0;
+  return [
+    { label: bought ? "Originally paid" : "Value when received", value: formatExactRupees(purchasePricePaise) },
+    {
+      label: bought ? (down ? "You lost" : "You made") : down ? "Down by" : "Grown by",
+      value: formatGain(change),
+      color: tone(change),
+    },
+  ];
+}
 
 /** The figures under a piece's worth, in full rupees. Empty when nothing is known about its cost. */
 export function pieceStats(

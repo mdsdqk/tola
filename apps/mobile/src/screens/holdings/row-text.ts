@@ -40,8 +40,11 @@ function heldText({ holding, valuation, returns }: HoldingRow): Pick<HoldingRowT
 
 function soldText({ holding, valuation }: HoldingRow): Pick<HoldingRowText, "value" | "below" | "belowTone"> {
   const { realizedGainPaise } = valuation;
+  const value = holding.salePricePaise === null ? null : formatExactRupees(holding.salePricePaise);
+  // Nobody paid for it, so the sale isn't a profit.
+  if (holding.acquisition !== "purchase") return { value, below: NOT_BOUGHT[holding.acquisition], belowTone: "muted" };
   return {
-    value: holding.salePricePaise === null ? null : formatExactRupees(holding.salePricePaise),
+    value,
     below: realizedGainPaise === null ? null : formatGain(realizedGainPaise),
     belowTone: tone(realizedGainPaise ?? 0),
   };

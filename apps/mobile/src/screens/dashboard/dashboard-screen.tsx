@@ -152,7 +152,7 @@ function Home({ household, filter, onFilter }: HomeProps) {
                 {valuePaise !== null ? (
                   <Figures
                     returns={overview.returns}
-                    pieceCount={overview.pieceCount}
+                    pieces={household.pieces}
                     onExplain={(topic) => setOpened({ sheet: "explain", topic })}
                   />
                 ) : null}

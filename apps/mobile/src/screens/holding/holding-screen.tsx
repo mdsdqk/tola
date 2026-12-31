@@ -1,7 +1,6 @@
 import {
   formatDate,
   formatExactRupees,
-  formatGain,
   formatRupees,
   formatWeight,
   indiaDate,
@@ -39,7 +38,7 @@ import { ExplainSheet } from "../explain/explain-sheet";
 import type { Topic } from "../explain/explain-text";
 import { useRateRefresh } from "../rate/use-rate-refresh";
 import { HeroPicture } from "./hero-picture";
-import { detailRows, pieceStats } from "./holding-text";
+import { detailRows, pieceStats, saleStats } from "./holding-text";
 import { MoneyWent } from "./money-went";
 
 const leave = () => close("/holdings");
@@ -95,12 +94,12 @@ function Page({ piece, onDelete }: { piece: PieceDetail; onDelete: () => void })
 
   const { holding, member, valuation, rate, history } = piece;
   const { id, kind, name, netWeightMg, fineness, soldOn, salePricePaise } = holding;
-  const { marketValuePaise, buybackValuePaise, realizedGainPaise } = valuation;
+  const { marketValuePaise, buybackValuePaise } = valuation;
   const sold = holding.status === "sold";
   const worthPaise = sold ? salePricePaise : marketValuePaise;
   const waiting = !sold && worthPaise === null;
 
-  const stats = sold || waiting ? [] : pieceStats(piece, setTopic);
+  const stats = waiting ? [] : sold ? saleStats(piece) : pieceStats(piece, setTopic);
   const bill = sold || !rate ? null : whereMoneyWent(holding, rate, history);
   // Nothing to say when the jeweller would take nothing off.
   const offer = !sold && buybackValuePaise !== null && buybackValuePaise !== marketValuePaise ? buybackValuePaise : null;
@@ -150,22 +149,9 @@ function Page({ piece, onDelete }: { piece: PieceDetail; onDelete: () => void })
                   busy={refreshing}
                   onRetry={refresh}
                 />
-              ) : sold ? (
-                realizedGainPaise === null ? null : (
-                  <Stats
-                    items={[
-                      { label: "Originally paid", value: formatExactRupees(holding.purchasePricePaise ?? 0) },
-                      {
-                        label: realizedGainPaise < 0 ? "You lost" : "You made",
-                        value: formatGain(realizedGainPaise),
-                        color: realizedGainPaise < 0 ? "negative" : "positive",
-                      },
-                    ]}
-                  />
-                )
               ) : stats.length > 0 ? (
                 <Stats items={stats} />
-              ) : (
+              ) : sold ? null : (
                 <Txt color="textMuted" style={styles.centre}>
                   {kind === "manual"
                     ? "Add what you paid to see how it has grown"

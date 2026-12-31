@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { type GoldFilter, type HoldingRow, useHoldings, useHousehold } from "@/data";
 import { addGold, setAddOwner } from "@/lib/add-gold";
 import { feel } from "@/lib/feel";
-import { takeLanded } from "@/lib/landing";
+import { takeLanded, takeShownOwner } from "@/lib/landing";
 import { close, open } from "@/lib/navigate";
 import { plural } from "@/lib/plural";
 import { MAX_WIDTH, space, useTheme } from "@/theme";
@@ -64,6 +64,18 @@ export function HoldingsScreen() {
 
   useFocusEffect(useCallback(() => setAddOwner(ownerId), [ownerId]));
   useFocusEffect(land);
+  useFocusEffect(
+    useCallback(() => {
+      const memberId = takeShownOwner();
+      if (memberId !== null) setFilter({ memberId, search: "" });
+    }, []),
+  );
+
+  // Or the total would stay on someone who has been removed, above everyone's pieces.
+  const gone = members !== undefined && chosen.memberId !== null && ownerId === null;
+  useEffect(() => {
+    if (gone) setFilter((current) => ({ ...current, memberId: null }));
+  }, [gone]);
 
   if (!all || !sold || !total || !members) return <View style={[styles.fill, { backgroundColor: color.bg }]} />;
 

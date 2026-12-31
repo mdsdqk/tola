@@ -199,12 +199,13 @@ export function toInput(values: FormValues, stored: Holding | null): HoldingInpu
 
   if (bought) {
     input.purchasePricePaise = typedNumber(values.price, RUPEES);
-  } else if (stored?.acquisition !== acquisition) {
+  } else if (!stored || stored.acquisition === "purchase") {
     input.purchasePricePaise = null;
     input.makingChargesPaise = null;
     input.gstPaise = null;
   }
-  // Otherwise nothing is sent: a price stored with a gift has no field here, so saving mustn't wipe it.
+  // Otherwise nothing is sent: a price stored with a gift has no field here, so saving mustn't wipe it,
+  // not even when the gift becomes an inheritance.
 
   if (kind === "manual") {
     input.currentValuePaise = typedNumber(values.currentValue, RUPEES);

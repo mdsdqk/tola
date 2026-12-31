@@ -23,7 +23,7 @@ export const useMembers: DataApi["useMembers"] = () =>
   useQuery(["members", "holdings"], () => queries.listMembers(getDb()));
 
 export const useHoldings: DataApi["useHoldings"] = (status) =>
-  useQuery(HOUSEHOLD_TABLES, () => queries.listHoldings(getDb(), status, now()), status);
+  useQuery(HOUSEHOLD_TABLES, () => queries.listHoldings(getDb(), status, now()), { key: status, dated: true });
 
 export const useDeductions: DataApi["useDeductions"] = () =>
   useQuery(["portfolios"], () => queries.getDeductions(getDb()));
@@ -32,11 +32,11 @@ export const useHousehold: DataApi["useHousehold"] = (filter) =>
   useQuery(
     HOUSEHOLD_TABLES,
     () => queries.getHousehold(getDb(), filter, now()),
-    filter ? `${filter.by}:${filter.key}` : "",
+    { key: filter ? `${filter.by}:${filter.key}` : "", dated: true },
   );
 
 export const usePiece: DataApi["usePiece"] = (id) =>
-  useQuery(HOUSEHOLD_TABLES, () => queries.getPiece(getDb(), id, now()), id);
+  useQuery(HOUSEHOLD_TABLES, () => queries.getPiece(getDb(), id, now()), { key: id, dated: true });
 
 export const usePriceHistory: DataApi["usePriceHistory"] = () =>
   useQuery(["daily_rates"], async () => joinHistory(await dayPrices(getDb())));

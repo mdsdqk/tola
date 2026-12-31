@@ -140,9 +140,11 @@ describe("saving", () => {
     }
   });
 
-  it("leaves a gift's old price alone until how you got it changes", () => {
+  it("leaves a gift's old price alone unless it was bought", () => {
     const gift = testPiece({ acquisition: "gift", purchasePricePaise: 5_000 }).holding;
     expect(toInput(fromHolding(gift), gift)).not.toHaveProperty("purchasePricePaise");
+    const inherited = toInput({ ...fromHolding(gift), acquisition: "inheritance" }, gift);
+    for (const field of ["purchasePricePaise", "makingChargesPaise", "gstPaise"]) expect(inherited).not.toHaveProperty(field);
     const bought = testPiece({}).holding;
     expect(toInput({ ...fromHolding(bought), acquisition: "gift" }, bought)).toMatchObject({ purchasePricePaise: null });
   });

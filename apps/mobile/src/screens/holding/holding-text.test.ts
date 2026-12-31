@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Topic } from "../explain/explain-text";
 import { history, testPiece } from "../test-row";
-import { billText, detailRows, pieceStats } from "./holding-text";
+import { billText, detailRows, pieceStats, saleStats } from "./holding-text";
 
 describe("detailRows", () => {
   it("lists what was entered and leaves out the rest", () => {
@@ -80,4 +80,14 @@ describe("billText", () => {
   it("says down after a loss", () => {
     expect(text({ purchasePricePaise: 10_000_000, makingChargesPaise: 500_000 }).sentence).toMatch(/fell .*, so you're ₹8,308 down\.$/);
   });
+});
+
+it("calls a sale a profit only when the piece was bought", () => {
+  const sale = { status: "sold", soldOn: "2026-12-01", salePricePaise: 6_000_000, purchasePricePaise: 4_800_000 } as const;
+  expect(saleStats(testPiece(sale)).map(({ label }) => label)).toEqual(["Originally paid", "You made"]);
+  expect(saleStats(testPiece({ ...sale, acquisition: "gift" })).map(({ label }) => label)).toEqual([
+    "Value when received",
+    "Grown by",
+  ]);
+  expect(saleStats(testPiece({ ...sale, purchasePricePaise: null }))).toEqual([]);
 });

@@ -34,6 +34,11 @@ test("a sold piece shows the sale", () => {
   expect(sold.accessibilityLabel).toContain("sold for, 45000.50 rupees");
 });
 
+test("a sold gift isn't a profit, even with a price stored", () => {
+  const gift = text({ acquisition: "gift", status: "sold", soldOn: "2026-12-01", salePricePaise: 6_000_000 });
+  expect(gift).toMatchObject({ value: "₹60,000", below: "Gift", belowTone: "muted" });
+});
+
 test("a screen reader gets words", () => {
   expect(text().accessibilityLabel).toBe("Wedding necklace, 10 grams, 22 karat, Asha, 91692 rupees, up 129%");
   expect(text({ purchasePricePaise: 10_000_000 }).accessibilityLabel).toMatch(/down 8/);

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 
 import { addMember, removeMember, updateMember, useMembers, type MemberRow } from "@/data";
+import { setShownOwner } from "@/lib/landing";
 import { fieldMessage } from "@/lib/messages";
 import { open } from "@/lib/navigate";
 import { space, useTheme } from "@/theme";
@@ -86,8 +87,12 @@ export function MembersScreen() {
   }
 
   function showHoldings(member: MemberRow) {
-    if (member.heldCount > 0) router.dismissTo("/holdings");
-    else open("/holdings/sold");
+    if (member.heldCount === 0) {
+      open("/holdings/sold");
+      return;
+    }
+    setShownOwner(member.id);
+    router.dismissTo("/holdings");
   }
 
   async function add() {
