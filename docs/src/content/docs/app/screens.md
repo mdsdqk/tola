@@ -51,7 +51,7 @@ Each time the app is opened, or reopened after a few hours, it moves on to the n
 - **Only gifts**: "Value when received" and "Grown by" replace Paid, Returns and XIRR. With no dates either, one line says the year is enough to see growth.
 - **No rate yet**: the total weight leads, the split goes by weight, and a notice says the internet is needed once, with "Try again". Returns, graph and cards wait.
 - **Price from an earlier day, up to 72 hours old**: the rate row says "24K on 26 Dec", and "at the price from 26 Dec" replaces the change since yesterday.
-- **Older than 72 hours**: a notice with "Try again" takes the place of the rate row: "Using the price from 26 Dec", "Tola couldn't get a newer one." It opens the rate sheet, and the 30-day card is left out.
+- **Older than 72 hours**: a notice with "Try again" takes the place of the rate row: "Using the price from 26 Dec", "Tola couldn't get a newer one." It opens the rate sheet. Worth a look is left out, because nearly every card depends on the price.
 - **Try again fails**: "Couldn't get a newer price. Using the one from 26 Dec." It doesn't blame the internet, because the server can fail too.
 - **Getting the price**: when the app opens and when it comes back to the front. After a failure it tries once more, about a minute later. There's no pull to refresh, because the server says when a newer price will be ready.
 - **₹1 crore or more**: smaller figures, so the total stays inside the jewel.
