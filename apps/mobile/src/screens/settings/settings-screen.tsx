@@ -39,7 +39,7 @@ export function SettingsScreen() {
   const texts = { ...deductionTextsFrom(deductions), ...edits };
   const dirty = deductionsChanged(texts, deductions);
   const names = members.map((member) => member.name).join(", ");
-  const version = Constants.expoConfig?.version ?? "0.1.2";
+  const version = Constants.expoConfig?.version;
 
   async function save() {
     setSaving(true);
@@ -126,7 +126,7 @@ export function SettingsScreen() {
           <Row plain label="Privacy policy" onPress={() => void openPrivacyPolicy()} />
         </Card>
 
-        <Txt>There's no backup in this version yet. Your records are only on this phone.</Txt>
+        <Txt>Your records stay on this phone, and we never see them. Tola has no backup yet.</Txt>
         <Txt variant="small" color="textMuted">
           Past prices: Reserve Bank of India, and our own from May 2026.
         </Txt>
