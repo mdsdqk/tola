@@ -4,7 +4,11 @@
 
 **Status:** 0.1 alpha, in development. It keeps records on one phone and has no backup yet, so don't rely on it as your only record.
 
-[Roadmap](#roadmap) · [Privacy by stage](#privacy-by-stage) · [Documentation](#documentation) · [Development](#development) · [Licence](#licence)
+[Download](#download) · [Roadmap](#roadmap) · [Privacy by stage](#privacy-by-stage) · [Documentation](#documentation) · [Development](#development) · [Licence](#licence)
+
+## Download
+
+Get the Android app from the [latest release](https://github.com/mdsdqk/tola/releases/latest): open `tola-<version>.apk` on your phone. The `.aab` file is for Google Play, and phones can't open it. [What changed](CHANGELOG.md)
 
 ## Roadmap
 

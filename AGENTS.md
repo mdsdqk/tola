@@ -30,6 +30,16 @@ docs/src/content/docs/app   Screen, style and format rules
 - File names are kebab-case. One named export per component. TypeScript strict, no `any`, no non-null `!` where a check would do.
 - Comments say why, not what. No comment that only repeats the code.
 
+## Releases
+
+Every new app version gets a tag and a GitHub release with the files attached. Nobody should have to look through workflow runs for a build.
+
+1. Raise `version` in `apps/mobile/app.json` and `apps/mobile/package.json`.
+2. Add a `## <version>` section to `CHANGELOG.md`, in words a user would understand. It becomes the release notes.
+3. Merge to `main`, then push an annotated tag there: `git tag -a v<version> -m "Tola <version>"`.
+4. `build-app.yml` tests and builds it. The owner approves the signing step on GitHub. Agents don't.
+5. The workflow then publishes the release with the signed APK and AAB. Check that both are at `https://github.com/mdsdqk/tola/releases/latest`.
+
 ## Commands
 
 ```sh

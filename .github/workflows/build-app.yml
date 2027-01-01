@@ -32,6 +32,18 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Check that the tag matches the app's version and has release notes
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version="$(jq -r .expo.version apps/mobile/app.json)"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but app.json says $version."
+            exit 1
+          fi
+          if ! grep -qxF "## $version" CHANGELOG.md; then
+            echo "::error::Add a \"## $version\" section to CHANGELOG.md first."
+            exit 1
+          fi
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -136,6 +148,33 @@ jobs:
           name: android-signed
           path: out/
           if-no-files-found: error
+
+  # Doesn't wait for the iPhone build: GitHub sometimes has no Mac free, and that shouldn't hold up Android.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: android-sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: android-signed
+          path: signed
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v heading="## $version" '/^## /{on = ($0 == heading); next} on' CHANGELOG.md > notes.md
+          mv signed/tola.apk "tola-$version.apk"
+          mv signed/tola.aab "tola-$version.aab"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Tola $version (alpha)" --notes-file notes.md \
+            "tola-$version.apk#Android app (APK)" "tola-$version.aab#For Google Play (AAB)"
 
   # For the simulator only. A real iPhone needs an Apple membership to sign for.
   ios-simulator:
